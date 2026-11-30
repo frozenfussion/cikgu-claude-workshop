@@ -86,7 +86,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--scan);outline-o
 .usage .meter{width:56px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .usage .meter i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .6s}
 .usage b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
-.mockbadge{font:500 .7rem/1 var(--f-mono);letter-spacing:.1em;color:var(--tag);border:1px dashed rgba(255,181,71,.5);padding:.45rem .6rem;border-radius:8px}
 
 /* ---------- Main grid ---------- */
 .main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:22px;padding-block:22px 48px;align-items:start}
@@ -299,7 +298,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--scan);outline-o
 @media (max-width:640px){
   body{font-size:15px}
   .top .wrap{gap:10px}
-  .logo small,.mockbadge,.usage .meter{display:none}
+  .logo small,.usage .meter{display:none}
   .top .right{margin-left:0;width:100%;justify-content:space-between}
   .modes{width:100%}
   .lbl .t{display:none}
