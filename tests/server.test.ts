@@ -46,3 +46,15 @@ test('live scan, research, panel and chat stream through provider; error respons
  const failed=await app.inject({method:'POST',url:'/api/chat',cookies,payload:{scanId,language:'en',message:'fail'}});assert.match(failed.body,/event: error/);assert.doesNotMatch(failed.body,/secret-upstream-key/);
  await app.close();db.close();
 });
+
+test('voice uses the owned scan part names and consumes the combined message quota',async()=>{
+ const db=database();let keywords:string[]=[];
+ const app=await buildApp({db,transcribe:async(_audio,_mime,parts)=>{keywords=parts;return 'Apa fungsi komponen?';}});
+ const login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
+ const response=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'en'}});
+ const scanId=response.body.match(/"scanId":"([^"]+)"/)![1];
+ const payload=Buffer.from(`--voice-boundary\r\nContent-Disposition: form-data; name="scanId"\r\n\r\n${scanId}\r\n--voice-boundary\r\nContent-Disposition: form-data; name="audio"; filename="voice.webm"\r\nContent-Type: audio/webm\r\n\r\n${'a'.repeat(32)}\r\n--voice-boundary--\r\n`);
+ const res=await app.inject({method:'POST',url:'/api/transcribe',cookies,headers:{'content-type':'multipart/form-data; boundary=voice-boundary'},payload});
+ assert.equal(res.statusCode,200);assert.ok(keywords.includes('40-pin GPIO header'));assert.equal(res.json().usage.messages,1);assert.equal(usage(db,demo).messages,1);
+ await app.close();db.close();
+});

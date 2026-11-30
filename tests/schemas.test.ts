@@ -31,3 +31,9 @@ test('saved bilingual scans, panels, research and drawers override illustrated s
   assert.deepEqual(saved.panels.learn,learn);assert.deepEqual(saved.parts[1],part);assert.equal(saved.research.findings,'Saved findings');
  }finally{process.chdir(cwd);rmSync(root,{recursive:true,force:true});}
 });
+
+test('transcription language and keyword options apply only to gpt-transcribe',async()=>{
+ const {transcriptionHints}=await import('../server/transcribe.js');
+ assert.deepEqual(transcriptionHints('gpt-transcribe',['GPIO']),{languages:['ms','en'],keywords:['GPIO']});
+ assert.deepEqual(transcriptionHints('whisper-1',['GPIO']),{});
+});

@@ -12,7 +12,10 @@
     "start": "tsx server/index.ts",
     "accounts": "tsx scripts/add-user.ts",
     "make-preset": "tsx scripts/make-preset.ts",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "node --import tsx tests/browser.mjs",
+    "test:presets": "node --import tsx tests/presets-browser.mjs",
+    "test:visual": "node --import tsx tests/visual.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

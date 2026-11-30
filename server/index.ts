@@ -25,7 +25,7 @@ function stream(reply:FastifyReply,work:(emit:Emit)=>Promise<void>) {
   const heartbeat=setInterval(()=>{if(!reply.raw.destroyed)reply.raw.write(': keepalive\n\n');},15000);
   return work(emit).catch(()=>emit('error',{message:safeError})).finally(()=>{clearInterval(heartbeat);reply.raw.end();});
 }
-export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
+export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string;transcribe?:typeof transcribe}={}) {
   const db=options.db||openDatabase(), provider=options.ai||ai;
   // Disable framework request/error logging: upstream errors may carry sensitive headers.
   const app=Fastify({logger:false,bodyLimit:7_500_000,trustProxy:'127.0.0.1'});
@@ -121,7 +121,7 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
     const id=scanField && !Array.isArray(scanField) && scanField.type==='field'?z.string().uuid().parse(scanField.value):undefined;
     const keywords=id?context(id,user,user.language).ctx.scan.parts.map(part=>part.name):[];
     consume(db,user,'messages',config.globalLimit);
-    return {text:await transcribe(buffer,file.mimetype,keywords),usage:usage(db,user)};
+    return {text:await (options.transcribe||transcribe)(buffer,file.mimetype,keywords),usage:usage(db,user)};
   });
   app.get('/api/presets',async(req)=>{requireUser(db,req);return presetIds.map(id=>({id,name:preset(id,'en')!.scan.object_name,illustrated:!preset(id,'en')!.photo}));});
   app.get('/api/presets/:id',async(req)=>{requireUser(db,req);const id=(req.params as any).id;const saved=preset(id,'en');if(!saved)throw new HttpError(404,'Preset not found');return {id,...saved,translations:{en:saved.scan,bm:preset(id,'bm')!.scan}};});
