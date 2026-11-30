@@ -1,5 +1,6 @@
 import { readFileSync,writeFileSync,mkdirSync,copyFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { researchForPreset } from './preset-research.js';
 import { ai } from '../server/claude.js';
 const [id,photo]=process.argv.slice(2);
 if(!['rpi5-ai-hat','quadro-gv100'].includes(id)||!photo){console.error('Usage: npm run make-preset -- rpi5-ai-hat|quadro-gv100 /path/to/photo.jpg');process.exit(1);}
@@ -11,9 +12,10 @@ try{
  const image=`data:image/${format};base64,`+bytes.toString('base64');
  const english=await ai.scan(image,'circuit','en',()=>{});
  const scans={en:english,bm:await ai.translateScan(english,'bm')};
+ const researchByLanguage=await researchForPreset(image,scans);
  for(const language of ['en','bm'] as const){
   const scan=scans[language];
-  const research=await ai.research({scan,image,language},()=>{});
+  const research=researchByLanguage[language];
   const ctx={scan,image,language,research};
   writeFileSync(resolve(folder,`research.${language}.json`),JSON.stringify(research,null,2));
   mkdirSync(resolve(folder,'panels',language),{recursive:true});
