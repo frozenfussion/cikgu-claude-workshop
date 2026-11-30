@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { openDatabase, type DB, type User } from './db.js';
 import { config } from './config.js';
 import { authRoutes, requireUser } from './auth.js';
-import { consume, HttpError, usage, malaysiaDay, refundScan } from './limits.js';
+import { consume, HttpError, usage, refundScan } from './limits.js';
 import { ai, type AI, type AIContext, type Emit } from './claude.js';
 import { transcribe } from './transcribe.js';
 import { preset, presetIds } from './presets.js';
@@ -58,8 +58,7 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string;transcr
   app.post('/api/scan',async(req,reply)=>{
     const user=requireUser(db,req);const body=z.object({image:imageSchema.optional(),preset:z.enum(presetIds).optional(),mode:z.enum(['circuit','car']),language}).refine(v=>Boolean(v.image)!==Boolean(v.preset)).parse(req.body);
     const saved=body.preset?preset(body.preset,body.language):null;
-    const reservationDay=malaysiaDay();
-    consume(db,user,'scans',config.globalLimit,!saved);
+    const reservationDay=consume(db,user,'scans',config.globalLimit,!saved);
     return stream(reply,async emit=>{
       let scan:Scan;
       try{

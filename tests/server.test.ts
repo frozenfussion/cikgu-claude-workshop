@@ -82,3 +82,16 @@ test('unrelated photos and failed scans refund quota; only equipment is saved an
   result=equipment;assert.match((await request()).body,/event: scan/);assert.equal(usage(db,demo).scans,60);assert.equal((await request()).statusCode,429);
  }finally{await app.close();db.close();}
 });
+
+test('refunded photos remain bounded by a separate paid-attempt cap; presets and aziz stay available',()=>{
+ const db=database();
+ for(let i=0;i<80;i++){
+  const day=consume(db,demo,'scans');
+  db.prepare('UPDATE usage SET scans=scans-1 WHERE user_id=? AND day=?').run(demo.id,day);
+ }
+ assert.equal(usage(db,demo).scans,0);assert.equal(usage(db,demo).scanAttempts,80);
+ assert.throws(()=>consume(db,demo,'scans'),/Daily photo attempt limit/);
+ consume(db,demo,'scans',0,false);assert.equal(usage(db,demo).scans,1);
+ for(let i=0;i<85;i++)consume(db,aziz,'scans');assert.equal(usage(db,aziz).scanAttemptLimit,null);
+ db.close();
+});
