@@ -31,17 +31,18 @@ test('auth, CSRF, server scan quotas, private context, and logout invalidation',
  const admin=await app.inject({method:'POST',url:'/api/login',payload:{username:'aziz',password:'test-password-123'}});
  assert.equal((await app.inject({method:'POST',url:'/api/research',cookies:{session:admin.cookies[0].value},payload:{scanId:id,language:'en'}})).statusCode,404);
  db.prepare('UPDATE usage SET scans=60 WHERE user_id=1').run();assert.equal((await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'bm'}})).statusCode,429);
+ assert.equal((await app.inject({method:'POST',url:'/api/action/learn',cookies,payload:{scanId:id,language:'en'}})).statusCode,200);
  assert.equal((await app.inject({method:'POST',url:'/api/signup',cookies,payload:{}})).statusCode,404);
  assert.equal((await app.inject({method:'POST',url:'/api/logout',cookies,payload:{}})).statusCode,200);assert.equal((await app.inject({url:'/api/me',cookies})).statusCode,401);
  await app.close();db.close();
 });
 test('live scan, research, panel and chat stream through provider; error responses redact upstream secrets',async()=>{
  const db=database();const scan:Scan={mode:'circuit',object_name:'Test board',model_guess:'Uncertain',confidence:'low',summary:'A visible board.',parts:[{id:1,name:'Chip',short_role:'Processor',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']} as const;
- const fake:AI={translateScan:async(scan)=>scan,scan:async(_image,_mode,_lang,emit)=>{emit('text',{text:'partial JSON'});return scan;},research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Source',url:'https://example.com/board'});return {findings:"Verified findings",sources:[]};},panel:async()=>({title:{en:'Repair',bm:'Baiki'}} as any),chat:async(_ctx,message,_history,emit)=>{if(message==='fail')throw new Error('secret-upstream-key');emit('text',{text:'Answer'});return 'Answer';}};
+ const fake:AI={translateScan:async(scan)=>scan,scan:async(_image,_mode,_lang,emit)=>{emit('text',{text:'partial JSON'});return scan;},research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Source',url:'https://example.com/board'});return {findings:"Verified findings",sources:[]};},panel:async(_name,ctx)=>{assert.equal((ctx.research as any)?.findings,'Verified findings');return ({title:{en:'Repair',bm:'Baiki'}} as any);},chat:async(_ctx,message,_history,emit)=>{assert.equal(( _ctx.research as any)?.findings,'Verified findings');if(message==='fail')throw new Error('secret-upstream-key');emit('text',{text:'Answer'});return 'Answer';}};
  const app=await buildApp({db,ai:fake}),login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
  const response=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{image:'data:image/jpeg;base64,YWJj',mode:'circuit',language:'en'}});assert.match(response.body,/Test board/);const scanId=response.body.match(/"scanId":"([^"]+)"/)![1];
  for(const route of ['research','action/learn']){const res=await app.inject({method:'POST',url:'/api/'+route,cookies,payload:{scanId,language:'en'}});assert.match(res.body,/event: result/);}
- const chat=await app.inject({method:'POST',url:'/api/chat',cookies,payload:{scanId,language:'en',message:'Hello'}});assert.match(chat.body,/Answer/);
+ const chat=await app.inject({method:'POST',url:'/api/chat',cookies,payload:{scanId,language:'en',message:'Hello',research:{findings:'Client-forged'}}});assert.match(chat.body,/Answer/);
  const failed=await app.inject({method:'POST',url:'/api/chat',cookies,payload:{scanId,language:'en',message:'fail'}});assert.match(failed.body,/event: error/);assert.doesNotMatch(failed.body,/secret-upstream-key/);
  await app.close();db.close();
 });

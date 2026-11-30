@@ -5,6 +5,7 @@ import { systemPrompt, languageInstruction } from './prompts/common.js';
 import scanPrompt from './prompts/scan.js';
 import { actionPrompts } from './prompts/actions.js';
 import { scanSchema, scanJSONSchema, type Scan } from './schemas/scan.js';
+import { apiSchema } from './schemas/api.js';
 import { panelSchemas } from './schemas/panels.js';
 export type Emit=(event:string,data:unknown)=>void;
 export type AIContext={scan:Scan;image?:string;language:'bm'|'en';research?:unknown};
@@ -12,9 +13,9 @@ export class AIUnavailable extends Error {}
 function client(){if(!config.anthropicKey)throw new AIUnavailable('AI is not configured');return new Anthropic({apiKey:config.anthropicKey,maxRetries:1,timeout:90000});}
 function imageBlock(image?:string):any[] {if(!image)return [];const match=image.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/s);if(!match)throw new Error('Invalid image');return [{type:'image',source:{type:'base64',media_type:match[1],data:match[2]}}];}
 async function generate(prompt:string,language:'bm'|'en',emit:Emit,options:{schema?:object;image?:string;chat?:boolean;history?:any[];research?:boolean}={}) {
-  const request:any={model:config.model,max_tokens:options.chat?2500:10000,system:systemPrompt+' '+languageInstruction(language),thinking:{type:'adaptive'},output_config:{effort:options.chat?'low':'medium',...(options.schema?{format:{type:'json_schema',schema:options.schema}}:{})},messages:[...(options.history||[]),{role:'user',content:[...imageBlock(options.image),{type:'text',text:prompt}]}]};
+  const request:any={model:config.model,fallbacks:'default',betas:['server-side-fallback-2026-07-01'],max_tokens:options.chat?8000:32000,system:systemPrompt+' '+languageInstruction(language),thinking:{type:'adaptive'},output_config:{effort:options.chat?'low':'medium',...(options.schema?{format:{type:'json_schema',schema:options.schema}}:{})},messages:[...(options.history||[]),{role:'user',content:[...imageBlock(options.image),{type:'text',text:prompt}]}]};
   if(options.research)request.tools=[{type:'web_search_20260209',name:'web_search',max_uses:3}];
-  const stream=client().messages.stream(request);
+  const stream=client().beta.messages.stream(request);
   stream.on('text',text=>emit('text',{text}));
   stream.on('contentBlock',(block:any)=>{
     if(block.type==='server_tool_use'&&block.name==='web_search')emit('search',{query:block.input?.query||''});
@@ -27,8 +28,13 @@ async function generate(prompt:string,language:'bm'|'en',emit:Emit,options:{sche
 }
 export const ai = {
  async scan(image:string,mode:string,language:'bm'|'en',emit:Emit) {const output=await generate(`${scanPrompt} Mode: ${mode}`,language,emit,{image,schema:scanJSONSchema});return scanSchema.parse(JSON.parse(output));},
+ async translateScan(scan:Scan,language:'bm'|'en') {
+  const output=await generate(`Translate only object_name, model_guess, summary, part names, short_role and search_queries into the requested language. Preserve mode, confidence, part IDs, coordinates and label_side exactly. Scan: ${JSON.stringify(scan)}`,language,()=>{},{schema:scanJSONSchema});
+  const translated=scanSchema.parse(JSON.parse(output));
+  return scanSchema.parse({...translated,mode:scan.mode,confidence:scan.confidence,parts:scan.parts.map(part=>{const text=translated.parts.find(p=>p.id===part.id);if(!text)throw new Error('Missing translated part');return {...part,name:text.name,short_role:text.short_role};})});
+ },
  async research(context:AIContext,emit:Emit) {const sources:any[]=[];const forward:Emit=(event,data)=>{if(event==='source')sources.push(data);emit(event,data);};const findings=await generate(`Research the exact model using web search. These are suggested queries: ${JSON.stringify(context.scan.search_queries)}. Object: ${context.scan.object_name}. Summarize findings with citations.`,context.language,forward,{research:true});return {findings,sources};},
- async panel(name:keyof typeof panelSchemas,context:AIContext,details:unknown,emit:Emit) {const schema=panelSchemas[name];const output=await generate(`${actionPrompts[name]} Return both English (en) and Malay (bm) fields. Context: ${JSON.stringify({scan:context.scan,research:context.research,details})}`,context.language,emit,{schema:z.toJSONSchema(schema),image:context.image});return schema.parse(JSON.parse(output));},
+ async panel(name:keyof typeof panelSchemas,context:AIContext,details:unknown,emit:Emit) {const schema=panelSchemas[name];const output=await generate(`${actionPrompts[name]} Return both English (en) and Malay (bm) fields. Context: ${JSON.stringify({scan:context.scan,research:context.research,details})}`,context.language,emit,{schema:apiSchema(z.toJSONSchema(schema)),image:context.image});return schema.parse(JSON.parse(output));},
  async chat(context:AIContext,message:string,history:any[],emit:Emit) {return generate(`Photo scan: ${JSON.stringify(context.scan)}\nResearch: ${JSON.stringify(context.research)}\nQuestion: ${message}`,context.language,emit,{image:context.image,chat:true,history});}
 };
 export type AI=typeof ai;

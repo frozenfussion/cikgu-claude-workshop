@@ -16,6 +16,7 @@ export function openDatabase(path = config.database) {
     CREATE TABLE IF NOT EXISTS global_usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), data TEXT NOT NULL, image TEXT, preset TEXT, created INTEGER NOT NULL);
   `);
+  if (!(db.prepare('PRAGMA table_info(scans)').all() as {name:string}[]).some(c=>c.name==='research')) db.exec('ALTER TABLE scans ADD COLUMN research TEXT');
   return db;
 }
 export type DB = ReturnType<typeof openDatabase>;

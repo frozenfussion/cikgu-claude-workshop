@@ -46,12 +46,12 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
   });
   authRoutes(app,db);
   function context(id:string,user:User,lang:'bm'|'en') {
-    const row=db.prepare('SELECT * FROM scans WHERE id=? AND user_id=?').get(id,user.id) as {data:string;image?:string;preset?:string}|undefined;
+    const row=db.prepare('SELECT * FROM scans WHERE id=? AND user_id=?').get(id,user.id) as {data:string;image?:string;preset?:string;research?:string}|undefined;
     if(!row)throw new HttpError(404,'Scan not found');
-    return {row,ctx:{scan:JSON.parse(row.data) as Scan,image:row.image||undefined,language:lang} satisfies AIContext};
+    return {row,ctx:{scan:JSON.parse(row.data) as Scan,image:row.image||undefined,language:lang,research:row.research?JSON.parse(row.research):undefined} satisfies AIContext};
   }
   const save=(user:User,scan:Scan,image?:string,presetId?:string)=>{
-    const id=randomUUID();db.prepare('INSERT INTO scans VALUES (?,?,?,?,?,?)').run(id,user.id,JSON.stringify(scan),image||null,presetId||null,Date.now());
+    const id=randomUUID();db.prepare('INSERT INTO scans (id,user_id,data,image,preset,created) VALUES (?,?,?,?,?,?)').run(id,user.id,JSON.stringify(scan),image||null,presetId||null,Date.now());
     // Keep photos briefly for conversational context, never in the public directory.
     db.prepare('DELETE FROM scans WHERE created<?').run(Date.now()-86400000);return id;
   };
@@ -67,12 +67,23 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
       emit('summary',{text:scan.summary});emit('done',{});
     });
   });
+  app.post('/api/scan/translate',async(req,reply)=>{
+    const user=requireUser(db,req),body=contextBody.parse(req.body),{row,ctx}=context(body.scanId,user,body.language);
+    consume(db,user,'context',config.globalLimit,!row.preset);
+    return stream(reply,async emit=>{
+      const scan=row.preset?preset(row.preset,body.language)!.scan:await provider.translateScan(ctx.scan,body.language);
+      emit('result',{scan});emit('done',{});
+    });
+  });
   app.post('/api/research',async(req,reply)=>{
     const user=requireUser(db,req),body=contextBody.parse(req.body),{row,ctx}=context(body.scanId,user,body.language);
     consume(db,user,'context',config.globalLimit,!row.preset);
     return stream(reply,async emit=>{
-      if(row.preset){const sample=preset(row.preset,body.language)!.sample;for(const query of sample.queries)emit('search',{query});for(const [site,title,url] of sample.sources as string[][])emit('source',{site,title,url:url||`https://${site}`});emit('result',{saved:true});}
-      else emit('result',await provider.research(ctx,emit));emit('done',{});
+      let result;
+      if(row.preset){const saved=preset(row.preset,body.language)!;for(const query of saved.scan.search_queries)emit('search',{query});result=saved.research;for(const source of result.sources)emit('source',source);}
+      else result=await provider.research(ctx,emit);
+      db.prepare('UPDATE scans SET research=? WHERE id=? AND user_id=?').run(JSON.stringify(result),body.scanId,user.id);
+      emit('result',{...result,saved:Boolean(row.preset)});emit('done',{});
     });
   });
   app.post('/api/action/:name',async(req,reply)=>{
@@ -80,7 +91,7 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
     const body=contextBody.extend({details:z.unknown().optional(),moreQuiz:z.boolean().optional()}).parse(req.body),{row,ctx}=context(body.scanId,user,body.language);
     consume(db,user,'context',config.globalLimit,!row.preset);
     return stream(reply,async emit=>{
-      if(row.preset){const sample=preset(row.preset,body.language)!.sample as any;emit('result',{content:name==='diagnose'?sample.diag:sample[name],saved:true});}
+      if(row.preset){const saved=preset(row.preset,body.language)!;emit('result',{content:saved.panels[name],saved:true});}
       else emit('result',{content:await provider.panel(name,ctx,{details:body.details,moreQuiz:body.moreQuiz},emit),saved:false});emit('done',{});
     });
   });
@@ -89,15 +100,15 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
     const part=ctx.scan.parts.find(p=>p.id===body.partId);if(!part)throw new HttpError(404,'Part not found');
     consume(db,user,'context',config.globalLimit,!row.preset);
     return stream(reply,async emit=>{
-      if(row.preset)emit('result',{content:(preset(row.preset,body.language)!.sample.parts as any[])[body.partId-1],saved:true});
+      if(row.preset)emit('result',{content:preset(row.preset,body.language)!.parts[body.partId],saved:true});
       else emit('result',{content:await provider.panel('part',ctx,part,emit)});emit('done',{});
     });
   });
   app.post('/api/chat',async(req,reply)=>{
-    const user=requireUser(db,req),body=contextBody.extend({message:z.string().min(1).max(6000),history:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(8000)})).max(20).default([]),research:z.unknown().optional()}).parse(req.body),{row,ctx}=context(body.scanId,user,body.language);
+    const user=requireUser(db,req),body=contextBody.extend({message:z.string().min(1).max(6000),history:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(8000)})).max(20).default([])}).parse(req.body),{row,ctx}=context(body.scanId,user,body.language);
     consume(db,user,'messages',config.globalLimit);
     return stream(reply,async emit=>{
-      try {const text=await provider.chat({...ctx,research:body.research},body.message,body.history,emit);emit('result',{text});}
+      try {const text=await provider.chat(ctx,body.message,body.history,emit);emit('result',{text});}
       catch {if(!row.preset)throw new Error('AI unavailable');const sample=preset(row.preset,body.language)!.sample;const answer=sample.tanya.a[body.language];emit('saved',{saved:true});emit('result',{text:(body.language==='bm'?'Jawapan contoh tersimpan: ':'Saved example answer: ')+answer});}
       emit('usage',usage(db,user));emit('done',{});
     });
@@ -106,11 +117,14 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
     const user=requireUser(db,req),file=await req.file();if(!file)throw new HttpError(400,'Audio required');
     if(!/^audio\/(webm|mp4|mpeg|wav|ogg|x-wav)(;.*)?$/.test(file.mimetype))throw new HttpError(400,'Unsupported audio format');
     const buffer=await file.toBuffer();if(buffer.length<20)throw new HttpError(400,'Empty audio');
+    const scanField=file.fields.scanId;
+    const id=scanField && !Array.isArray(scanField) && scanField.type==='field'?z.string().uuid().parse(scanField.value):undefined;
+    const keywords=id?context(id,user,user.language).ctx.scan.parts.map(part=>part.name):[];
     consume(db,user,'messages',config.globalLimit);
-    return {text:await transcribe(buffer,file.mimetype,['GPIO','Hailo','PCIe','Raspberry Pi','Quadro']),usage:usage(db,user)};
+    return {text:await transcribe(buffer,file.mimetype,keywords),usage:usage(db,user)};
   });
   app.get('/api/presets',async(req)=>{requireUser(db,req);return presetIds.map(id=>({id,name:preset(id,'en')!.scan.object_name,illustrated:!preset(id,'en')!.photo}));});
-  app.get('/api/presets/:id',async(req)=>{requireUser(db,req);const id=(req.params as any).id;const saved=preset(id,'en');if(!saved)throw new HttpError(404,'Preset not found');return {id,...saved};});
+  app.get('/api/presets/:id',async(req)=>{requireUser(db,req);const id=(req.params as any).id;const saved=preset(id,'en');if(!saved)throw new HttpError(404,'Preset not found');return {id,...saved,translations:{en:saved.scan,bm:preset(id,'bm')!.scan}};});
   app.get('/api/presets/:id/photo',async(req,reply)=>{requireUser(db,req);const id=z.enum(presetIds).parse((req.params as any).id);const folder=id==='pi'?'rpi5-ai-hat':id==='gpu'?'quadro-gv100':'engine';try{return reply.type('image/jpeg').send(readFileSync(resolve('presets',folder,'photo.jpg')));}catch{throw new HttpError(404,'Photo not supplied');}});
   app.get('/api/health',async()=>({ok:true}));
   // Register literal public build paths only; never translate arbitrary request paths into filesystem paths.
