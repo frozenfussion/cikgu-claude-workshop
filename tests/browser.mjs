@@ -22,6 +22,8 @@ const app=await buildApp({db,ai:fake});await app.listen({host:'127.0.0.1',port:0
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
 try {
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',permissions:['camera','microphone']});
+ // Functional checks use local fallback fonts; pixel checks load the reference fonts separately.
+ await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
  const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
  await page.goto(base);await page.locator('#login').waitFor();await page.screenshot({path:'logs/login-desktop.png',fullPage:true});
  await page.locator('#u').fill('demo');await page.locator('#p').fill('wrong');await page.locator('#loginForm button[type=submit]').click();await page.locator('#loginError:not([hidden])').waitFor();
