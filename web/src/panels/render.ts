@@ -1,7 +1,7 @@
 export function createPanelRenderer(context:Record<string,any>){
  const {state,cur,head,esc,t,L,ico,bot,me,reduce,$,markdown,markdownInline,chatPending}=context;
 return function renderPanel(scroll=false){
-  const P=$("#panel");const k=state.action;
+  const P=$("#panel");const k=state.action;P.dataset.panelAction=k||'';
   const draft=$("#chatIn")?.value??state.chatDraft??'';state.chatDraft=draft;
   if(!k||!state.scanned){P.hidden=true;return}
   const s=cur();let h=head(k);
@@ -42,19 +42,19 @@ return function renderPanel(scroll=false){
       <div class="sub">${esc(t("flow"))}</div><div class="flow">${Ls.flow.map(([m,x]:any[])=>`<div><time>${m} ${esc(t("min"))}</time><section class="markdown">${markdown(L(x))}</section></div>`).join("")}</div>
       <div class="sub">${esc(t("quiz"))}</div><div class="quiz">${Ls.quiz.map((q:any,qi:number)=>{const a=state.quiz[qi];
         return `<div class="q"><p>${qi+1}. ${markdownInline(L(q.q))}</p><div class="qo">${L(q.o).map((o:any,oi:number)=>{let c="";if(a!=null){if(oi===q.a)c="right";else if(oi===a)c="wrong"}return `<button data-act="quiz" data-q="${qi}" data-v="${oi}" class="${c}">${esc(o)}</button>`}).join("")}</div>${a!=null?`<div class="fb">${esc(a===q.a?t("correct"):t("wrong"))}</div>`:""}</div>`}).join("")}</div>
-      <div class="panel-foot"><button class="btn" data-act="export">${ico("slides")}${esc(t("export"))}</button><button class="btn" data-act="moreQuiz">${ico("plus")}${esc(t("new_quiz"))}</button></div>`;
+      <div class="panel-foot"><button class="btn" data-act="export" title="${esc(t("toast_export"))}">${ico("slides")}${esc(t("export"))}</button><button class="btn" data-act="moreQuiz">${ico("plus")}${esc(t("new_quiz"))}</button><button class="btn" data-act="printLesson" title="${esc(t("pdf_hint"))}">${ico("slides")}${esc(t("download_pdf"))}</button></div>`;
   }
   if(k==="tanya"){
     h+=`<div class="chatlog" id="chatlog">${state.chat.map((m:any)=>m.who==="bot"?bot(m.typing?null:L(m.text)):me(L(m.text))).join("")}</div>
       <form class="composer" id="composer">
-        <button type="button" class="mic ${state.listening?"live":""}" data-act="mic" aria-label="Mic" ${chatPending()?"disabled":""}>${ico("mic")}</button>
+        <button type="button" class="mic ${state.listening?"live":""}" data-act="mic" aria-label="${esc(t(state.listening?'stop_recording':'record_voice'))}" ${chatPending()?"disabled":""}>${ico("mic")}</button>
         ${state.listening?`<div class="wave"><span>${esc(t("listening"))}</span>${Array.from({length:28},(_,i)=>`<i style="animation-delay:${(i*53)%600}ms"></i>`).join("")}</div>`:`<input id="chatIn" value="${esc(draft)}" autocomplete="off" placeholder="${esc(t("chat_ph"))}">`}
         <button type="submit" class="btn btn-primary send" ${chatPending()||state.listening?"disabled":""}>${ico("send")}<span>${esc(t("send"))}</span></button>
       </form><p class="voice-note">${esc(t("voice_note"))}</p>`;
   }
   P.innerHTML=h;P.hidden=false;
   const log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;
-  if(scroll)window.scrollTo({top:Math.max(0,P.getBoundingClientRect().top+window.scrollY-$(".top").getBoundingClientRect().height-16),behavior:reduce?"auto":"smooth"});
+  if(scroll)window.scrollTo({top:Math.max(0,P.getBoundingClientRect().top+window.scrollY-$(".top").getBoundingClientRect().height-16),behavior:reduce?"instant":"smooth"});
 }
 
 }

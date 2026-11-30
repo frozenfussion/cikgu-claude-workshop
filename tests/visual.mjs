@@ -17,13 +17,15 @@ app.get('/reference',(_,reply)=>reply.header('Content-Security-Policy',"default-
 await app.listen({host:'127.0.0.1',port:0});
 const browser=await chromium.launch({args:['--no-sandbox']});
 try{
- const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+ // Keep the complete lesson panel inside the viewport during pixel capture.
+ const context=await browser.newContext({viewport:{width:1440,height:1600},reducedMotion:'reduce'});
  await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
  const actual=await context.newPage(),reference=await context.newPage();
  await reference.goto(app.listeningOrigin+'/reference');await reference.evaluate(async()=>{await document.fonts.ready;setLang('bm');enterApp();await runScan();});
  await actual.goto(app.listeningOrigin);await actual.locator('#u').fill('demo');await actual.locator('#p').fill('visual-test-password');await actual.locator('#loginForm button[type=submit]').click();await actual.locator('#app:not([hidden])').waitFor();await actual.locator('#scanBtn').click();await actual.locator('.act:not([disabled])').first().waitFor();await actual.evaluate(()=>document.fonts.ready);
  for(const page of [actual,reference])await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}.ring,.hud-r{visibility:hidden!important}'});
  const compare=async(selector,name)=>{
+  if(selector==='#panel')for(const page of [actual,reference])await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
   await actual.mouse.move(0,0);await reference.mouse.move(0,0);
   await actual.evaluate(()=>document.fonts.ready);await reference.evaluate(()=>document.fonts.ready);
   const options={animations:'disabled'};
@@ -40,6 +42,6 @@ try{
   console.log(name,result);assert.ok(!result.dimensions,'Geometry differs: '+JSON.stringify(result));assert.ok(result.ratio<0.001,'Visual mismatch: '+name+' '+JSON.stringify(result));
  };
  await compare('#stage','stage-desktop');
- for(const action of ['learn','repair','lesson']){for(const page of [actual,reference])await page.locator(`[data-action=${action}]`).click();await actual.locator('#panel:not([hidden])').waitFor();await compare('#panel',action+'-desktop');}
+ for(const action of ['learn','repair','lesson']){for(const page of [actual,reference])await page.locator(`[data-action=${action}]`).click();await actual.locator('#panel:not([hidden])').waitFor();if(action==='lesson')await reference.locator('[data-act=export]').first().evaluate(button=>{const pdf=button.cloneNode(true);pdf.dataset.act='printLesson';pdf.lastChild.textContent='Muat turun PDF';button.parentElement.append(pdf);});await compare('#panel',action+'-desktop');}
  await context.close();
 }catch(error){console.error(error);process.exitCode=1;}finally{await browser.close();app.server.closeAllConnections();await app.close();db.close();process.chdir(cwd);rmSync(fixture,{recursive:true,force:true});}

@@ -15,7 +15,8 @@
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node --import tsx tests/browser.mjs",
     "test:presets": "node --import tsx tests/presets-browser.mjs",
-    "test:visual": "node --import tsx tests/visual.mjs"
+    "test:visual": "node --import tsx tests/visual.mjs",
+    "test:usability": "node --import tsx tests/usability-browser.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

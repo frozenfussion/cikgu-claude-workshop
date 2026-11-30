@@ -1,0 +1,24 @@
+@media print{
+ @page{size:A4;margin:16mm}
+ html:has(body.printing-lesson),body.printing-lesson{color-scheme:light;background:#fff!important;color:#111!important;font:11pt/1.5 Arial,Helvetica,sans-serif}
+ body.printing-lesson::before{display:none}
+ body.printing-lesson>*:not(#lessonPrint){display:none!important}
+ body.printing-lesson #lessonPrint{display:block!important;margin:0;padding:0;width:auto;--fg:#111;--muted:#444;--dim:#555;--line:#ccc;--line-2:#ccc;--scan:#111;--f-display:Arial,Helvetica,sans-serif;--f-body:Arial,Helvetica,sans-serif;--f-mono:Arial,Helvetica,sans-serif}
+ #lessonPrint,#lessonPrint *{color:#111!important;box-shadow:none!important;text-shadow:none!important}
+ #lessonPrint .card{background:#fff;border:0;border-radius:0;padding:0}
+ #lessonPrint .panel-head{display:block;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:12px}
+ #lessonPrint .panel-head h2{margin:0;font:700 14pt Arial,Helvetica,sans-serif}
+ #lessonPrint .meta{font-family:Arial,Helvetica,sans-serif;font-size:10pt}
+ #lessonPrint .sub{font:700 11pt Arial,Helvetica,sans-serif;margin:16px 0 8px;break-after:avoid}
+ #lessonPrint .obj,#lessonPrint .quiz{display:block}
+ #lessonPrint .obj li{margin-bottom:5px}
+ #lessonPrint .flow{display:block;border-color:#ccc}
+ #lessonPrint .flow div{grid-template-columns:3cm minmax(0,1fr);border-color:#ccc;background:#fff;break-inside:avoid}
+ #lessonPrint .flow time{font:700 10pt/1.5 Arial,Helvetica,sans-serif}
+ #lessonPrint .q{margin:12px 0;break-inside:avoid}
+ #lessonPrint .print-options{padding-left:1.5em;margin:4px 0 12px}
+ #lessonPrint .print-options li{margin:4px 0}
+ #lessonPrint .markdown a{color:#111;text-decoration:underline}
+ #lessonPrint .markdown pre,#lessonPrint .markdown code{background:#f5f5f5;border-color:#ccc}
+ #lessonPrint h1,#lessonPrint h2,#lessonPrint h3{break-after:avoid}
+}

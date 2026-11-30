@@ -9,7 +9,10 @@ function render(value:unknown,inline:boolean){
  const html=inline?parser.parseInline(source,{async:false}):parser.parse(source,{async:false});
  const clean=DOMPurify.sanitize(html,{ALLOWED_TAGS:tags,ALLOWED_ATTR:['href','title','start'],ALLOW_DATA_ATTR:false,RETURN_TRUSTED_TYPE:false});
  const template=document.createElement('template');template.innerHTML=clean;
- template.content.querySelectorAll('a').forEach(link=>{link.target='_blank';link.rel='noopener noreferrer';});
+ template.content.querySelectorAll('a').forEach(link=>{
+  if(!link.hasAttribute('href')){link.replaceWith(...Array.from(link.childNodes));return;}
+  link.target='_blank';link.rel='noopener noreferrer';
+ });
  return template.innerHTML;
 }
 export const renderMarkdown=(value:unknown)=>render(value,false);

@@ -1,3 +1,4 @@
+import { prepareLessonPrint,clearLessonPrint } from './lesson-print.js';
 import { renderMarkdown,renderMarkdownInline } from './markdown.js';
 import { createBusyState } from './busy.js';
 import type { Account,UIState,UISample,Language,Usage,ScanEvent,Localized,ChatMessage,Action } from './types.js';
@@ -288,7 +289,10 @@ document.addEventListener("click",e=>{
   if(act==="step"){state.steps.has(v)?state.steps.delete(v):state.steps.add(v);renderPanel(false)}
   if(act==="quiz"){const q=Number(a.dataset.q);if(state.quiz[q]==null){state.quiz[q]=v;renderPanel(false)}}
   if(act==="moreQuiz"){moreQuiz();return;}
-  if(act==="export")toast(t("toast_export"));
+  if(act==="export")toast(t('toast_export'));
+  if(act==="printLesson"&&state.action==='lesson'&&cur().lesson){
+    if(prepareLessonPrint($('#panel'),$('#lessonPrint')))window.print();
+  }
   if(act==="mic")micFlow();
   if(act==="closePart")closePart();
   if(act==="askPart"){const p=cur().parts[state.part!];closePart();
@@ -327,6 +331,12 @@ $("#fsBtn").addEventListener("click",()=>{const d=document.documentElement;
   if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();return}
   try{const r=d.requestFullscreen&&d.requestFullscreen();if(r&&r.catch)r.catch(()=>toast(t("toast_fs")));else if(!r)toast(t("toast_fs"))}catch(err){toast(t("toast_fs"))}});
 function enterApp(){$("#login").hidden=true;$("#app").hidden=false;window.scrollTo(0,0)}
+
+window.addEventListener('beforeprint',()=>{
+ if(state.action==='lesson'&&cur().lesson)prepareLessonPrint($('#panel'),$('#lessonPrint'));
+ else clearLessonPrint($('#lessonPrint'));
+});
+window.addEventListener('afterprint',()=>clearLessonPrint($('#lessonPrint')));
 
 /* ======================= BOOT ======================= */
 // Keep one live status badge above the photo on phones; preserve its desktop home.
