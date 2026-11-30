@@ -1,11 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { researchSources } from './research.js';
+import { imageDimensions } from './images.js';
 import { config } from './config.js';
 import { systemPrompt, languageInstruction } from './prompts/common.js';
 import scanPrompt from './prompts/scan.js';
 import { actionPrompts } from './prompts/actions.js';
-import { scanSchema, scanJSONSchema, type Scan } from './schemas/scan.js';
+import { scanSchema, scanJSONSchema, pixelScanSchema, pixelScanJSONSchema, type Scan } from './schemas/scan.js';
 import { apiSchema } from './schemas/api.js';
 import { panelSchemas } from './schemas/panels.js';
 export type Emit=(event:string,data:unknown)=>void;
@@ -27,8 +28,18 @@ async function generate(prompt:string,language:'bm'|'en',emit:Emit,options:{sche
   if(final.stop_reason==='max_tokens')throw new AIUnavailable('Response incomplete. Please retry.');
   return final.content.filter((b:any)=>b.type==='text').map((b:any)=>b.text).join('');
 }
+// The injectable generator lets regression tests exercise the production scan path.
+export function createScanner(generateScan:typeof generate=generate){
+ return async (image:string,mode:string,language:'bm'|'en',emit:Emit):Promise<Scan>=>{
+  const {width,height}=imageDimensions(image);
+  const output=await generateScan(`${scanPrompt(width,height)} Mode: ${mode}`,language,emit,{image,schema:pixelScanJSONSchema});
+  const pixels=pixelScanSchema.parse(JSON.parse(output));
+  const clamp=(value:number)=>Math.max(0,Math.min(1,value));
+  return scanSchema.parse({...pixels,parts:pixels.parts.map(part=>({...part,point:{x:clamp(part.point.x/width),y:clamp(part.point.y/height)}}))});
+ };
+}
 export const ai = {
- async scan(image:string,mode:string,language:'bm'|'en',emit:Emit) {const output=await generate(`${scanPrompt} Mode: ${mode}`,language,emit,{image,schema:scanJSONSchema});return scanSchema.parse(JSON.parse(output));},
+ scan:createScanner(),
  async translateScan(scan:Scan,language:'bm'|'en') {
   const output=await generate(`Translate only object_name, model_guess, summary, not_equipment_reason, part names, short_role and search_queries into the requested language. Preserve is_equipment, mode, confidence, part IDs, coordinates and label_side exactly. Scan: ${JSON.stringify(scan)}`,language,()=>{},{schema:scanJSONSchema});
   const translated=scanSchema.parse(JSON.parse(output));
