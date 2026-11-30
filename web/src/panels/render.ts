@@ -1,7 +1,8 @@
 export function createPanelRenderer(context:Record<string,any>){
- const {state,cur,head,esc,t,L,ico,bot,me,reduce,$,safeMarkup}=context;
+ const {state,cur,head,esc,t,L,ico,bot,me,reduce,$,safeMarkup,chatPending}=context;
 return function renderPanel(scroll=false){
   const P=$("#panel");const k=state.action;
+  const draft=$("#chatIn")?.value??state.chatDraft??'';state.chatDraft=draft;
   if(!k||!state.scanned){P.hidden=true;return}
   const s=cur();let h=head(k);
   if(k==="learn"){
@@ -46,9 +47,9 @@ return function renderPanel(scroll=false){
   if(k==="tanya"){
     h+=`<div class="chatlog" id="chatlog">${state.chat.map((m:any)=>m.who==="bot"?bot(m.typing?null:L(m.text)):me(L(m.text))).join("")}</div>
       <form class="composer" id="composer">
-        <button type="button" class="mic ${state.listening?"live":""}" data-act="mic" aria-label="Mic">${ico("mic")}</button>
-        ${state.listening?`<div class="wave"><span>${esc(t("listening"))}</span>${Array.from({length:28},(_,i)=>`<i style="animation-delay:${(i*53)%600}ms"></i>`).join("")}</div>`:`<input id="chatIn" autocomplete="off" placeholder="${esc(t("chat_ph"))}">`}
-        <button type="submit" class="btn btn-primary send">${ico("send")}<span>${esc(t("send"))}</span></button>
+        <button type="button" class="mic ${state.listening?"live":""}" data-act="mic" aria-label="Mic" ${chatPending()?"disabled":""}>${ico("mic")}</button>
+        ${state.listening?`<div class="wave"><span>${esc(t("listening"))}</span>${Array.from({length:28},(_,i)=>`<i style="animation-delay:${(i*53)%600}ms"></i>`).join("")}</div>`:`<input id="chatIn" value="${esc(draft)}" autocomplete="off" placeholder="${esc(t("chat_ph"))}">`}
+        <button type="submit" class="btn btn-primary send" ${chatPending()||state.listening?"disabled":""}>${ico("send")}<span>${esc(t("send"))}</span></button>
       </form><p class="voice-note">${esc(t("voice_note"))}</p>`;
   }
   P.innerHTML=h;P.hidden=false;
