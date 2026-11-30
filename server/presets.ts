@@ -12,7 +12,7 @@ export function preset(id:string,lang:'en'|'bm') {
   const load=(path:string)=>{const file=resolve(directory,path);return existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null;};
   const text=(value:any)=>typeof value==='object'?value[lang]:value;
   const saved=load('scan.json');
-  const scan=scanSchema.parse(saved?(saved[lang]||saved):{mode:sample.mode,object_name:text(sample.chip),model_guess:text(sample.chip),confidence:'medium',summary:sample.summary[lang],parts:sample.parts.map((p:any,i:number)=>({id:i+1,name:p.name[lang],short_role:p.role[lang],point:{x:p.pt[0]/800,y:p.pt[1]/500},label_side:p.pt[0]<400?'l':'r'})),search_queries:sample.queries});
+  const scan=scanSchema.parse({is_equipment:true,not_equipment_reason:'',...(saved?(saved[lang]||saved):{mode:sample.mode,object_name:text(sample.chip),model_guess:text(sample.chip),confidence:'medium',summary:sample.summary[lang],parts:sample.parts.map((p:any,i:number)=>({id:i+1,name:p.name[lang],short_role:p.role[lang],point:{x:p.pt[0]/800,y:p.pt[1]/500},label_side:p.pt[0]<400?'l':'r'})),search_queries:sample.queries})});
   const panels:Record<string,any>={};
   for(const name of ['learn','diagnose','repair','lesson'] as const){const content=load(`panels/${lang}/${name}.json`);panels[name]=content?panelSchemas[name].parse(content):(sample as any)[name==='diagnose'?'diag':name];}
   const parts:Record<number,any>={};

@@ -37,7 +37,7 @@ test('auth, CSRF, server scan quotas, private context, and logout invalidation',
  await app.close();db.close();
 });
 test('live scan, research, panel and chat stream through provider; error responses redact upstream secrets',async()=>{
- const db=database();const scan:Scan={mode:'circuit',object_name:'Test board',model_guess:'Uncertain',confidence:'low',summary:'A visible board.',parts:[{id:1,name:'Chip',short_role:'Processor',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']} as const;
+ const db=database();const scan:Scan={is_equipment:true,not_equipment_reason:'',mode:'circuit',object_name:'Test board',model_guess:'Uncertain',confidence:'low',summary:'A visible board.',parts:[{id:1,name:'Chip',short_role:'Processor',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']} as const;
  const fake:AI={translateScan:async(scan)=>scan,scan:async(_image,_mode,_lang,emit)=>{emit('text',{text:'partial JSON'});return scan;},research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Source',url:'https://example.com/board'});return {findings:"Verified findings",sources:[]};},panel:async(_name,ctx)=>{assert.equal((ctx.research as any)?.findings,'Verified findings');return ({title:{en:'Repair',bm:'Baiki'}} as any);},chat:async(_ctx,message,_history,emit)=>{assert.equal(( _ctx.research as any)?.findings,'Verified findings');if(message==='fail')throw new Error('secret-upstream-key');emit('text',{text:'Answer'});return 'Answer';}};
  const app=await buildApp({db,ai:fake}),login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
  const response=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{image:'data:image/jpeg;base64,YWJj',mode:'circuit',language:'en'}});assert.match(response.body,/Test board/);const scanId=response.body.match(/"scanId":"([^"]+)"/)![1];
@@ -57,4 +57,28 @@ test('voice uses the owned scan part names and consumes the combined message quo
  const res=await app.inject({method:'POST',url:'/api/transcribe',cookies,headers:{'content-type':'multipart/form-data; boundary=voice-boundary'},payload});
  assert.equal(res.statusCode,200);assert.ok(keywords.includes('40-pin GPIO header'));assert.equal(res.json().usage.messages,1);assert.equal(usage(db,demo).messages,1);
  await app.close();db.close();
+});
+
+test('unrelated photos and failed scans refund quota; only equipment is saved and counted',async()=>{
+ const {ai}=await import('../server/claude.js');
+ const {preset}=await import('../server/presets.js');
+ const equipment=preset('pi','en')!.scan,db=database();
+ let result:Scan={...equipment,is_equipment:false,not_equipment_reason:'This is a hand.',parts:[],search_queries:[]},fail=false;
+ const provider:AI={...ai,scan:async()=>{if(fail)throw new Error('Provider failure');return result;}};
+ const app=await buildApp({db,ai:provider});
+ try{
+  const login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
+  const request=()=>app.inject({method:'POST',url:'/api/scan',cookies,payload:{image:'data:image/jpeg;base64,YWJj',mode:'circuit',language:'en'}});
+  for(const object of ['hand','apple']){
+   result={...result,not_equipment_reason:`This is a ${object}.`};
+   const response=await request();assert.match(response.body,/event: not_equipment/);assert.match(response.body, new RegExp(object));assert.doesNotMatch(response.body,/event: scan\n|event: summary|scanId/);
+   assert.equal(usage(db,demo).scans,0);assert.match(response.body,/"scans":0/);assert.equal((db.prepare('SELECT COUNT(*) AS n FROM scans').get() as {n:number}).n,0);
+  }
+  fail=true;assert.match((await request()).body,/event: error/);assert.equal(usage(db,demo).scans,0);
+  fail=false;result=equipment;const accepted=await request();assert.match(accepted.body,/event: scan/);assert.doesNotMatch(accepted.body,/event: not_equipment/);
+  assert.equal(usage(db,demo).scans,1);assert.equal((db.prepare('SELECT COUNT(*) AS n FROM scans').get() as {n:number}).n,1);
+  db.prepare('UPDATE usage SET scans=59 WHERE user_id=?').run(demo.id);
+  result={...equipment,is_equipment:false,not_equipment_reason:'An apple.',parts:[]};assert.match((await request()).body,/event: not_equipment/);assert.equal(usage(db,demo).scans,59);
+  result=equipment;assert.match((await request()).body,/event: scan/);assert.equal(usage(db,demo).scans,60);assert.equal((await request()).statusCode,429);
+ }finally{await app.close();db.close();}
 });

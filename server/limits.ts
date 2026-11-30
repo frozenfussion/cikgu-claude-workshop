@@ -21,3 +21,8 @@ export function consume(db: DB, user: User, kind: 'scans'|'messages'|'context', 
     }
   }).immediate();
 }
+
+// Refund the reservation on its original Malaysia day, including across midnight.
+export function refundScan(db:DB,user:User,day:string){
+  db.prepare('UPDATE usage SET scans=MAX(0,scans-1) WHERE user_id=? AND day=?').run(user.id,day);
+}

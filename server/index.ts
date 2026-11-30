@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { openDatabase, type DB, type User } from './db.js';
 import { config } from './config.js';
 import { authRoutes, requireUser } from './auth.js';
-import { consume, HttpError, usage } from './limits.js';
+import { consume, HttpError, usage, malaysiaDay, refundScan } from './limits.js';
 import { ai, type AI, type AIContext, type Emit } from './claude.js';
 import { transcribe } from './transcribe.js';
 import { preset, presetIds } from './presets.js';
@@ -58,11 +58,18 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string;transcr
   app.post('/api/scan',async(req,reply)=>{
     const user=requireUser(db,req);const body=z.object({image:imageSchema.optional(),preset:z.enum(presetIds).optional(),mode:z.enum(['circuit','car']),language}).refine(v=>Boolean(v.image)!==Boolean(v.preset)).parse(req.body);
     const saved=body.preset?preset(body.preset,body.language):null;
+    const reservationDay=malaysiaDay();
     consume(db,user,'scans',config.globalLimit,!saved);
     return stream(reply,async emit=>{
       let scan:Scan;
-      if(saved){scan=saved.scan;emit('saved',{saved:true});}
-      else scan=await provider.scan(body.image!,body.mode,body.language,emit);
+      try{
+        if(saved){scan=saved.scan;emit('saved',{saved:true});}
+        else scan=await provider.scan(body.image!,body.mode,body.language,emit);
+      }catch(error){refundScan(db,user,reservationDay);emit('usage',usage(db,user));throw error;}
+      if(!scan.is_equipment){
+        refundScan(db,user,reservationDay);
+        emit('not_equipment',{reason:scan.not_equipment_reason,usage:usage(db,user)});emit('done',{});return;
+      }
       const scanId=save(user,scan,body.image,body.preset);emit('scan',{scanId,scan,saved:Boolean(saved),usage:usage(db,user)});
       emit('summary',{text:scan.summary});emit('done',{});
     });

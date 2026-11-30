@@ -37,3 +37,15 @@ test('transcription language and keyword options apply only to gpt-transcribe',a
  assert.deepEqual(transcriptionHints('gpt-transcribe',['GPIO']),{languages:['ms','en'],keywords:['GPIO']});
  assert.deepEqual(transcriptionHints('whisper-1',['GPIO']),{});
 });
+
+test('classification is required and only equipment requires 1–8 parts',()=>{
+ const equipment=preset('pi','en')!.scan;
+ assert.ok(scanJSONSchema.required.includes('is_equipment'));
+ assert.ok(scanJSONSchema.required.includes('not_equipment_reason'));
+ assert.equal(scanSchema.safeParse({...equipment,parts:[]}).success,false);
+ assert.equal(scanSchema.safeParse({...equipment,parts:Array(9).fill(equipment.parts[0])}).success,false);
+ assert.equal(scanSchema.safeParse({...equipment,is_equipment:false,not_equipment_reason:'This is an apple.',parts:[],search_queries:[]}).success,true);
+ assert.equal(scanSchema.safeParse({...equipment,is_equipment:false,not_equipment_reason:'',parts:[]}).success,false);
+ const {is_equipment,not_equipment_reason,...legacy}=equipment;
+ assert.equal(scanSchema.safeParse(legacy).success,false);
+});
