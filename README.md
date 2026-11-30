@@ -6,10 +6,9 @@ Point a camera at a circuit board or a car engine. Cikgu Claude labels the parts
 
 Built for TVET instructors. First shown at the ACE UniKL workshop *"AI and Its Implications for TVET and Future Workforce Development"*, 1 December 2026.
 
-> **Status:** live at [cikgu.faysalaziz.com](https://cikgu.faysalaziz.com) for the workshop. The screenshots below are from the approved design mockup and will be replaced with screenshots of the real app.
+> **Status:** live at [cikgu.faysalaziz.com](https://cikgu.faysalaziz.com) for the workshop.
 
-![Cikgu Claude scanning a Raspberry Pi 5 with an AI HAT+](docs/images/scan.jpg)
-<!-- SCREENSHOT: replace with the real app once live at https://cikgu.faysalaziz.com -->
+![Cikgu Claude scanning a Raspberry Pi 5 with a PCIe HAT](docs/images/scan.jpg)
 
 ---
 
@@ -82,7 +81,7 @@ sequenceDiagram
 
 ## Screenshots
 
-> From the approved mockup. Real screenshots will replace these.
+> From the real app, using the saved Raspberry Pi 5 preset. Repair it and Make a lesson show the top of each panel.
 
 | Sign in | Repair it |
 |---|---|
@@ -93,7 +92,6 @@ sequenceDiagram
 | ![Make a lesson panel](docs/images/lesson.jpg) | ![Tanya Cikgu Claude chat](docs/images/tanya.jpg) |
 
 <p align="center"><img src="docs/images/phone.jpg" alt="Cikgu Claude on a phone" width="320"></p>
-<!-- SCREENSHOTS: replace all of the above with the real app -->
 
 ## Quick start (on your own computer)
 
