@@ -1,0 +1,67 @@
+{
+  "role": {
+    "en": "The spacers and screws hold the HAT board level and firmly above the Raspberry Pi. This takes mechanical strain off the 40-pin header and the PCIe ribbon cable, and leaves room for the cooler underneath.",
+    "bm": "Spacer dan skru memegang papan HAT secara rata dan kukuh di atas Raspberry Pi. Ini mengurangkan tekanan mekanikal pada header 40-pin dan kabel reben PCIe, serta memberi ruang untuk penyejuk di bawahnya."
+  },
+  "specs": [
+    [
+      "Quantity (official M.2 HAT+ kit)",
+      "Kuantiti (kit rasmi M.2 HAT+)",
+      "4 spacers, 8 screws (one screw above and one below each spacer)"
+    ],
+    [
+      "Thread size",
+      "Saiz ulir",
+      "M2.5, the standard for Raspberry Pi mounting holes"
+    ],
+    [
+      "Mounting hole pattern",
+      "Corak lubang pemasangan",
+      "58 × 49 mm (standard HAT footprint)"
+    ],
+    [
+      "Stack height",
+      "Ketinggian susunan",
+      "Matched to the 16 mm stacking header (check the kit; height varies by product)"
+    ],
+    [
+      "Clearance purpose",
+      "Tujuan ruang kelegaan",
+      "Leaves space for the Raspberry Pi Active Cooler under the HAT"
+    ],
+    [
+      "Electrical note",
+      "Nota elektrik",
+      "Pi mounting holes are usually plated and grounded, so metal spacers may connect board grounds together"
+    ],
+    [
+      "Tightening",
+      "Pengetatan",
+      "Firm finger-tight with a small screwdriver; do not overtighten"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Loose or missing screw: the HAT tilts, stresses the header pins and can unseat the PCIe ribbon cable, so the HAT is not detected.",
+      "Overtightened screw: stripped threads, a cracked PCB around the hole, or damaged nearby traces.",
+      "Cross-threaded screw: the spacer sits crooked and the screw will not hold.",
+      "Wrong spacer height: the stacking header does not fully mate (too tall), or the boards are forced together and the cable is pinched (too short).",
+      "Spacers not fitted before the HAT is lowered: the header and ribbon cable get bent during assembly.",
+      "Screws loosen over time from vibration or repeated handling in the lab.",
+      "Confusing the heatsink push pins with mounting screws: pulling the push pins damages the heatsink pins and thermal pads."
+    ],
+    "bm": [
+      "Skru longgar atau hilang: HAT menjadi senget, menekan pin header dan boleh menanggalkan kabel reben PCIe, jadi HAT tidak dikesan.",
+      "Skru terlalu ketat: ulir rosak, PCB retak di sekeliling lubang, atau trek berdekatan rosak.",
+      "Skru tersilap ulir (cross-thread): spacer duduk senget dan skru tidak dapat memegang.",
+      "Ketinggian spacer salah: header tidak masuk sepenuhnya (terlalu tinggi), atau papan dipaksa rapat dan kabel tersepit (terlalu rendah).",
+      "Spacer tidak dipasang sebelum HAT diturunkan: header dan kabel reben bengkok semasa pemasangan.",
+      "Skru menjadi longgar dari semasa ke semasa akibat getaran atau pengendalian berulang di makmal.",
+      "Tersilap anggap pin tolak heatsink sebagai skru pemasangan: menarik pin tolak merosakkan pin heatsink dan pad terma."
+    ]
+  },
+  "tip": {
+    "en": "First, switch off and unplug the USB-C power supply from the wall socket, and wear an ESD wrist strap or use an anti-static mat. Then demonstrate the correct order. Screw the spacers to the Pi. Press the stacking header fully onto the GPIO pins. Connect and latch the ribbon cable. Lower the HAT and tighten the top screws in a diagonal sequence. Let students feel the difference between snug and overtightened on a scrap board. Also point out that the black push pins hold the heatsink and must never be removed.",
+    "bm": "Mula-mula, matikan dan cabut bekalan kuasa USB-C dari soket dinding, dan pakai tali pergelangan ESD atau gunakan tikar anti-statik. Kemudian tunjukkan turutan yang betul. Skru spacer pada Pi. Tekan header susun sepenuhnya pada pin GPIO. Sambung dan kunci kabel reben. Turunkan HAT dan ketatkan skru atas mengikut turutan pepenjuru. Biar pelajar merasai beza antara cukup ketat dan terlalu ketat menggunakan papan terpakai. Tunjukkan juga bahawa pin tolak hitam memegang heatsink dan tidak boleh ditanggalkan."
+  }
+}

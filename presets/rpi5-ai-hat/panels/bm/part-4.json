@@ -1,0 +1,70 @@
+{
+  "role": {
+    "en": "A black USB 2.0 Type-A port that connects low-speed peripherals such as a keyboard, mouse or USB dongle to the Raspberry Pi.",
+    "bm": "Port USB 2.0 Jenis-A berwarna hitam untuk menyambung peranti berkelajuan rendah seperti papan kekunci, tetikus atau dongle USB kepada Raspberry Pi."
+  },
+  "specs": [
+    [
+      "Standard",
+      "Piawai",
+      "USB 2.0 Hi-Speed"
+    ],
+    [
+      "Connector type",
+      "Jenis penyambung",
+      "USB Type-A, receptacle (female)"
+    ],
+    [
+      "Max data rate",
+      "Kadar data maksimum",
+      "480 Mbit/s (theoretical)"
+    ],
+    [
+      "Insert colour",
+      "Warna sisipan",
+      "Black (USB 3.0 ports are blue)"
+    ],
+    [
+      "Supply voltage",
+      "Voltan bekalan",
+      "5 V DC"
+    ],
+    [
+      "Total USB current budget (Pi 5)",
+      "Had arus USB keseluruhan (Pi 5)",
+      "About 600 mA shared across all ports by default; up to about 1.6 A with an official 5 V 5 A supply"
+    ],
+    [
+      "Port count on Pi 5",
+      "Bilangan port pada Pi 5",
+      "2 × USB 2.0 + 2 × USB 3.0"
+    ],
+    [
+      "Typical use",
+      "Kegunaan biasa",
+      "Keyboard, mouse, Wi-Fi/Bluetooth dongle, low-speed sensors"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Device not detected: possible loose or bent contacts in the port, or a faulty cable or device. Swap the device first to separate cause from symptom.",
+      "Undervoltage warning or random resets when a power-hungry device such as a hard drive is connected: the device may exceed the shared USB current budget.",
+      "Port housing loose or tilted from forced or angled insertion, which can crack solder joints.",
+      "Dust, debris or corrosion inside the port causing intermittent connection.",
+      "Storage device runs slowly because it is plugged into the USB 2.0 port instead of a blue USB 3.0 port.",
+      "Before any inspection: shut down, unplug the USB-C supply from the wall socket and wear an ESD wrist strap. Do not open the mains power adapter."
+    ],
+    "bm": [
+      "Peranti tidak dikesan: kemungkinan sesentuh port longgar atau bengkok, atau kabel atau peranti rosak. Tukar peranti dahulu untuk membezakan punca daripada simptom.",
+      "Amaran undervoltage atau Pi reset secara rawak apabila peranti berkuasa tinggi seperti cakera keras disambung: peranti itu mungkin melebihi had arus USB yang dikongsi.",
+      "Badan port longgar atau senget akibat pemasangan secara paksa atau bersudut, yang boleh meretakkan sambungan pateri.",
+      "Habuk, serpihan atau karat di dalam port menyebabkan sambungan terputus-putus.",
+      "Peranti storan menjadi perlahan kerana disambung ke port USB 2.0, bukan ke port USB 3.0 yang berwarna biru.",
+      "Sebelum sebarang pemeriksaan: matikan sistem, cabut bekalan USB-C dari soket dinding dan pakai tali pergelangan ESD. Jangan buka penyesuai kuasa sesalur utama."
+    ]
+  },
+  "tip": {
+    "en": "Have students plug the same USB flash drive into a black USB 2.0 port and then a blue USB 3.0 port, and compare transfer speeds. Then run lsusb to confirm which bus each device appears on. This separates what they observe from what is verified, and shows why port colour matters.",
+    "bm": "Minta pelajar memasang pemacu kilat USB yang sama pada port USB 2.0 hitam, kemudian pada port USB 3.0 biru, dan bandingkan kelajuan pemindahan. Seterusnya, jalankan lsusb untuk mengesahkan bas yang digunakan oleh setiap peranti. Latihan ini membezakan pemerhatian daripada pengesahan dan menunjukkan kepentingan warna port."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "role": {
+    "en": "These two USB 2.0 Type-A ports connect low-speed devices such as a keyboard, mouse or USB adapter to the Raspberry Pi. Use the blue USB 3.0 ports for fast storage or cameras.",
+    "bm": "Dua port USB 2.0 Jenis-A ini menyambungkan peranti berkelajuan rendah seperti papan kekunci, tetikus atau penyesuai USB kepada Raspberry Pi. Gunakan port USB 3.0 biru untuk storan atau kamera yang laju."
+  },
+  "specs": [
+    [
+      "Number of ports",
+      "Bilangan port",
+      "2 (stacked, upper port pair)"
+    ],
+    [
+      "Connector type",
+      "Jenis penyambung",
+      "USB Type-A receptacle"
+    ],
+    [
+      "USB standard",
+      "Piawaian USB",
+      "USB 2.0 High-Speed"
+    ],
+    [
+      "Maximum data rate",
+      "Kadar data maksimum",
+      "480 Mb/s (theoretical)"
+    ],
+    [
+      "Port voltage",
+      "Voltan port",
+      "5 V DC"
+    ],
+    [
+      "Total USB current (Pi 5, all ports shared)",
+      "Jumlah arus USB (Pi 5, dikongsi semua port)",
+      "About 600 mA with a standard 3 A supply; up to 1.6 A with the official 5 V 5 A supply"
+    ],
+    [
+      "Insert colour",
+      "Warna sisipan",
+      "Non-blue (the blue insert marks USB 3.0)"
+    ],
+    [
+      "Typical uses",
+      "Kegunaan biasa",
+      "Keyboard, mouse, Wi-Fi/Bluetooth dongles, USB-serial adapters"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: shut down the OS, unplug the USB-C power supply at the wall and use an ESD strap or mat before inspecting. Never open the mains power adapter.",
+      "Device not detected: possible causes include a loose plug, a faulty cable or device, or a bent or dirty contact. Swap in a known-good device to confirm.",
+      "Random disconnects or 'under-voltage' warnings: possibly too many power-hungry devices exceeding the shared USB current limit. Check with 'vcgencmd get_throttled' and use a powered USB hub.",
+      "Slow transfer from a USB 3.0 drive: the drive is likely plugged into a USB 2.0 port by mistake. Move it to a blue port.",
+      "Loose or wobbly receptacle: this usually comes from levering on plugs or from the board flexing in a stacked HAT assembly. Inspect the solder joints under magnification.",
+      "Debris or corrosion inside the port: clean with dry, low-pressure air or an isopropyl swab only with the power removed, and let it dry fully before use.",
+      "Overcurrent or short from a damaged device: if one device shuts the ports down, disconnect it and verify the device and its cable before reconnecting."
+    ],
+    "bm": [
+      "Keselamatan dahulu: matikan OS, cabut bekalan kuasa USB-C dari soket dinding dan gunakan tali atau alas ESD sebelum memeriksa. Jangan sekali-kali membuka penyesuai kuasa sesalur utama.",
+      "Peranti tidak dikesan: punca yang mungkin termasuk palam longgar, kabel atau peranti rosak, atau sesentuh bengkok atau kotor. Gantikan dengan peranti yang diketahui baik untuk mengesahkan.",
+      "Sambungan terputus secara rawak atau amaran 'under-voltage': mungkin terlalu banyak peranti berkuasa tinggi sehingga melebihi had arus USB yang dikongsi. Semak dengan 'vcgencmd get_throttled' dan gunakan hab USB berkuasa.",
+      "Pemindahan data perlahan dari pemacu USB 3.0: pemacu itu berkemungkinan tersilap dipasang pada port USB 2.0. Alihkan ke port biru.",
+      "Soket longgar atau goyang: biasanya berpunca daripada menuas palam atau papan melentur dalam susunan HAT bertingkat. Periksa sambungan pateri di bawah pembesar.",
+      "Habuk atau karat di dalam port: bersihkan dengan udara kering bertekanan rendah atau putik kapas isopropil hanya selepas kuasa dicabut, dan biarkan kering sepenuhnya sebelum digunakan.",
+      "Arus lebih atau litar pintas daripada peranti rosak: jika satu peranti menyebabkan port terpadam, cabut peranti itu dan sahkan peranti serta kabelnya sebelum menyambung semula."
+    ]
+  },
+  "tip": {
+    "en": "Have students copy the same large file to one USB stick in a USB 2.0 port, then in a blue USB 3.0 port. They time both transfers and compare the results with the theoretical 480 Mb/s, about 60 MB/s. Then ask them to run 'lsusb -t' to confirm which bus each device is on. This trains them to separate the expected cause from the verified measurement.",
+    "bm": "Minta pelajar menyalin fail besar yang sama ke satu batang USB yang dipasang pada port USB 2.0, kemudian pada port USB 3.0 biru. Mereka mencatat masa kedua-dua pemindahan dan membandingkan keputusannya dengan nilai teori 480 Mb/s, kira-kira 60 MB/s. Kemudian minta mereka menjalankan 'lsusb -t' untuk mengesahkan bas yang digunakan oleh setiap peranti. Latihan ini mengajar mereka membezakan punca yang dijangka daripada ukuran yang disahkan."
+  }
+}

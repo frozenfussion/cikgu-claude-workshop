@@ -1,0 +1,221 @@
+{
+  "title": {
+    "en": "External GPU (eGPU) Systems: Identifying and Safely Setting Up a Professional Workstation GPU on a USB4/Thunderbolt PCIe Adapter (probable NVIDIA Quadro GV100 + ADT-Link UT3G)",
+    "bm": "Sistem GPU Luaran (eGPU): Mengenal Pasti dan Menyediakan dengan Selamat GPU Stesen Kerja Profesional pada Penyesuai PCIe USB4/Thunderbolt (berkemungkinan NVIDIA Quadro GV100 + ADT-Link UT3G)"
+  },
+  "meta": {
+    "en": "Duration: 120 minutes | Level: TVET instructors (Computer Systems / Electronics) | Mode: theory plus supervised practical. Identification note: the photo shows an NVIDIA Quadro card with a blower cooler mounted on an ADT-Link riser board. The model text near the fan appears to read 'GV100', and the board P/N appears to read 'UT3G_V1.0'. Both readings are small and partly unclear, so treat them as probable (medium confidence). Verify them against the label on the back of the card and the silkscreen on the board before relying on any specification. ADT-Link sells similar boards (for example R43SG-TB3 and UT4G) with different specifications. Specifications below come from NVIDIA/PNY documents and ADT-Link and news pages cited in the research; the bandwidth bottleneck is an inference, not a measurement. Safety: before any handling, switch off and unplug the host computer and the external ATX power supply at the wall. Use ESD protection (wrist strap and grounded mat). A qualified supervisor must be present for any work near the mains-connected power supply. Never open a PSU, never work live, and let the heatsink cool before touching it. Materials: the eGPU set shown, an ATX PSU with a genuine PCIe 8-pin lead, a Windows or Linux host with a verified TB3/TB4/USB4 port, an ESD kit, and a multimeter (de-energised checks only, by a qualified person).",
+    "bm": "Tempoh: 120 minit | Tahap: Pengajar TVET (Sistem Komputer / Elektronik) | Mod: teori dan amali berpenyeliaan. Nota pengenalpastian: foto menunjukkan kad NVIDIA Quadro dengan penyejuk jenis blower yang dipasang pada papan riser ADT-Link. Teks model berhampiran kipas kelihatan seperti 'GV100', dan P/N papan kelihatan seperti 'UT3G_V1.0'. Kedua-dua bacaan ini kecil dan sebahagiannya tidak jelas, jadi anggap ia sebagai berkemungkinan (keyakinan sederhana). Sahkan dengan label di belakang kad dan cetakan silkscreen pada papan sebelum bergantung pada mana-mana spesifikasi. ADT-Link menjual papan yang serupa (contohnya R43SG-TB3 dan UT4G) dengan spesifikasi berbeza. Spesifikasi di bawah diambil daripada dokumen NVIDIA/PNY serta halaman ADT-Link dan berita yang dirujuk dalam penyelidikan; kesesakan lebar jalur ialah inferens, bukan ukuran. Keselamatan: sebelum mengendalikan apa-apa, matikan dan cabut palam komputer hos dan bekalan kuasa ATX luaran di soket dinding. Gunakan perlindungan ESD (tali pergelangan dan tikar berbumi). Penyelia bertauliah mesti hadir bagi sebarang kerja berhampiran bekalan kuasa yang bersambung ke sesalur utama. Jangan sekali-kali membuka PSU, jangan bekerja secara hidup, dan biarkan sink haba sejuk sebelum menyentuhnya. Bahan: set eGPU yang ditunjukkan, PSU ATX dengan kabel PCIe 8-pin tulen, hos Windows atau Linux dengan port TB3/TB4/USB4 yang disahkan, kit ESD, dan multimeter (semakan tanpa tenaga sahaja, oleh orang bertauliah)."
+  },
+  "obj": {
+    "en": [
+      "Apply the safety sequence before handling the eGPU: power isolation at the wall, ESD protection, a cool heatsink, and qualified supervision near mains-connected equipment.",
+      "Identify the main parts of the setup: blower fan, heatsink shroud, NVLink connectors, PCIe bracket, ADT-Link adapter board and its heatsink, 12 V auxiliary power cables, and the interface cable. State which identifications are probable and which are verified.",
+      "Explain the key specifications of the probable Quadro GV100: Volta architecture, 32 GB HBM2 with ECC, PCIe 3.0 x16, 250 W maximum power, and an 8-pin auxiliary power connector.",
+      "Explain how a USB4/Thunderbolt adapter tunnels PCIe (Gen4 x4 slot, up to 40 Gbps), and why this is likely to limit host-to-GPU bandwidth compared with a native x16 slot.",
+      "Calculate the power budget and select a properly rated PSU with a genuine PCIe 8-pin lead, explaining why a 220 W supply is unsuitable for a 250 W card.",
+      "Carry out a structured fault-finding process that separates likely causes from verified evidence (LED status, Device Manager or lspci, nvidia-smi, de-energised checks)."
+    ],
+    "bm": [
+      "Mengamalkan urutan keselamatan sebelum mengendalikan eGPU: pengasingan kuasa di soket dinding, perlindungan ESD, sink haba yang sejuk, dan penyeliaan bertauliah berhampiran peralatan bersambung sesalur utama.",
+      "Mengenal pasti bahagian utama susunan ini: kipas blower, penutup sink haba, penyambung NVLink, braket PCIe, papan penyesuai ADT-Link dan sink habanya, kabel kuasa tambahan 12 V, dan kabel antara muka. Menyatakan pengenalpastian yang berkemungkinan dan yang telah disahkan.",
+      "Menerangkan spesifikasi utama Quadro GV100 yang berkemungkinan: seni bina Volta, 32 GB HBM2 dengan ECC, PCIe 3.0 x16, kuasa maksimum 250 W, dan penyambung kuasa tambahan 8-pin.",
+      "Menerangkan cara penyesuai USB4/Thunderbolt menerowong PCIe (slot Gen4 x4, sehingga 40 Gbps), dan mengapa ini berkemungkinan mengehadkan lebar jalur hos-ke-GPU berbanding slot x16 asli.",
+      "Mengira bajet kuasa dan memilih PSU yang berkadar sesuai dengan kabel PCIe 8-pin tulen, serta menerangkan mengapa bekalan 220 W tidak sesuai untuk kad 250 W.",
+      "Menjalankan proses pencarian kerosakan berstruktur yang membezakan punca berkemungkinan daripada bukti yang disahkan (status LED, Device Manager atau lspci, nvidia-smi, semakan tanpa tenaga)."
+    ]
+  },
+  "flow": [
+    [
+      10,
+      {
+        "en": "Induction and safety briefing. Demonstrate isolation by switching off and unplugging both the host and the ATX PSU at the wall. Fit wrist straps and set out the grounded mat. Set the rules: no live work, no opening the PSU, a supervisor present near mains equipment, and heatsinks must be cool before touching.",
+        "bm": "Induksi dan taklimat keselamatan. Tunjukkan pengasingan dengan mematikan dan mencabut palam hos dan PSU ATX di soket dinding. Pakai tali pergelangan dan sediakan tikar berbumi. Tetapkan peraturan: tiada kerja hidup, jangan buka PSU, penyelia hadir berhampiran peralatan sesalur utama, dan sink haba mesti sejuk sebelum disentuh."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Component identification walk-through, with the equipment de-energised. Locate the blower fan, heatsink shroud, NVLink edge connectors, bracket and thumbscrews, ADT-Link board, adapter heatsink, 12 V cables and braided interface cable. Learners check the card's back label and the board silkscreen, then record the model as 'probable' or 'verified'.",
+        "bm": "Penerangan pengenalpastian komponen, dengan peralatan tanpa tenaga. Cari kipas blower, penutup sink haba, penyambung tepi NVLink, braket dan skru ibu jari, papan ADT-Link, sink haba penyesuai, kabel 12 V dan kabel antara muka bertenun. Pelajar menyemak label belakang kad dan silkscreen papan, kemudian merekod model sebagai 'berkemungkinan' atau 'disahkan'."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Theory, part 1: the professional GPU. Cover the GV100 datasheet figures: Volta architecture, 5120 CUDA cores, 640 Tensor cores, 32 GB HBM2 with ECC, up to 870 GB/s memory bandwidth, NVLink, 4x DisplayPort 1.4, 250 W maximum and an 8-pin connector. Compare professional features (ECC, NVLink, certified drivers) with those of consumer cards.",
+        "bm": "Teori, bahagian 1: GPU profesional. Liputi angka lembaran data GV100: seni bina Volta, 5120 teras CUDA, 640 teras Tensor, 32 GB HBM2 dengan ECC, lebar jalur memori sehingga 870 GB/s, NVLink, 4x DisplayPort 1.4, maksimum 250 W dan penyambung 8-pin. Bandingkan ciri profesional (ECC, NVLink, pemacu bertauliah) dengan ciri kad pengguna."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Theory, part 2: the eGPU path. Explain the ASM2464PD controller, the PCIe Gen4 x4 slot and the 40 Gbps link limit. Hosts must have a TB3/TB4/USB4 port, since plain USB is not supported, and a port labelled USB4 is not always fully compliant. macOS supports only AMD cards on this board, so a Quadro needs a Windows or Linux host. Discuss the inferred bandwidth bottleneck compared with a native x16 slot.",
+        "bm": "Teori, bahagian 2: laluan eGPU. Terangkan pengawal ASM2464PD, slot PCIe Gen4 x4 dan had pautan 40 Gbps. Hos mesti mempunyai port TB3/TB4/USB4 kerana USB biasa tidak disokong, dan port berlabel USB4 tidak semestinya mematuhi sepenuhnya. macOS hanya menyokong kad AMD pada papan ini, jadi Quadro memerlukan hos Windows atau Linux. Bincangkan kesesakan lebar jalur yang diinferens berbanding slot x16 asli."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Power budget activity. The card's maximum is 250 W. Learners assess a 220 W 12 V/18 A brick and show that it fails. They then select an ATX PSU with adequate headroom and a genuine PCIe 8-pin lead. Point out that NVIDIA's guide allows an 8-pin to dual 6-pin adapter if needed, but advises against connecting a single 6-pin cable.",
+        "bm": "Aktiviti bajet kuasa. Maksimum kad ialah 250 W. Pelajar menilai bekalan 220 W 12 V/18 A dan menunjukkan bahawa ia tidak mencukupi. Kemudian mereka memilih PSU ATX dengan ruang lebihan yang mencukupi dan kabel PCIe 8-pin tulen. Tegaskan bahawa panduan NVIDIA membenarkan penyesuai 8-pin ke dwi 6-pin jika perlu, tetapi tidak mengesyorkan sambungan kabel 6-pin tunggal."
+      }
+    ],
+    [
+      25,
+      {
+        "en": "Supervised practical assembly, with everything de-energised. Seat the card firmly and support it on a stable stand. Connect the 24-pin ATX lead to the board and the 8-pin lead to the card. Check the switch and jumper settings against the board documentation, and connect the USB4/TB cable. Keep the cooler's intake and exhaust clear. The supervisor checks the work before power is restored. Use the user-reported power-up order (cable, PSU, board, host) and aim for 3 solid green LEDs. Do not hot-plug the cable while the dock is running or while programs are running.",
+        "bm": "Pemasangan amali berpenyeliaan, dengan semua peralatan tanpa tenaga. Pasang kad dengan kemas dan sokong pada dirian yang stabil. Sambungkan kabel ATX 24-pin ke papan dan kabel 8-pin ke kad. Semak tetapan suis dan jumper berdasarkan dokumentasi papan, dan sambungkan kabel USB4/TB. Pastikan laluan masuk dan keluar udara penyejuk tidak terhalang. Penyelia menyemak kerja sebelum kuasa dipulihkan. Gunakan urutan hidupkan yang dilaporkan pengguna (kabel, PSU, papan, hos) dan pastikan 3 LED hijau menyala tetap. Jangan cabut atau sambung kabel semasa dok beroperasi atau semasa program sedang berjalan."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Verification and fault-finding. Confirm enumeration in Device Manager or with lspci, and read the link width and generation with nvidia-smi. Run a short load test while monitoring temperature. Compare the results with a native desktop slot if one is available. Work through a fault table of likely causes: a non-compliant port, the wrong power-up order, a loose 8-pin connector, switch or jumper settings, or drivers. Record the evidence that confirms or rules out each cause. Any voltage checks must be done de-energised, by a qualified person.",
+        "bm": "Pengesahan dan pencarian kerosakan. Sahkan pengenalan peranti dalam Device Manager atau dengan lspci, dan baca lebar serta generasi pautan dengan nvidia-smi. Jalankan ujian beban ringkas sambil memantau suhu. Bandingkan keputusan dengan slot desktop asli jika ada. Gunakan jadual kerosakan bagi punca berkemungkinan: port tidak patuh, urutan hidupkan yang salah, penyambung 8-pin longgar, tetapan suis atau jumper, atau pemacu. Rekod bukti yang mengesahkan atau menolak setiap punca. Sebarang semakan voltan mesti dibuat tanpa tenaga, oleh orang bertauliah."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Shutdown, quiz and reflection. Follow the correct shutdown and isolation sequence. Run the quick quiz, then review the difference between assumptions and measured results.",
+        "bm": "Penutupan, kuiz dan refleksi. Ikut urutan penutupan dan pengasingan yang betul. Jalankan kuiz ringkas, kemudian ulas perbezaan antara andaian dan keputusan yang diukur."
+      }
+    ]
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "What must you do first before handling this eGPU setup?",
+        "bm": "Apakah yang mesti dilakukan dahulu sebelum mengendalikan susunan eGPU ini?"
+      },
+      "o": {
+        "en": [
+          "Check the GPU temperature using software",
+          "Switch off and unplug the host and the ATX PSU at the wall, then fit ESD protection",
+          "Reseat the 8-pin connector to check that it is firm"
+        ],
+        "bm": [
+          "Semak suhu GPU menggunakan perisian",
+          "Matikan dan cabut palam hos dan PSU ATX di soket dinding, kemudian pakai perlindungan ESD",
+          "Pasang semula penyambung 8-pin untuk memastikan ia ketat"
+        ]
+      },
+      "a": 1
+    },
+    {
+      "q": {
+        "en": "The model text on the card is small and partly unclear. How should it be recorded?",
+        "bm": "Teks model pada kad adalah kecil dan sebahagiannya tidak jelas. Bagaimanakah ia patut direkodkan?"
+      },
+      "o": {
+        "en": [
+          "As a probable identification, then verified against the back label",
+          "As confirmed, because the cooler looks the same",
+          "As unknown, and ignored for the whole lesson"
+        ],
+        "bm": [
+          "Sebagai pengenalpastian berkemungkinan, kemudian disahkan dengan label belakang",
+          "Sebagai disahkan, kerana penyejuknya kelihatan sama",
+          "Sebagai tidak diketahui, dan diabaikan sepanjang pelajaran"
+        ]
+      },
+      "a": 0
+    },
+    {
+      "q": {
+        "en": "According to NVIDIA's datasheet, what is the maximum power consumption of the Quadro GV100?",
+        "bm": "Menurut lembaran data NVIDIA, apakah penggunaan kuasa maksimum Quadro GV100?"
+      },
+      "o": {
+        "en": [
+          "150 W",
+          "220 W",
+          "250 W"
+        ],
+        "bm": [
+          "150 W",
+          "220 W",
+          "250 W"
+        ]
+      },
+      "a": 2
+    },
+    {
+      "q": {
+        "en": "Why is a 12 V/18 A (220 W) power brick unsuitable for this card?",
+        "bm": "Mengapakah bekalan kuasa 12 V/18 A (220 W) tidak sesuai untuk kad ini?"
+      },
+      "o": {
+        "en": [
+          "It is below the card's 250 W maximum, leaving no safety margin",
+          "It supplies AC instead of DC",
+          "It has too much power for the card"
+        ],
+        "bm": [
+          "Ia di bawah maksimum 250 W kad, tanpa margin keselamatan",
+          "Ia membekalkan AU dan bukan AT",
+          "Ia mempunyai kuasa yang terlalu tinggi untuk kad"
+        ]
+      },
+      "a": 0
+    },
+    {
+      "q": {
+        "en": "Compared with a native desktop x16 slot, what is the likely effect of running the GV100 through a 40 Gbps USB4/Thunderbolt adapter?",
+        "bm": "Berbanding slot desktop x16 asli, apakah kesan berkemungkinan menjalankan GV100 melalui penyesuai USB4/Thunderbolt 40 Gbps?"
+      },
+      "o": {
+        "en": [
+          "Faster host-to-GPU transfers",
+          "Slower host-to-GPU transfers, which should be confirmed by measurement",
+          "No change, because the card has 32 GB of VRAM"
+        ],
+        "bm": [
+          "Pemindahan hos-ke-GPU yang lebih pantas",
+          "Pemindahan hos-ke-GPU yang lebih perlahan, yang perlu disahkan melalui pengukuran",
+          "Tiada perubahan kerana kad mempunyai VRAM 32 GB"
+        ]
+      },
+      "a": 1
+    },
+    {
+      "q": {
+        "en": "Which host is suitable for a Quadro card on the ADT-Link UT3G?",
+        "bm": "Hos manakah yang sesuai untuk kad Quadro pada ADT-Link UT3G?"
+      },
+      "o": {
+        "en": [
+          "A macOS laptop with Thunderbolt",
+          "A PC with only plain USB-A ports",
+          "A Windows or Linux PC with a TB3/TB4/USB4 port"
+        ],
+        "bm": [
+          "Komputer riba macOS dengan Thunderbolt",
+          "PC dengan port USB-A biasa sahaja",
+          "PC Windows atau Linux dengan port TB3/TB4/USB4"
+        ]
+      },
+      "a": 2
+    },
+    {
+      "q": {
+        "en": "The GPU does not appear on the host. What is the best next step?",
+        "bm": "GPU tidak muncul pada hos. Apakah langkah seterusnya yang terbaik?"
+      },
+      "o": {
+        "en": [
+          "Replace the card immediately",
+          "Check the evidence: LED status, Device Manager or lspci, the power-up order, and connectors checked with the power isolated",
+          "Probe the PSU's internal circuits while it is running"
+        ],
+        "bm": [
+          "Gantikan kad dengan segera",
+          "Semak bukti: status LED, Device Manager atau lspci, urutan hidupkan, dan penyambung yang disemak dengan kuasa diasingkan",
+          "Uji litar dalaman PSU semasa ia beroperasi"
+        ]
+      },
+      "a": 1
+    }
+  ]
+}

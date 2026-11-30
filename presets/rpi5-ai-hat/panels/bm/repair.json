@@ -1,0 +1,87 @@
+{
+  "title": {
+    "en": "Inspection and troubleshooting plan for a Raspberry Pi 5 with a PCIe HAT and heatsink (likely AI HAT+ 2, unverified): checking the PCIe FPC cable, GPIO header, standoffs and detection. No fault is visibly confirmed in the photo.",
+    "bm": "Pelan pemeriksaan dan baik pulih Raspberry Pi 5 dengan PCIe HAT dan heatsink (kemungkinan AI HAT+ 2, belum disahkan): semakan kabel FPC PCIe, header GPIO, spacer dan pengesanan. Tiada kerosakan yang jelas dapat disahkan daripada gambar."
+  },
+  "time": 45,
+  "level": {
+    "en": "Intermediate. Low-voltage (5 V DC) electronics with ESD-sensitive, fine-pitch FPC handling.",
+    "bm": "Sederhana. Elektronik voltan rendah (5 V DC), melibatkan pengendalian kabel FPC pic halus yang sensitif ESD."
+  },
+  "tools": {
+    "en": [
+      "ESD wrist strap and anti-static mat",
+      "Small Phillips screwdriver (for M2.5 standoff screws)",
+      "Plastic spudger or nylon tweezers (for FPC connector latches)",
+      "Magnifier or phone camera with macro / bench lamp",
+      "Official Raspberry Pi 27 W USB-C power supply (5 V 5 A) or an equivalent known-good supply",
+      "Monitor/HDMI or SSH access to Raspberry Pi OS 64-bit (latest)",
+      "Spare 16-pin 0.5 mm PCIe FPC cable (if damage is found, matching the HAT maker's part)",
+      "Isopropyl alcohol 99% and a lint-free swab (contacts only, power off)",
+      "Optional: digital multimeter (DC, for 5 V checks at GPIO pins with power off/on under supervision)"
+    ],
+    "bm": [
+      "Tali pergelangan ESD dan tikar anti-statik",
+      "Pemutar skru Phillips kecil (untuk skru spacer M2.5)",
+      "Spudger plastik atau penyepit nilon (untuk selak penyambung FPC)",
+      "Kanta pembesar atau kamera telefon mod makro / lampu meja",
+      "Bekalan kuasa USB-C rasmi Raspberry Pi 27 W (5 V 5 A) atau bekalan setara yang diketahui baik",
+      "Monitor/HDMI atau akses SSH ke Raspberry Pi OS 64-bit (terkini)",
+      "Kabel FPC PCIe 16-pin pic 0.5 mm ganti (jika didapati rosak, padankan dengan part pengeluar HAT)",
+      "Isopropil alkohol 99% dan swab tanpa serabut (untuk sesentuh sahaja, kuasa dimatikan)",
+      "Pilihan: multimeter digital (DC, untuk semakan 5 V pada pin GPIO di bawah penyeliaan)"
+    ]
+  },
+  "safety": {
+    "en": "Isolate power first: switch off the wall socket and unplug the USB-C supply from both the outlet and the Pi before touching any connector, cable or screw. The board itself is 5 V DC, but the power adapter connects to mains: never open the adapter or work on mains wiring; any mains-side fault must be handled by a qualified person under supervision. Wear an ESD wrist strap on an anti-static mat. Use safety glasses when working with small springy parts. Let the board cool for several minutes because the heatsink and SoC can be hot after heavy AI loads. Do NOT remove the push-pin heatsink: per Raspberry Pi guidance, removal damages the push pins and thermal pads and may damage the product. Instructors must supervise students throughout.",
+    "bm": "Asingkan kuasa dahulu: matikan suis soket dinding dan cabut bekalan USB-C dari soket serta dari Pi sebelum menyentuh sebarang penyambung, kabel atau skru. Papan ini 5 V DC, tetapi adaptor kuasa disambung ke sesalur utama (mains): jangan sekali-kali membuka adaptor atau bekerja pada pendawaian mains; sebarang kerosakan bahagian mains mesti dikendalikan oleh individu bertauliah di bawah penyeliaan. Pakai tali pergelangan ESD di atas tikar anti-statik. Pakai cermin mata keselamatan ketika mengendalikan komponen kecil. Biarkan papan sejuk beberapa minit kerana heatsink dan SoC boleh panas selepas beban AI berat. JANGAN tanggalkan heatsink push-pin: menurut panduan Raspberry Pi, menanggalkannya merosakkan push pin dan thermal pad serta boleh merosakkan produk. Pengajar mesti menyelia pelajar sepanjang kerja."
+  },
+  "steps": {
+    "en": [
+      "Isolate power: switch off at the wall, unplug the USB-C supply, remove any USB/Ethernet/HDMI cables, and wait for the heatsink to cool. Put on the ESD strap.",
+      "Record the symptom before changing anything (e.g., HAT not detected, Pi not booting, overheating/throttling, fan not spinning). Note: the photo alone shows no confirmed fault; the following steps check the most likely causes.",
+      "Visually inspect the orange PCIe FPC cable on the left edge with a magnifier: look for creases, sharp folds, torn edges, scratched contacts or a cable that sits crooked in its connector. A visible crease or tear is a likely cause of non-detection, but it is not proven until tested.",
+      "Check both FPC connector latches (on the Pi and on the HAT) are fully pressed down. If a latch is raised or the cable is skewed, use a plastic spudger to gently lift the latch on both sides, without pulling the cable by force.",
+      "Reseat the cable: insert it squarely and fully into the connector, following the orientation printed on the cable or in the HAT maker's guide (for official boards, the Pi-side contacts face towards the USB ports; for pre-attached cables, the free end labelled 'Raspberry Pi 5' goes to the Pi). Press both sides of the latch down evenly.",
+      "If the cable is creased or damaged, replace it with the correct 16-pin 0.5 mm PCIe FPC cable specified by the HAT manufacturer instead of straightening it.",
+      "Check the 40-pin stacking GPIO header: confirm it is pressed fully onto all 40 Pi pins, with no offset by one row/column and no bent pins visible from the side.",
+      "Check all four standoffs and screws: they should be snug, not overtightened, with the HAT sitting level and not pressing on the FPC or the Active Cooler fan wiring (the cable near the top-right corner). Reroute the fan wires if they are pinched.",
+      "Confirm the heatsink push pins (diagonally opposite corners) are seated and the heatsink is not loose. If loose, do not remove it; report it to the instructor and refer to the manufacturer.",
+      "Reconnect only the known-good USB-C power supply plus a monitor/keyboard or network. Power on from the wall switch with hands clear of the board.",
+      "In Raspberry Pi OS 64-bit (latest), update the system: 'sudo apt update && sudo apt full-upgrade', then 'sudo rpi-eeprom-update' and reboot if an update is applied. For AI HAT+ 2, install the manufacturer-recommended package (reported as hailo-h10-all); for AI HAT+ (original), hailo-all. Verify against the official documentation.",
+      "If the HAT is still not detected after reseating and updating, power off and isolate again, then try a different known-good FPC cable. If it is still not detected, record the results and escalate to the instructor/supplier for warranty assessment. Do not perform board-level rework on the HAT."
+    ],
+    "bm": [
+      "Asingkan kuasa: matikan suis dinding, cabut bekalan USB-C, tanggalkan semua kabel USB/Ethernet/HDMI, dan tunggu heatsink sejuk. Pakai tali ESD.",
+      "Catat simptom sebelum mengubah apa-apa (cth. HAT tidak dikesan, Pi tidak boot, terlalu panas/throttling, kipas tidak berputar). Nota: gambar sahaja tidak menunjukkan kerosakan yang disahkan; langkah berikut menyemak punca yang paling mungkin.",
+      "Periksa secara visual kabel FPC PCIe oren di tepi kiri dengan kanta pembesar: cari kedutan, lipatan tajam, tepi koyak, sesentuh tercalar atau kabel yang senget dalam penyambung. Kedutan atau koyakan yang kelihatan ialah punca yang mungkin bagi masalah tidak dikesan, tetapi belum terbukti sehingga diuji.",
+      "Pastikan kedua-dua selak penyambung FPC (pada Pi dan pada HAT) ditekan sepenuhnya. Jika selak terangkat atau kabel senget, gunakan spudger plastik untuk mengangkat selak perlahan-lahan pada kedua-dua belah, tanpa menarik kabel secara paksa.",
+      "Pasang semula kabel: masukkan dengan lurus dan sepenuhnya, ikut orientasi yang dicetak pada kabel atau panduan pengeluar HAT (bagi papan rasmi, sesentuh di hujung Pi menghadap ke arah port USB; bagi kabel siap terpasang, hujung bebas berlabel 'Raspberry Pi 5' ke Pi). Tekan selak secara sekata pada kedua-dua belah.",
+      "Jika kabel berkedut atau rosak, gantikan dengan kabel FPC PCIe 16-pin 0.5 mm yang ditetapkan oleh pengeluar HAT, jangan cuba meluruskannya.",
+      "Periksa header GPIO susun 40-pin: pastikan ia ditekan sepenuhnya ke atas kesemua 40 pin Pi, tiada anjakan satu baris/lajur dan tiada pin bengkok jika dilihat dari sisi.",
+      "Periksa keempat-empat spacer dan skru: ketat secukupnya tanpa berlebihan, HAT duduk rata dan tidak menekan FPC atau pendawaian kipas Active Cooler (wayar dekat sudut kanan atas). Alihkan laluan wayar kipas jika tersepit.",
+      "Pastikan push pin heatsink (sudut bertentangan pepenjuru) duduk dengan betul dan heatsink tidak longgar. Jika longgar, jangan tanggalkan; laporkan kepada pengajar dan rujuk pengeluar.",
+      "Sambung semula hanya bekalan USB-C yang diketahui baik serta monitor/papan kekunci atau rangkaian. Hidupkan dari suis dinding dengan tangan jauh dari papan.",
+      "Dalam Raspberry Pi OS 64-bit (terkini), kemas kini sistem: 'sudo apt update && sudo apt full-upgrade', kemudian 'sudo rpi-eeprom-update' dan reboot jika ada kemas kini. Bagi AI HAT+ 2, pasang pakej yang disyorkan pengeluar (dilaporkan sebagai hailo-h10-all); bagi AI HAT+ asal, hailo-all. Sahkan dengan dokumentasi rasmi.",
+      "Jika HAT masih tidak dikesan selepas pemasangan semula dan kemas kini, matikan dan asingkan kuasa semula, kemudian cuba kabel FPC lain yang diketahui baik. Jika masih gagal, rekod keputusan dan rujuk kepada pengajar/pembekal untuk penilaian waranti. Jangan lakukan kerja baik pulih peringkat komponen pada HAT."
+    ]
+  },
+  "tests": {
+    "en": [
+      "Boot test: the Pi boots normally to the desktop/SSH with no undervoltage warning (check 'vcgencmd get_throttled'; result 0x0 indicates no undervoltage or throttling recorded).",
+      "PCIe detection: 'lspci' lists the HAT device (e.g., a Hailo accelerator for AI HAT+/AI HAT+ 2, or an NVMe controller for M.2 HAT+). If it is not listed, the fault is not yet resolved at hardware/firmware level.",
+      "Kernel log: 'dmesg | grep -i -E \"pcie|hailo|nvme\"' shows the link up with no repeated errors or timeouts.",
+      "Function test: for AI HAT+ 2, run the manufacturer's identify/demo tool (e.g., 'hailortcli fw-control identify') and confirm the device responds; for an NVMe SSD, confirm it appears in 'lsblk' and measure the read speed (expected about 450 MB/s on PCIe Gen 2 x1, for comparison only).",
+      "Thermal test: run a sustained load for 10 to 15 minutes and monitor 'vcgencmd measure_temp' and 'vcgencmd get_throttled'; confirm the Active Cooler fan spins and there is no throttling flag.",
+      "Mechanical re-check after power off and isolation: latches are still closed, the FPC is not creased, the HAT is level and the screws are snug. Record all measurements in the job sheet, separating observations from verified results."
+    ],
+    "bm": [
+      "Ujian boot: Pi boot seperti biasa ke desktop/SSH tanpa amaran undervoltage (semak 'vcgencmd get_throttled'; keputusan 0x0 menunjukkan tiada undervoltage atau throttling direkodkan).",
+      "Pengesanan PCIe: 'lspci' menyenaraikan peranti HAT (cth. pemecut Hailo bagi AI HAT+/AI HAT+ 2, atau pengawal NVMe bagi M.2 HAT+). Jika tidak tersenarai, kerosakan belum selesai di peringkat perkakasan/firmware.",
+      "Log kernel: 'dmesg | grep -i -E \"pcie|hailo|nvme\"' menunjukkan pautan (link up) tanpa ralat atau timeout berulang.",
+      "Ujian fungsi: bagi AI HAT+ 2, jalankan alat identify/demo pengeluar (cth. 'hailortcli fw-control identify') dan sahkan peranti memberi respons; bagi SSD NVMe, pastikan ia muncul dalam 'lsblk' dan ukur kelajuan baca (dijangka sekitar 450 MB/s pada PCIe Gen 2 x1, sebagai perbandingan sahaja).",
+      "Ujian haba: jalankan beban berterusan selama 10 hingga 15 minit dan pantau 'vcgencmd measure_temp' serta 'vcgencmd get_throttled'; pastikan kipas Active Cooler berputar dan tiada bendera throttling.",
+      "Semakan mekanikal semula selepas kuasa dimatikan dan diasingkan: selak masih tertutup, FPC tidak berkedut, HAT rata dan skru ketat secukupnya. Rekod semua ukuran dalam kertas kerja, asingkan pemerhatian daripada keputusan yang disahkan."
+    ]
+  }
+}

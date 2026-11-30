@@ -1,0 +1,158 @@
+{
+  "q1": {
+    "en": "What symptom do you see on this setup? (Assumed NVIDIA Quadro GV100 on an ADT-Link UT3G adapter; both model readings are unverified, so check the labels first.)",
+    "bm": "Apakah simptom yang dilihat pada susunan ini? (Diandaikan NVIDIA Quadro GV100 pada adapter ADT-Link UT3G. Kedua-dua bacaan model belum disahkan, jadi semak label dahulu.)"
+  },
+  "o1": {
+    "en": [
+      "GPU not detected at all by the host (not in Device Manager / lspci)",
+      "GPU detected but shows an error, driver failure (e.g. Code 43) or crashes under load",
+      "GPU works but performance is slow or the card runs hot / throttles"
+    ],
+    "bm": [
+      "GPU langsung tidak dikesan oleh hos (tiada dalam Device Manager / lspci)",
+      "GPU dikesan tetapi menunjukkan ralat, kegagalan pemacu (cth. Code 43) atau crash semasa beban",
+      "GPU berfungsi tetapi prestasi perlahan atau kad terlalu panas / throttling"
+    ]
+  },
+  "q2": {
+    "en": "With the host connected and powered on in the correct order, what do the UT3G status LEDs and the GPU fan show?",
+    "bm": "Selepas hos disambung dan dihidupkan mengikut urutan yang betul, apakah yang ditunjukkan oleh LED status UT3G dan kipas GPU?"
+  },
+  "o2": {
+    "en": [
+      "3 solid green LEDs and the GPU fan spins",
+      "Fewer than 3 green LEDs, or the LEDs are blinking",
+      "No LEDs and/or the GPU fan does not spin at all"
+    ],
+    "bm": [
+      "3 LED hijau menyala tetap dan kipas GPU berputar",
+      "Kurang daripada 3 LED hijau, atau LED berkelip",
+      "Tiada LED menyala dan/atau kipas GPU langsung tidak berputar"
+    ]
+  },
+  "res": [
+    {
+      "c": [
+        [
+          {
+            "en": "Host port is plain USB or a USB4 port that is not fully compliant, so the TB3/TB4/USB4 link does not form",
+            "bm": "Port hos ialah USB biasa atau port USB4 yang tidak patuh sepenuhnya, jadi pautan TB3/TB4/USB4 tidak terbentuk"
+          },
+          30
+        ],
+        [
+          {
+            "en": "Wrong power-on sequence or wrong switch/jumper setting on the adapter",
+            "bm": "Urutan menghidupkan kuasa salah atau tetapan suis/jumper pada adapter salah"
+          },
+          25
+        ],
+        [
+          {
+            "en": "8-pin PCIe power to the card is loose or missing, a single 6-pin is used, or the PSU/24-pin feed is inadequate",
+            "bm": "Kuasa PCIe 8-pin ke kad longgar atau tiada, hanya satu 6-pin digunakan, atau bekalan PSU/24-pin tidak mencukupi"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Faulty or poor-quality interface cable",
+            "bm": "Kabel antara muka rosak atau berkualiti rendah"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Unsupported host OS (e.g. macOS does not support NVIDIA on this adapter) or missing driver",
+            "bm": "OS hos tidak disokong (cth. macOS tidak menyokong NVIDIA pada adapter ini) atau pemacu tiada"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First switch off and unplug both the ATX PSU and the host at the wall. Wear an ESD wrist strap and work under qualified supervision, because the PSU is mains-connected. Never open the PSU. With everything de-energised, confirm the 24-pin is seated on the adapter and a genuine 8-pin PCIe lead is fully seated on the GPU. Next, connect the cable to a TB3/TB4/USB4 port. Power on in this order: PSU, then board, then host. Check for 3 solid green LEDs. Only then check Device Manager or lspci. These are likely causes; confirm each one by observation before replacing parts.",
+        "bm": "Mula-mula matikan dan cabut palam PSU ATX dan hos di soket dinding. Pakai tali pergelangan ESD dan bekerja di bawah penyeliaan orang berkelayakan, kerana PSU disambung ke bekalan utama. Jangan buka PSU. Dalam keadaan semua dinyahtenagakan, sahkan penyambung 24-pin terpasang kemas pada adapter dan kabel PCIe 8-pin tulen terpasang penuh pada GPU. Seterusnya sambung kabel ke port TB3/TB4/USB4. Hidupkan mengikut urutan: PSU, kemudian papan, kemudian hos. Semak 3 LED hijau menyala tetap. Barulah semak Device Manager atau lspci. Ini punca berkemungkinan sahaja; sahkan setiap satu melalui pemerhatian sebelum menukar komponen."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "Driver issue (wrong or outdated driver, or the eGPU not initialised correctly)",
+            "bm": "Masalah pemacu (pemacu salah atau lapuk, atau eGPU tidak dimulakan dengan betul)"
+          },
+          35
+        ],
+        [
+          {
+            "en": "Insufficient PSU capacity under load (GV100 is about 250 W max), or a 6-pin adapter used instead of a proper 8-pin",
+            "bm": "Kapasiti PSU tidak mencukupi semasa beban (GV100 kira-kira 250 W maksimum), atau penyesuai 6-pin digunakan dan bukan 8-pin yang betul"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Unstable link: cable/port issue, or hot-plugging while the dock is active",
+            "bm": "Pautan tidak stabil: masalah kabel/port, atau hot-plug semasa dok aktif"
+          },
+          20
+        ],
+        [
+          {
+            "en": "Overheating from blocked blower intake or exhaust",
+            "bm": "Terlalu panas akibat saluran masuk atau keluar blower terhalang"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Fault in the GPU itself (only after the other causes are excluded)",
+            "bm": "Kerosakan pada GPU itu sendiri (hanya selepas punca lain disingkirkan)"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "Before any hardware handling, isolate and unplug the PSU and host at the wall. Wear ESD protection and work under qualified supervision near the mains-powered PSU. Check the PSU label rating against the 250 W card load plus margin, and confirm a genuine 8-pin lead is used. After that, power up correctly and never hot-plug the cable during operation. Clean-install the official NVIDIA professional driver. Record the error code and temperatures (nvidia-smi) and treat them as measured evidence.",
+        "bm": "Sebelum menyentuh perkakasan, asingkan dan cabut palam PSU serta hos di soket dinding. Pakai perlindungan ESD dan bekerja di bawah penyeliaan orang berkelayakan berhampiran PSU yang menggunakan bekalan utama. Semak kadar label PSU berbanding beban kad 250 W serta margin, dan sahkan kabel 8-pin tulen digunakan. Selepas itu hidupkan dengan urutan yang betul dan jangan hot-plug kabel semasa beroperasi. Pasang semula (clean install) pemacu profesional NVIDIA rasmi. Catat kod ralat dan suhu (nvidia-smi) sebagai bukti yang diukur."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "Expected bandwidth limit: a PCIe 3.0 x16 card running on an x4 link tunnelled at 40 Gbps (an inference from the specs, not a fault)",
+            "bm": "Had lebar jalur yang dijangka: kad PCIe 3.0 x16 berjalan pada pautan x4 bertunnel 40 Gbps (inferens daripada spesifikasi, bukan kerosakan)"
+          },
+          40
+        ],
+        [
+          {
+            "en": "Thermal throttling from obstructed blower airflow or dust on the open-frame setup",
+            "bm": "Thermal throttling akibat aliran udara blower terhalang atau habuk pada susunan bingkai terbuka"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Link negotiated at a lower speed or width (TB3 host port, poor cable)",
+            "bm": "Pautan dirundingkan pada kelajuan atau lebar lebih rendah (port hos TB3, kabel kurang baik)"
+          },
+          20
+        ],
+        [
+          {
+            "en": "Power limiting from a marginal PSU",
+            "bm": "Had kuasa akibat PSU yang tidak mencukupi (marginal)"
+          },
+          15
+        ]
+      ],
+      "check": {
+        "en": "For any physical inspection, first power off and unplug the PSU and host at the wall. Let the heatsink cool, use ESD protection, and work under qualified supervision near the PSU. Clear the blower intake and exhaust, and make sure the card is stable on its stand. Then, under load, use nvidia-smi -q to record link gen/width, temperature, clocks and power. Compare these readings with a native desktop slot benchmark before concluding there is a fault.",
+        "bm": "Untuk sebarang pemeriksaan fizikal, matikan dan cabut palam PSU serta hos di soket dinding terlebih dahulu. Biarkan heatsink sejuk, gunakan perlindungan ESD, dan bekerja di bawah penyeliaan orang berkelayakan berhampiran PSU. Bersihkan saluran masuk dan keluar blower, dan pastikan kad stabil pada dirian. Kemudian, semasa beban, gunakan nvidia-smi -q untuk mencatat gen/lebar pautan, suhu, clock dan kuasa. Bandingkan bacaan ini dengan benchmark pada slot desktop asli sebelum menyimpulkan ada kerosakan."
+      }
+    }
+  ]
+}

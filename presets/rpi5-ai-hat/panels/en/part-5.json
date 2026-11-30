@@ -1,0 +1,70 @@
+{
+  "role": {
+    "en": "The two blue USB 3.0 ports provide high-speed connections for external SSDs, flash drives, cameras and other fast USB devices. They also accept older USB 2.0 devices.",
+    "bm": "Dua port USB 3.0 berwarna biru menyediakan sambungan berkelajuan tinggi untuk SSD luaran, pemacu kilat, kamera dan peranti USB pantas lain. Port ini juga menerima peranti USB 2.0 yang lebih lama."
+  },
+  "specs": [
+    [
+      "Standard",
+      "Piawaian",
+      "USB 3.0 (also called USB 3.2 Gen 1), SuperSpeed"
+    ],
+    [
+      "Maximum signalling rate",
+      "Kadar isyarat maksimum",
+      "5 Gbps per port"
+    ],
+    [
+      "Connector type",
+      "Jenis penyambung",
+      "USB Type-A, stacked pair, blue insert"
+    ],
+    [
+      "Number of ports",
+      "Bilangan port",
+      "2 (in the blue-insert stack)"
+    ],
+    [
+      "Backward compatibility",
+      "Keserasian ke belakang",
+      "Works with USB 2.0 and USB 1.1 devices at their lower speeds"
+    ],
+    [
+      "Port voltage",
+      "Voltan port",
+      "5 V DC"
+    ],
+    [
+      "Total USB current budget (Raspberry Pi 5)",
+      "Bajet arus USB keseluruhan (Raspberry Pi 5)",
+      "About 600 mA shared across all USB ports with a 3 A supply; up to 1.6 A with the official 5 V 5 A supply"
+    ],
+    [
+      "Speed check command",
+      "Arahan semakan kelajuan",
+      "lsusb -t (5000M = USB 3.0 link, 480M = USB 2.0 link)"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Device links at USB 2.0 speed (480M) instead of 5000M. Likely causes are a USB 2.0 cable, a USB 2.0 hub, or the device being plugged into a black port. Confirm with lsusb -t.",
+      "External drive disconnects or the Pi shows low-voltage warnings. A likely cause is a power-hungry drive exceeding the USB current budget. Try the official 5 V 5 A supply or a powered USB hub.",
+      "Data corruption on a USB drive, usually after unplugging it without unmounting or after a power loss during writes.",
+      "2.4 GHz Wi-Fi or Bluetooth slows down when a USB 3.0 device is in use. USB 3.0 noise is a known interference source; a short shielded extension cable can move the device away.",
+      "Bent or contaminated contacts, or debris inside the port. Inspect visually with the power disconnected.",
+      "Loose port or cracked solder joints caused by cable strain or levered plugs. The port may feel wobbly or only work intermittently. Confirm by inspection under magnification before any rework."
+    ],
+    "bm": [
+      "Peranti bersambung pada kelajuan USB 2.0 (480M) dan bukan 5000M. Punca yang mungkin ialah kabel USB 2.0, hab USB 2.0, atau peranti dicucuk ke port hitam. Sahkan dengan lsusb -t.",
+      "Pemacu luaran terputus atau Pi memaparkan amaran voltan rendah. Punca yang mungkin ialah pemacu yang menarik kuasa tinggi sehingga melebihi bajet arus USB. Cuba bekalan rasmi 5 V 5 A atau hab USB berkuasa.",
+      "Data rosak pada pemacu USB, biasanya selepas dicabut tanpa unmount atau selepas kehilangan kuasa semasa menulis data.",
+      "Wi-Fi 2.4 GHz atau Bluetooth menjadi perlahan apabila peranti USB 3.0 digunakan. Hingar USB 3.0 ialah punca gangguan yang diketahui; kabel sambungan pendek bertebat boleh menjauhkan peranti.",
+      "Pin sesentuh bengkok atau kotor, atau serpihan di dalam port. Periksa secara visual dengan kuasa diputuskan.",
+      "Port longgar atau sambungan pateri retak akibat tegangan kabel atau palam yang diungkit. Port mungkin terasa goyang atau berfungsi secara berselang-seli. Sahkan melalui pemeriksaan dengan pembesar sebelum sebarang kerja semula."
+    ]
+  },
+  "tip": {
+    "en": "Shut down the Pi and unplug the USB-C supply from the wall before handling. Use an ESD strap. Have students plug the same flash drive into a blue port and then a black port. Run lsusb -t to compare the reported link speeds (5000M vs 480M), then time a file copy in each port. This separates the expected rating from the verified measurement. Any connector resoldering must be done under supervision, with the board unpowered, wearing eye protection and using a fume extractor.",
+    "bm": "Matikan Pi dan cabut bekalan USB-C dari soket dinding sebelum mengendalikannya. Gunakan tali pergelangan ESD. Minta pelajar mencucuk pemacu kilat yang sama ke port biru dan kemudian ke port hitam. Jalankan lsusb -t untuk membandingkan kelajuan pautan yang dilaporkan (5000M berbanding 480M), kemudian ukur masa salinan fail pada setiap port. Ini membezakan kadar yang dijangka daripada ukuran yang disahkan. Sebarang kerja pateri semula penyambung mesti dibuat di bawah penyeliaan, dengan papan tanpa kuasa, memakai pelindung mata dan menggunakan penyedut wasap."
+  }
+}

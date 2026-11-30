@@ -1,0 +1,99 @@
+{
+  "title": {
+    "en": "Raspberry Pi 5 + PCIe HAT stack (likely AI HAT+ 2, unconfirmed): inspection and reseating plan for a suspected 'HAT not detected / overheating' fault",
+    "bm": "Susunan Raspberry Pi 5 + HAT PCIe (mungkin AI HAT+ 2, belum disahkan): pelan pemeriksaan dan pemasangan semula bagi kerosakan disyaki 'HAT tidak dikesan / terlampau panas'"
+  },
+  "time": 60,
+  "level": {
+    "en": "Beginner to Intermediate. Low-voltage (5 V DC) electronics. Fine-pitch ribbon cable handling and basic Linux commands are required. Note: the photo shows no clearly visible defect, so this plan is diagnostic. The fault must be confirmed by the checks below.",
+    "bm": "Asas hingga Pertengahan. Elektronik voltan rendah (5 V AT). Memerlukan kemahiran mengendalikan kabel reben pic halus dan arahan asas Linux. Nota: foto tidak menunjukkan kecacatan yang jelas, jadi pelan ini bersifat diagnostik. Kerosakan mesti disahkan melalui semakan di bawah."
+  },
+  "tools": {
+    "en": [
+      "ESD wrist strap and anti-static mat",
+      "Small Phillips screwdriver (for the M2.5 HAT/spacer screws)",
+      "Plastic spudger or fingernail-safe pry tool (for FPC connector latches)",
+      "Magnifier or phone camera with macro/zoom",
+      "Bright inspection light",
+      "Official Raspberry Pi 27 W USB-C power supply, or a known-good 5 V 5 A supply",
+      "microSD card or SSD with current 64-bit Raspberry Pi OS",
+      "Monitor, keyboard and mouse, or SSH access",
+      "Spare 16-pin 0.5 mm PCIe FPC cable (only if the existing cable is damaged)",
+      "Optional: USB-C power meter to observe supply voltage/current"
+    ],
+    "bm": [
+      "Tali pergelangan ESD dan tikar anti-statik",
+      "Pemutar skru Phillips kecil (untuk skru HAT/spacer M2.5)",
+      "Spudger plastik atau alat cungkil selamat (untuk selak penyambung FPC)",
+      "Kanta pembesar atau kamera telefon dengan makro/zum",
+      "Lampu pemeriksaan terang",
+      "Bekalan kuasa USB-C rasmi Raspberry Pi 27 W, atau bekalan 5 V 5 A yang diketahui baik",
+      "Kad microSD atau SSD dengan Raspberry Pi OS 64-bit terkini",
+      "Monitor, papan kekunci dan tetikus, atau akses SSH",
+      "Kabel FPC PCIe 16-pin 0.5 mm ganti (hanya jika kabel sedia ada rosak)",
+      "Pilihan: meter kuasa USB-C untuk memerhati voltan/arus bekalan"
+    ]
+  },
+  "safety": {
+    "en": "ISOLATE POWER FIRST: switch off at the wall socket and unplug the USB-C supply from the Pi before touching the board. The board itself runs on 5 V DC, but the power adapter connects to 230 V mains. Never open the power adapter or work on any mains-side equipment. Any mains-related fault must be handled by a qualified person under supervision. Wear an ESD wrist strap and work on an anti-static mat. The heatsink, the SoC and the regulators can be hot after use, so allow at least 10 minutes to cool. DO NOT remove the push-pin heatsink from the HAT. The manufacturer states that removal damages the pins and thermal pads and is likely to damage the product. Do not run the Pi with loose screws or metal parts lying on the board, because of short-circuit risk. Students must work under instructor supervision.",
+    "bm": "ASINGKAN KUASA DAHULU: matikan suis di soket dinding dan cabut bekalan USB-C daripada Pi sebelum menyentuh papan. Papan beroperasi pada 5 V AT, tetapi penyesuai kuasa disambung ke sesalur 230 V. Jangan sekali-kali membuka penyesuai kuasa atau bekerja pada peralatan bahagian sesalur. Sebarang kerosakan berkaitan sesalur mesti dikendalikan oleh orang yang layak di bawah penyeliaan. Pakai tali pergelangan ESD dan bekerja di atas tikar anti-statik. Penyerap haba, SoC dan pengatur voltan boleh menjadi panas selepas digunakan, jadi biarkan sejuk sekurang-kurangnya 10 minit. JANGAN tanggalkan penyerap haba jenis pin tolak daripada HAT. Pengeluar menyatakan penanggalan akan merosakkan pin dan pad terma serta berkemungkinan merosakkan produk. Jangan hidupkan Pi jika ada skru longgar atau bahan logam di atas papan, kerana berisiko litar pintas. Pelajar mesti bekerja di bawah penyeliaan pengajar."
+  },
+  "steps": {
+    "en": [
+      "1. Record the symptom before touching anything. Note what happens: HAT not detected, Pi not booting, overheating/throttling, or fan not spinning. If the Pi still boots, save the output of 'lspci', 'dmesg | grep -i pcie' and 'vcgencmd get_throttled' as a baseline. This separates observations from assumptions.",
+      "2. Shut down cleanly ('sudo shutdown -h now'). Switch off at the wall, unplug the USB-C supply, wait 10 minutes for cooling, and put on the ESD strap.",
+      "3. Confirm the board identity. Read the HAT silkscreen and product label with a magnifier. The photo suggests a Raspberry Pi 5 with an official PCIe HAT+, possibly an AI HAT+ 2, but the model text is not readable, so treat this as unconfirmed. If it is a third-party board, follow that maker's cable-orientation guide.",
+      "4. Inspect the mechanical stack. Check that all four spacers are present and the screws are snug but not over-tightened. Check that the HAT sits level and is not tilted, because a tilted HAT can stress the FPC cable and the header.",
+      "5. Inspect the 40-pin GPIO stacking header. Look along each row from the side and confirm the header is fully pressed onto all 40 Pi pins, with no offset by one row or column and no bent pins.",
+      "6. Inspect the orange PCIe FPC cable at the HAT end (left edge in the photo). Look for creases, kinks, scuffed or lifted copper traces, or a cable that sits at an angle in the connector. A cable that looks seated in the photo is not proof of good contact.",
+      "7. Remove the four top screws only. Lift the HAT straight up, keeping the heatsink attached, and set it beside the Pi without straining the cable.",
+      "8. Reseat the FPC at the Pi 5 end. Gently lift the connector latch evenly on both sides with a spudger. Remove the cable and inspect it. Reinsert it straight and fully, with the contacts facing the correct way. For the official HAT+, the contacts face inward toward the USB ports, and the cable end is marked 'Raspberry Pi 5' if labelled. Press the latch down evenly on both sides.",
+      "9. Reseat the HAT end of the cable the same way, following the orientation printed on the cable or in the HAT's manual. If the cable is creased or the traces are damaged, replace it with a new 16-pin 0.5 mm PCIe FPC cable.",
+      "10. Check the fan/cooler wiring visible near the top-right spacer. Make sure the wires are not pinched under the HAT or spacers, and that the Active Cooler plug, if fitted underneath, is fully inserted in the Pi's FAN connector.",
+      "11. Refit the HAT onto the stacking header, keeping the header straight. Fit the four screws and tighten them alternately and lightly.",
+      "12. Do a visual check for loose screws, foreign objects and cable strain. Then connect the known-good 5 V 5 A USB-C supply and power on.",
+      "13. Update the software: 'sudo apt update && sudo apt full-upgrade', then 'sudo rpi-eeprom-update -a', then reboot. For an AI HAT+ 2, use current 64-bit Raspberry Pi OS (Trixie) and install 'hailo-h10-all', not 'hailo-all'. For an M.2 SSD HAT, no extra driver is normally needed.",
+      "14. Run the verification tests. If the HAT is still not detected after a verified good reseat, a new cable and updated firmware, test it on a second known-good Pi 5 if one is available. This shows whether the fault follows the HAT or the Pi. Escalate or return the board under warranty rather than attempting component-level repair."
+    ],
+    "bm": [
+      "1. Rekod simptom sebelum menyentuh apa-apa. Catat apa yang berlaku: HAT tidak dikesan, Pi tidak but, terlampau panas/pendikitan, atau kipas tidak berputar. Jika Pi masih boleh but, simpan output 'lspci', 'dmesg | grep -i pcie' dan 'vcgencmd get_throttled' sebagai rujukan asas. Ini membezakan pemerhatian daripada andaian.",
+      "2. Matikan sistem dengan betul ('sudo shutdown -h now'). Matikan suis di dinding, cabut bekalan USB-C, tunggu 10 minit untuk penyejukan, dan pakai tali ESD.",
+      "3. Sahkan identiti papan. Baca cetakan silkscreen dan label produk HAT menggunakan kanta pembesar. Foto menunjukkan kemungkinan Raspberry Pi 5 dengan PCIe HAT+ rasmi, mungkin AI HAT+ 2, tetapi teks model tidak dapat dibaca, jadi anggap ia belum disahkan. Jika ia papan pihak ketiga, ikut panduan orientasi kabel pengeluar tersebut.",
+      "4. Periksa susunan mekanikal. Pastikan keempat-empat spacer ada dan skru ketat tetapi tidak terlalu ketat. Pastikan HAT duduk rata dan tidak senget, kerana HAT yang senget boleh menegangkan kabel FPC dan header.",
+      "5. Periksa header GPIO 40-pin bertindan. Lihat sepanjang setiap baris dari sisi dan pastikan header ditekan sepenuhnya pada kesemua 40 pin Pi, tiada anjakan satu baris atau lajur, dan tiada pin bengkok.",
+      "6. Periksa kabel FPC PCIe oren di hujung HAT (tepi kiri dalam foto). Cari lipatan, kekusutan, jejak kuprum tercalar atau terangkat, atau kabel yang masuk secara senget dalam penyambung. Kabel yang kelihatan terpasang dalam foto bukan bukti sentuhan yang baik.",
+      "7. Tanggalkan empat skru atas sahaja. Angkat HAT lurus ke atas dengan penyerap haba kekal terpasang, dan letakkan di sebelah Pi tanpa menegangkan kabel.",
+      "8. Pasang semula FPC di hujung Pi 5. Angkat selak penyambung secara sekata di kedua-dua sisi dengan spudger. Keluarkan kabel dan periksa. Masukkan semula secara lurus dan penuh, dengan sentuhan menghadap arah yang betul. Bagi HAT+ rasmi, sentuhan menghadap ke dalam ke arah port USB, dan hujung kabel bertanda 'Raspberry Pi 5' jika berlabel. Tekan selak ke bawah secara sekata di kedua-dua sisi.",
+      "9. Pasang semula hujung kabel di HAT dengan cara yang sama, mengikut orientasi yang dicetak pada kabel atau dalam manual HAT. Jika kabel berlipat atau jejak rosak, gantikan dengan kabel FPC PCIe 16-pin 0.5 mm yang baharu.",
+      "10. Periksa pendawaian kipas/penyejuk yang kelihatan berhampiran spacer kanan atas. Pastikan wayar tidak tersepit di bawah HAT atau spacer, dan palam Active Cooler, jika dipasang di bawah, dimasukkan sepenuhnya ke penyambung FAN pada Pi.",
+      "11. Pasang semula HAT pada header bertindan dengan memastikan header lurus. Pasang empat skru dan ketatkan secara berselang-seli dengan ringan.",
+      "12. Buat semakan visual untuk skru longgar, objek asing dan ketegangan kabel. Kemudian sambungkan bekalan USB-C 5 V 5 A yang diketahui baik dan hidupkan.",
+      "13. Kemas kini perisian: 'sudo apt update && sudo apt full-upgrade', kemudian 'sudo rpi-eeprom-update -a', kemudian but semula. Bagi AI HAT+ 2, gunakan Raspberry Pi OS 64-bit terkini (Trixie) dan pasang 'hailo-h10-all', bukan 'hailo-all'. Bagi HAT SSD M.2, biasanya tiada pemacu tambahan diperlukan.",
+      "14. Jalankan ujian pengesahan. Jika HAT masih tidak dikesan selepas pemasangan semula yang disahkan baik, kabel baharu dan perisian tegar dikemas kini, uji pada Pi 5 kedua yang diketahui baik jika ada. Ini menunjukkan sama ada kerosakan mengikut HAT atau Pi. Rujuk ke peringkat lebih tinggi atau pulangkan papan di bawah waranti dan jangan cuba membaiki di peringkat komponen."
+    ]
+  },
+  "tests": {
+    "en": [
+      "Run 'lspci'. The HAT's device should be listed, for example a Hailo accelerator or an NVMe controller. If it is absent, the fault is not yet resolved.",
+      "Run 'dmesg | grep -i pcie'. Confirm a link-up message and no repeated link errors or timeouts.",
+      "AI HAT+ 2 only: run 'hailortcli fw-control identify'. It should report the device and its firmware without errors.",
+      "M.2 SSD HAT only: run 'lsblk'. The NVMe drive (nvme0n1) should appear. Optionally measure read speed and compare it with the expected figure of roughly 450 MB/s for PCIe 2.0 x1.",
+      "Run 'vcgencmd get_throttled'. It should return 0x0 after boot and after a 10-minute load test. Any non-zero value indicates under-voltage or throttling that needs further investigation.",
+      "Run 'vcgencmd measure_temp' at idle and under load. Record the values and confirm the temperature stays below the throttling threshold (about 80–85 °C) during the workload.",
+      "Visually confirm that the Active Cooler fan, if fitted, starts spinning as the temperature rises.",
+      "Do 3 cold power cycles. The HAT should be detected every time, which confirms the connection is reliable and not intermittent.",
+      "Record the before/after results in the lab log, clearly marking which conclusions were measured and which were inferred."
+    ],
+    "bm": [
+      "Jalankan 'lspci'. Peranti HAT sepatutnya disenaraikan, contohnya pemecut Hailo atau pengawal NVMe. Jika tiada, kerosakan belum selesai.",
+      "Jalankan 'dmesg | grep -i pcie'. Sahkan terdapat mesej pautan aktif (link up) dan tiada ralat pautan atau tamat masa yang berulang.",
+      "AI HAT+ 2 sahaja: jalankan 'hailortcli fw-control identify'. Ia sepatutnya melaporkan peranti dan perisian tegarnya tanpa ralat.",
+      "HAT SSD M.2 sahaja: jalankan 'lsblk'. Pemacu NVMe (nvme0n1) sepatutnya muncul. Secara pilihan, ukur kelajuan baca dan bandingkan dengan anggaran kira-kira 450 MB/s bagi PCIe 2.0 x1.",
+      "Jalankan 'vcgencmd get_throttled'. Ia sepatutnya memberi 0x0 selepas but dan selepas ujian beban 10 minit. Sebarang nilai bukan sifar menunjukkan voltan rendah atau pendikitan yang perlu disiasat lanjut.",
+      "Jalankan 'vcgencmd measure_temp' semasa melahu dan di bawah beban. Rekod nilai dan pastikan suhu kekal di bawah ambang pendikitan (kira-kira 80–85 °C) semasa beban kerja.",
+      "Sahkan secara visual bahawa kipas Active Cooler, jika dipasang, mula berputar apabila suhu meningkat.",
+      "Lakukan 3 kitaran kuasa sejuk. HAT sepatutnya dikesan setiap kali, yang mengesahkan sambungan stabil dan tidak terputus-putus.",
+      "Rekod keputusan sebelum/selepas dalam log makmal, dengan menandakan dengan jelas kesimpulan mana yang diukur dan mana yang disimpulkan."
+    ]
+  }
+}

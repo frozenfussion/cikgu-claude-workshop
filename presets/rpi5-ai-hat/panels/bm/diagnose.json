@@ -1,0 +1,165 @@
+{
+  "q1": {
+    "en": "What is the main symptom on this Raspberry Pi (likely a Pi 5 with a PCIe HAT+ or AI HAT+ 2; identification not confirmed because the model text is unreadable)?",
+    "bm": "Apakah simptom utama pada Raspberry Pi ini? Ia berkemungkinan Pi 5 dengan PCIe HAT+ atau AI HAT+ 2, tetapi pengenalpastian belum disahkan kerana teks model tidak dapat dibaca."
+  },
+  "o1": {
+    "en": [
+      "The HAT/accelerator is not detected (e.g. nothing in lspci, or the driver/tool cannot find the device)",
+      "The Pi does not boot or power up properly with the HAT fitted (no display, LED fault pattern, or repeated restarts)",
+      "The system runs but overheats, throttles or becomes unstable under heavy/AI load"
+    ],
+    "bm": [
+      "HAT atau pemecut tidak dikesan (contohnya tiada apa-apa dalam lspci, atau driver/tool tidak menjumpai peranti)",
+      "Pi tidak boot atau tidak hidup dengan betul apabila HAT dipasang (tiada paparan, corak LED ralat, atau restart berulang)",
+      "Sistem berjalan tetapi terlalu panas, berlaku throttling, atau menjadi tidak stabil di bawah beban berat/AI"
+    ]
+  },
+  "q2": {
+    "en": "When did the problem first appear?",
+    "bm": "Bilakah masalah ini mula berlaku?"
+  },
+  "o2": {
+    "en": [
+      "Immediately after assembling or re-assembling the HAT stack",
+      "After a fresh OS install or a software/firmware update",
+      "It worked before, then appeared during normal use or after moving the unit"
+    ],
+    "bm": [
+      "Sejurus selepas memasang atau memasang semula susunan HAT",
+      "Selepas pemasangan OS baharu atau kemas kini perisian/firmware",
+      "Sebelum ini berfungsi, kemudian masalah muncul semasa penggunaan biasa atau selepas unit dialihkan"
+    ]
+  },
+  "res": [
+    {
+      "c": [
+        [
+          {
+            "en": "PCIe FPC ribbon cable reversed, not fully inserted, or a connector latch left open",
+            "bm": "Kabel reben FPC PCIe terbalik, tidak dimasukkan sepenuhnya, atau selak penyambung dibiarkan terbuka"
+          },
+          40
+        ],
+        [
+          {
+            "en": "Outdated Raspberry Pi OS/firmware or wrong software package (AI HAT+ 2 reportedly needs hailo-h10-all, not hailo-all)",
+            "bm": "Raspberry Pi OS/firmware lapuk atau pakej perisian salah (AI HAT+ 2 dilaporkan memerlukan hailo-h10-all, bukan hailo-all)"
+          },
+          25
+        ],
+        [
+          {
+            "en": "FPC cable creased, folded or damaged",
+            "bm": "Kabel FPC berkedut, terlipat atau rosak"
+          },
+          15
+        ],
+        [
+          {
+            "en": "Stacking header misaligned so the HAT is not seated or powered correctly",
+            "bm": "Header susun tidak sejajar, menyebabkan HAT tidak duduk atau tidak menerima kuasa dengan betul"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Faulty HAT or faulty PCIe port on the Pi",
+            "bm": "HAT rosak atau port PCIe pada Pi rosak"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "Check first: switch off and unplug the USB-C power supply from the wall socket. Use an ESD wrist strap or mat. Do not open the power supply; any mains-side fault is for a qualified person under supervision. Inspect both ends of the FPC: the latches must be closed, the cable must sit evenly, and it must follow the orientation label (on the official Pi 5 HAT, the contacts face the USB ports; third-party boards may differ, so follow the maker's guide). Do NOT remove the push-pin heatsink. Then power on and run lspci. If the device appears there, treat the problem as software (update the OS and install the correct package). If it does not appear, treat it as connection/hardware. These are hypotheses until verified by this test.",
+        "bm": "Semak dahulu: matikan suis dan cabut bekalan kuasa USB-C dari soket dinding. Gunakan tali pergelangan ESD atau tikar anti-statik. Jangan buka bekalan kuasa; sebarang kerosakan di bahagian sesalur utama hanya untuk individu bertauliah di bawah penyeliaan. Periksa kedua-dua hujung FPC: selak mesti tertutup, kabel mesti duduk sekata, dan ikut label orientasi (pada HAT rasmi Pi 5, sesentuh menghadap port USB; papan pihak ketiga mungkin berbeza, jadi ikut panduan pengeluar). JANGAN tanggalkan heatsink push-pin. Kemudian hidupkan dan jalankan lspci. Jika peranti muncul, anggap masalah perisian (kemas kini OS dan pasang pakej yang betul). Jika tidak muncul, anggap masalah sambungan/perkakasan. Semua ini hanya hipotesis sehingga disahkan dengan ujian ini."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "Power supply inadequate for Pi 5 plus HAT load (not an official 5V 5A PD supply, or a weak cable)",
+            "bm": "Bekalan kuasa tidak mencukupi untuk Pi 5 bersama beban HAT (bukan bekalan rasmi 5V 5A PD, atau kabel lemah)"
+          },
+          35
+        ],
+        [
+          {
+            "en": "Stacking header pins bent or offset, causing a short or a wrong connection on GPIO",
+            "bm": "Pin header susun bengkok atau teralih, menyebabkan litar pintas atau sambungan salah pada GPIO"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Boot order/EEPROM settings or a missing/corrupt SD card or OS (especially if booting from NVMe)",
+            "bm": "Tetapan boot order/EEPROM, atau kad SD/OS hilang atau rosak (terutamanya jika boot dari NVMe)"
+          },
+          20
+        ],
+        [
+          {
+            "en": "Foreign object or spacer/screw contact shorting the board",
+            "bm": "Objek asing atau sentuhan spacer/skru yang menyebabkan litar pintas pada papan"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Faulty HAT drawing excessive current",
+            "bm": "HAT rosak yang menarik arus berlebihan"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "Check first: switch off and unplug the USB-C supply from the wall. Wear an ESD strap. Never open or repair the mains adapter; replace it or refer it to a qualified person. Visually inspect the 40-pin header for bent or offset pins and check that no screw or debris touches any components. Then test the Pi alone (HAT removed via its spacers, heatsink left attached to the HAT) with a known-good SD card and a supply confirmed to be 5V 5A. If the Pi alone boots, the cause likely lies with the HAT or the stack. Confirm with LED codes and a USB power meter reading rather than by assumption.",
+        "bm": "Semak dahulu: matikan suis dan cabut bekalan USB-C dari soket dinding. Pakai tali ESD. Jangan sekali-kali buka atau baiki adapter sesalur utama; gantikan atau rujuk kepada individu bertauliah. Periksa header 40-pin secara visual untuk pin yang bengkok atau teralih, dan pastikan tiada skru atau serpihan yang menyentuh komponen. Kemudian uji Pi bersendirian (tanggalkan HAT melalui spacer, biarkan heatsink kekal pada HAT) dengan kad SD yang diketahui baik dan bekalan yang disahkan 5V 5A. Jika Pi bersendirian boleh boot, punca berkemungkinan pada HAT atau susunan. Sahkan melalui kod LED dan bacaan meter kuasa USB, bukan andaian."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "Active Cooler fan underneath not connected or not spinning (the fan itself is not visible in the photo; only the wiring is)",
+            "bm": "Kipas Active Cooler di bawah tidak disambung atau tidak berputar (kipas tidak kelihatan dalam foto; hanya pendawaian yang kelihatan)"
+          },
+          35
+        ],
+        [
+          {
+            "en": "Poor heatsink contact: a push pin not fully seated or the thermal pad not touching the NPU, RAM or regulator",
+            "bm": "Sentuhan heatsink lemah: push pin tidak duduk sepenuhnya atau thermal pad tidak menyentuh NPU, RAM atau regulator"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Restricted airflow from an enclosure or the stack layout",
+            "bm": "Aliran udara terhad disebabkan kotak penutup atau susunan papan"
+          },
+          20
+        ],
+        [
+          {
+            "en": "Expected throttling under sustained heavy AI load",
+            "bm": "Throttling yang dijangka di bawah beban AI berat yang berterusan"
+          },
+          15
+        ],
+        [
+          {
+            "en": "High ambient temperature in the workshop",
+            "bm": "Suhu persekitaran bengkel yang tinggi"
+          },
+          5
+        ]
+      ],
+      "check": {
+        "en": "Check first: switch off and unplug the supply from the wall before touching anything. Heatsinks may be hot, so let them cool. Use an ESD strap. Check that the fan connector is seated, and later confirm that the fan spins without touching the moving blade. Check that the heatsink push pins are fully seated. Do NOT remove the heatsink, because removal damages the pins and the pad. Then run vcgencmd measure_temp and vcgencmd get_throttled under load to verify actual temperature and throttling, instead of guessing.",
+        "bm": "Semak dahulu: matikan suis dan cabut bekalan dari soket dinding sebelum menyentuh apa-apa. Heatsink mungkin panas, jadi biarkan ia sejuk. Gunakan tali ESD. Pastikan penyambung kipas duduk dengan betul, dan kemudian sahkan kipas berputar tanpa menyentuh bilah yang bergerak. Pastikan push pin heatsink duduk sepenuhnya. JANGAN tanggalkan heatsink kerana ia akan merosakkan pin dan pad. Kemudian jalankan vcgencmd measure_temp dan vcgencmd get_throttled semasa beban untuk mengesahkan suhu dan throttling sebenar, bukannya meneka."
+      }
+    }
+  ]
+}

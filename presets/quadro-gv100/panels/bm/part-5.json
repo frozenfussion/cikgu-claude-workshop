@@ -1,0 +1,90 @@
+{
+  "role": {
+    "en": "Converts the host's Thunderbolt/USB4 connection into a PCIe slot so a desktop graphics card can run outside the computer. It also takes power from an external ATX PSU to run the board.",
+    "bm": "Menukar sambungan Thunderbolt/USB4 komputer hos kepada slot PCIe supaya kad grafik desktop boleh beroperasi di luar komputer. Ia juga menerima kuasa daripada PSU ATX luaran untuk menghidupkan papan."
+  },
+  "specs": [
+    [
+      "Bridge controller",
+      "Pengawal jambatan",
+      "ASMedia ASM2464PD (USB4/Thunderbolt to PCIe)"
+    ],
+    [
+      "PCIe slot",
+      "Slot PCIe",
+      "Physical x16 slot, PCIe Gen 4.0 x4 electrical link"
+    ],
+    [
+      "Host interface",
+      "Antara muka hos",
+      "USB-C, TB3/TB4/USB4 only (plain USB not supported)"
+    ],
+    [
+      "Max link speed",
+      "Kelajuan pautan maksimum",
+      "Up to 40 Gbps (tunnelled)"
+    ],
+    [
+      "Board power input",
+      "Input kuasa papan",
+      "ATX 24-pin from external PSU"
+    ],
+    [
+      "GPU auxiliary power",
+      "Kuasa tambahan GPU",
+      "Separate PCIe 8-pin from PSU direct to card (GV100 max 250 W)"
+    ],
+    [
+      "Controls",
+      "Kawalan",
+      "2 switches and 1 jumper"
+    ],
+    [
+      "Status indication",
+      "Penunjuk status",
+      "3 solid green LEDs = fully connected"
+    ],
+    [
+      "Supported OS",
+      "Sistem pengendalian disokong",
+      "Windows 10/11, Linux; macOS only with AMD GPUs"
+    ],
+    [
+      "Cooling",
+      "Penyejukan",
+      "Passive heatsink on bridge controller chip"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: before any check, switch off and unplug both the external ATX PSU and the host at the wall socket, wear an ESD wrist strap on a grounded mat, and work under qualified supervision near the mains-connected PSU. Never open the PSU or work live.",
+      "GPU not detected: host port is not a compliant Thunderbolt/USB4 port (likely cause; verify with host specs).",
+      "GPU not detected or unstable: wrong power-on sequence (cable, PSU, board, then host is the user-reported order).",
+      "Board not powering: ATX 24-pin not fully seated or PSU not switched on.",
+      "Card unpowered or crashing under load: PCIe 8-pin loose, missing, or PSU too small for 250 W card plus board.",
+      "Wrong switch or jumper setting prevents link or auto power-on.",
+      "Crash or disconnect from hot-plugging the Thunderbolt cable while running or after 3 green LEDs are lit.",
+      "Intermittent link: damaged, poor-quality or overly long USB-C/Thunderbolt cable.",
+      "Controller overheating: blocked airflow over the small heatsink during long loads.",
+      "Slot or PCB stress: heavy dual-slot card without bracket support on an open frame.",
+      "Lower performance than desktop slot: expected x4 / 40 Gbps bandwidth limit, not a fault."
+    ],
+    "bm": [
+      "Keselamatan dahulu: sebelum sebarang semakan, matikan dan cabut palam PSU ATX luaran serta komputer hos di soket dinding, pakai tali pergelangan ESD di atas tikar yang dibumikan, dan bekerja di bawah penyeliaan orang berkelayakan berhampiran PSU yang bersambung ke bekalan utama. Jangan sekali-kali membuka PSU atau bekerja secara hidup (live).",
+      "GPU tidak dikesan: port hos bukan port Thunderbolt/USB4 yang patuh piawaian (punca berkemungkinan; sahkan dengan spesifikasi hos).",
+      "GPU tidak dikesan atau tidak stabil: urutan menghidupkan kuasa salah (kabel, PSU, papan, kemudian hos ialah urutan yang dilaporkan pengguna).",
+      "Papan tidak hidup: penyambung ATX 24-pin tidak dipasang sepenuhnya atau PSU tidak dihidupkan.",
+      "Kad tiada kuasa atau ranap ketika beban: penyambung PCIe 8-pin longgar, tidak dipasang, atau PSU terlalu kecil untuk kad 250 W serta papan.",
+      "Tetapan suis atau jumper yang salah menghalang pautan atau hidup automatik.",
+      "Ranap atau terputus akibat hot-plug kabel Thunderbolt semasa program berjalan atau selepas 3 LED hijau menyala.",
+      "Pautan terputus-putus: kabel USB-C/Thunderbolt rosak, berkualiti rendah atau terlalu panjang.",
+      "Pengawal terlampau panas: aliran udara ke sink haba kecil terhalang semasa beban lama.",
+      "Tekanan pada slot atau PCB: kad dwi-slot yang berat tanpa sokongan braket pada bingkai terbuka.",
+      "Prestasi lebih rendah daripada slot desktop: had lebar jalur x4 / 40 Gbps yang dijangka, bukan kerosakan."
+    ]
+  },
+  "tip": {
+    "en": "With all equipment de-energised and ESD protection on, let students trace the signal path (host USB-C → bridge chip → PCIe slot) and the two separate power paths (24-pin to board, 8-pin to card). Then, powered by the supervisor in the correct sequence, have them read the actual link gen/width with nvidia-smi or lspci and compare with a native desktop x16 slot, so the bandwidth lesson is based on measured values, not assumptions. Confirm the board silkscreen first, as similar ADT-Link models differ.",
+    "bm": "Dengan semua peralatan dinyahtenagakan dan perlindungan ESD dipakai, minta pelajar menjejak laluan isyarat (USB-C hos → cip jambatan → slot PCIe) dan dua laluan kuasa berasingan (24-pin ke papan, 8-pin ke kad). Kemudian, selepas penyelia menghidupkan sistem mengikut urutan yang betul, minta mereka membaca generasi/lebar pautan sebenar menggunakan nvidia-smi atau lspci dan bandingkan dengan slot x16 desktop asli, supaya pelajaran lebar jalur berasaskan nilai yang diukur, bukan andaian. Sahkan silkscreen papan dahulu kerana model ADT-Link yang serupa mempunyai spesifikasi berbeza."
+  }
+}

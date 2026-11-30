@@ -1,0 +1,165 @@
+{
+  "q1": {
+    "en": "What is the main symptom with this Quadro card (probably a GV100, unconfirmed) on the ADT-Link eGPU adapter (possibly a UT3G, unconfirmed)?",
+    "bm": "Apakah simptom utama kad Quadro ini (mungkin GV100, belum disahkan) pada penyesuai eGPU ADT-Link (mungkin UT3G, belum disahkan)?"
+  },
+  "o1": {
+    "en": [
+      "The host does not detect the GPU at all. It is missing from Device Manager or lspci.",
+      "The GPU is detected but shows a driver error, such as Code 43, or the driver fails to load.",
+      "The GPU works but crashes, resets or shuts down under load, or runs very hot."
+    ],
+    "bm": [
+      "Hos langsung tidak mengesan GPU. GPU tiada dalam Device Manager atau lspci.",
+      "GPU dikesan tetapi menunjukkan ralat pemacu, seperti Code 43, atau pemacu gagal dimuatkan.",
+      "GPU berfungsi tetapi ranap, set semula atau mati semasa beban tinggi, atau menjadi sangat panas."
+    ]
+  },
+  "q2": {
+    "en": "What do the status LEDs on the adapter board show after power-up? Observe them only. Do not touch the powered hardware.",
+    "bm": "Apakah yang ditunjukkan oleh LED status pada papan penyesuai selepas dihidupkan? Perhatikan sahaja. Jangan sentuh perkakasan yang berkuasa."
+  },
+  "o2": {
+    "en": [
+      "3 solid green LEDs, which means the link reports as connected.",
+      "Some LEDs are off or blinking, so the link is not fully established.",
+      "I cannot see or identify the LEDs."
+    ],
+    "bm": [
+      "3 LED hijau menyala tetap, yang bermaksud pautan dilaporkan bersambung.",
+      "Sebahagian LED padam atau berkelip, jadi pautan belum terbentuk sepenuhnya.",
+      "Saya tidak dapat melihat atau mengenal pasti LED tersebut."
+    ]
+  },
+  "res": [
+    {
+      "c": [
+        [
+          {
+            "en": "The host port or cable is not a genuine Thunderbolt 3/4 or USB4 link. A plain USB-C port is not supported, and some USB4 ports are not fully compliant.",
+            "bm": "Port atau kabel hos bukan pautan Thunderbolt 3/4 atau USB4 yang tulen. Port USB-C biasa tidak disokong, dan sesetengah port USB4 tidak mematuhi standard sepenuhnya."
+          },
+          30
+        ],
+        [
+          {
+            "en": "The power-up sequence is wrong, or a board switch or jumper is set incorrectly.",
+            "bm": "Urutan menghidupkan salah, atau suis atau jumper papan ditetapkan dengan tidak betul."
+          },
+          25
+        ],
+        [
+          {
+            "en": "The GPU 8-pin auxiliary power is missing or loose, or the ATX 24-pin connection to the board is faulty.",
+            "bm": "Kuasa tambahan 8-pin GPU tiada atau longgar, atau sambungan ATX 24-pin ke papan bermasalah."
+          },
+          25
+        ],
+        [
+          {
+            "en": "Thunderbolt security approval is pending on the host, or there is an OS or BIOS setting problem.",
+            "bm": "Kelulusan keselamatan Thunderbolt belum diberikan pada hos, atau terdapat masalah tetapan OS atau BIOS."
+          },
+          10
+        ],
+        [
+          {
+            "en": "The adapter board or the GPU is faulty. This is suspected only and not verified.",
+            "bm": "Papan penyesuai atau GPU rosak. Ini hanya disyaki dan belum disahkan."
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First, switch off and unplug the external ATX PSU and the host at the wall. Wear an ESD wrist strap on a grounded mat. A qualified supervisor must oversee any work near the PSU, and the PSU must never be opened. With everything de-energised, reseat the 24-pin and the GPU 8-pin leads, and reseat the card in the slot. Then confirm that the host port is Thunderbolt 3/4 or USB4 and that the cable is rated for 40 Gbps. Power up in this order: connect the cable, switch on the PSU, switch on the board, then switch on the host. Check that the LEDs reach 3 solid green before using lspci or Device Manager.",
+        "bm": "Pertama, matikan dan cabut palam PSU ATX luaran serta hos di soket dinding. Pakai tali pergelangan ESD di atas tikar yang dibumikan. Penyelia bertauliah mesti memantau sebarang kerja berhampiran PSU, dan PSU tidak boleh dibuka sama sekali. Semasa semua peralatan tanpa kuasa, pasang semula plag 24-pin dan 8-pin GPU dengan kemas, dan pasang semula kad dalam slot. Kemudian sahkan port hos ialah Thunderbolt 3/4 atau USB4, dan kabel berkadar 40 Gbps. Hidupkan mengikut urutan ini: sambung kabel, hidupkan PSU, hidupkan papan, kemudian hidupkan hos. Pastikan LED mencapai 3 hijau tetap sebelum menyemak lspci atau Device Manager."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "A wrong or outdated driver is installed. The card needs the correct NVIDIA workstation (Quadro/RTX Enterprise) driver for Windows or Linux. macOS does not support NVIDIA cards on this adapter.",
+            "bm": "Pemacu yang salah atau lapuk dipasang. Kad ini memerlukan pemacu stesen kerja NVIDIA (Quadro/RTX Enterprise) yang betul untuk Windows atau Linux. macOS tidak menyokong kad NVIDIA pada penyesuai ini."
+          },
+          35
+        ],
+        [
+          {
+            "en": "The card is not getting enough auxiliary power, for example from a single 6-pin lead instead of a genuine 8-pin.",
+            "bm": "Kad tidak menerima kuasa tambahan yang mencukupi, contohnya daripada satu plag 6-pin dan bukannya 8-pin tulen."
+          },
+          25
+        ],
+        [
+          {
+            "en": "The PCIe tunnel link is unstable because of the cable, the port, or hot-plugging while the system is running.",
+            "bm": "Pautan terowong PCIe tidak stabil disebabkan kabel, port, atau palam panas semasa sistem sedang berjalan."
+          },
+          20
+        ],
+        [
+          {
+            "en": "There is a host BIOS or Thunderbolt setting issue, or a resource allocation problem.",
+            "bm": "Terdapat isu tetapan BIOS hos atau Thunderbolt, atau masalah peruntukan sumber."
+          },
+          10
+        ],
+        [
+          {
+            "en": "The GPU is faulty. This is suspected only and not verified.",
+            "bm": "GPU rosak. Ini hanya disyaki dan belum disahkan."
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First, shut down the host and switch off and unplug the PSU at the wall, wearing ESD protection. A qualified supervisor must oversee any work near the PSU. While everything is de-energised, confirm that a genuine PCIe 8-pin lead, or NVIDIA's 8-pin to dual 6-pin adapter, is fitted. After a correct restart, do a clean install of the official NVIDIA workstation driver and record the error code. Use nvidia-smi or lspci to note the reported link width and speed.",
+        "bm": "Pertama, tutup hos, kemudian matikan dan cabut palam PSU di soket dinding sambil memakai perlindungan ESD. Penyelia bertauliah mesti memantau sebarang kerja berhampiran PSU. Semasa semua peralatan tanpa kuasa, sahkan plag PCIe 8-pin tulen, atau penyesuai 8-pin ke dwi 6-pin NVIDIA, telah dipasang. Selepas dihidupkan semula dengan betul, buat pemasangan bersih pemacu stesen kerja NVIDIA rasmi dan rekod kod ralat. Gunakan nvidia-smi atau lspci untuk mencatat lebar dan kelajuan pautan yang dilaporkan."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "The PSU is underrated or the power lead is wrong. The GV100 can draw up to 250 W, so a 220 W brick or a single 6-pin lead is unsuitable.",
+            "bm": "PSU berkadar terlalu rendah atau plag kuasa salah. GV100 boleh menarik sehingga 250 W, jadi bekalan 220 W atau satu plag 6-pin tidak sesuai."
+          },
+          35
+        ],
+        [
+          {
+            "en": "The card is overheating because the blower intake or exhaust is blocked. The open-frame riser gives no case airflow.",
+            "bm": "Kad terlalu panas kerana salur masuk atau ekzos kipas blower tersekat. Riser rangka terbuka tidak menyediakan aliran udara casing."
+          },
+          25
+        ],
+        [
+          {
+            "en": "The link drops out because of cable strain, the port, or plugging and unplugging during operation.",
+            "bm": "Pautan terputus disebabkan tegangan kabel, port, atau palam dan cabut semasa operasi."
+          },
+          20
+        ],
+        [
+          {
+            "en": "There is a driver or application instability.",
+            "bm": "Terdapat ketidakstabilan pemacu atau aplikasi."
+          },
+          10
+        ],
+        [
+          {
+            "en": "There is a GPU hardware fault, such as the fan or the memory. This is suspected only and not verified.",
+            "bm": "Terdapat kerosakan perkakasan GPU, seperti kipas atau memori. Ini hanya disyaki dan belum disahkan."
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First, switch off and unplug the PSU and the host at the wall and let the heatsink cool. Use ESD protection, and have a qualified supervisor present for anything involving the PSU. Read the PSU label and calculate the power margin against the 250 W GPU load plus the board's draw. Make sure the blower intake and exhaust are clear and that the card is firmly supported. Then run a load test while logging temperature, power and clocks with nvidia-smi. Record the measured values rather than assuming the cause.",
+        "bm": "Pertama, matikan dan cabut palam PSU serta hos di soket dinding, dan biarkan sink haba sejuk. Gunakan perlindungan ESD, dan pastikan penyelia bertauliah hadir untuk sebarang kerja melibatkan PSU. Baca label PSU dan kira margin kuasa berbanding beban GPU 250 W ditambah penggunaan papan. Pastikan salur masuk dan ekzos kipas blower tidak terhalang, dan kad disokong dengan kukuh. Kemudian jalankan ujian beban sambil merekod suhu, kuasa dan kelajuan jam dengan nvidia-smi. Rekod nilai yang diukur dan bukannya mengandaikan punca."
+      }
+    }
+  ]
+}

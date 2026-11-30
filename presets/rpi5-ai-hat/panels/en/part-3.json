@@ -1,0 +1,69 @@
+{
+  "role": {
+    "en": "This thin flat flex cable carries the single-lane PCIe data link from the Raspberry Pi 5's PCIe connector to the HAT stacked above it, letting the HAT's chip communicate with the Pi at high speed.",
+    "bm": "Kabel fleksibel rata yang nipis ini membawa pautan data PCIe satu lorong dari penyambung PCIe Raspberry Pi 5 ke HAT yang disusun di atasnya. Ini membolehkan cip pada HAT berkomunikasi dengan Pi pada kelajuan tinggi."
+  },
+  "specs": [
+    [
+      "Interface",
+      "Antara muka",
+      "PCIe 2.0, single lane (x1)"
+    ],
+    [
+      "Connector pin count",
+      "Bilangan pin penyambung",
+      "16-pin"
+    ],
+    [
+      "Connector pitch",
+      "Jarak pin penyambung",
+      "0.5 mm"
+    ],
+    [
+      "Typical NVMe throughput (via M.2 HAT+)",
+      "Kadar pindah NVMe biasa (melalui M.2 HAT+)",
+      "About 450 MB/s"
+    ],
+    [
+      "Pi-side orientation (official boards)",
+      "Orientasi di sisi Pi (papan rasmi)",
+      "Copper contacts face inward, toward the USB ports"
+    ],
+    [
+      "Locking method",
+      "Kaedah penguncian",
+      "Hinged latch on the connector, lifted and closed on both sides"
+    ],
+    [
+      "Printed marking visible",
+      "Tanda bercetak yang kelihatan",
+      "\"94V-0\", which is commonly a UL flammability rating mark for the flex material"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Cable inserted reversed (contacts facing the wrong way), so the HAT is not detected",
+      "Cable not fully or evenly seated, sitting skewed in the connector",
+      "Connector latch left open or only closed on one side",
+      "Creased, sharply folded or cracked flex, which breaks fine traces and may cause intermittent faults",
+      "Latch tab broken from repeated forcing",
+      "Dirty or scratched contact fingers giving poor connection",
+      "Third-party HAT cable fitted using the wrong end or orientation (follow the labels on the cable ends, e.g. 'To HAT' / 'To RPI5')",
+      "Possible cause only, not a verified cable fault: the HAT does not appear in the OS because the OS or firmware is outdated. Check with lspci before replacing the cable"
+    ],
+    "bm": [
+      "Kabel dimasukkan terbalik (sesentuh menghadap arah salah), jadi HAT tidak dikesan",
+      "Kabel tidak dimasukkan sepenuhnya atau tidak sekata, terletak senget dalam penyambung",
+      "Selak penyambung dibiarkan terbuka atau hanya ditutup pada satu sisi",
+      "Kabel berkedut, dilipat tajam atau retak, yang memutuskan jejak halus dan boleh menyebabkan kerosakan berselang-seli",
+      "Tab selak patah akibat dipaksa berulang kali",
+      "Jari sesentuh kotor atau tercalar, menyebabkan sambungan lemah",
+      "Kabel HAT pihak ketiga dipasang pada hujung atau orientasi yang salah (ikut label pada hujung kabel, cth. 'To HAT' / 'To RPI5')",
+      "Punca kemungkinan sahaja, bukan kerosakan kabel yang disahkan: HAT tidak muncul dalam OS kerana OS atau perisian tegar sudah lapuk. Semak dengan lspci sebelum menukar kabel"
+    ]
+  },
+  "tip": {
+    "en": "Start every session by switching off and unplugging the USB-C power supply at the wall, and fit an ESD wrist strap or use an anti-static mat. Students must never open the mains power supply; any mains-side issue goes to a qualified, supervised person. Then demonstrate the full sequence: lift the latch on both sides, insert the cable straight with the contacts toward the USB ports, and close the latch evenly. Have students boot and run lspci to verify the device appears. Next, with power removed, deliberately reverse the cable on a spare setup, power up again and repeat the check. This teaches students to separate a visual inspection result from a verified measurement. Stress that the flex must never be creased or pulled by the cable body.",
+    "bm": "Mulakan setiap sesi dengan mematikan dan mencabut bekalan kuasa USB-C dari soket dinding, dan pakai tali pergelangan ESD atau gunakan tikar antistatik. Pelajar tidak boleh sekali-kali membuka bekalan kuasa sesalur utama; sebarang isu di sisi sesalur utama mesti dikendalikan oleh orang yang berkelayakan dan diselia. Kemudian tunjukkan urutan penuh: angkat selak pada kedua-dua sisi, masukkan kabel lurus dengan sesentuh menghadap port USB, dan tutup selak dengan sekata. Minta pelajar menghidupkan sistem dan menjalankan lspci untuk mengesahkan peranti muncul. Seterusnya, dengan kuasa dicabut, terbalikkan kabel dengan sengaja pada set ganti, hidupkan semula dan ulang semakan. Ini mengajar pelajar membezakan hasil pemeriksaan visual daripada ukuran yang disahkan. Tekankan bahawa kabel fleksibel tidak boleh dilipat atau ditarik melalui badan kabel."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "role": {
+    "en": "The 40-pin stacking header connects the Pi's GPIO pins through the HAT, so the HAT is held in place and the pins remain usable on top for other circuits.",
+    "bm": "Pengepala tindan 40 pin menyambungkan pin GPIO Pi melalui HAT. Ini memegang HAT di tempatnya dan pin masih boleh digunakan di atas untuk litar lain."
+  },
+  "specs": [
+    [
+      "Pin count",
+      "Bilangan pin",
+      "40 pins (2 rows × 20)"
+    ],
+    [
+      "Pin pitch",
+      "Jarak antara pin",
+      "2.54 mm (0.1 in), the standard Raspberry Pi header spacing"
+    ],
+    [
+      "Header height (official M.2/AI HAT+ kits)",
+      "Ketinggian pengepala (kit rasmi M.2/AI HAT+)",
+      "About 16 mm stacking header with matching spacers, leaving room for the Active Cooler underneath"
+    ],
+    [
+      "GPIO logic level",
+      "Aras logik GPIO",
+      "3.3 V. The pins are not 5 V tolerant."
+    ],
+    [
+      "Power pins",
+      "Pin kuasa",
+      "5 V (pins 2 and 4), 3.3 V (pins 1 and 17), and several GND pins"
+    ],
+    [
+      "HAT ID pins",
+      "Pin ID HAT",
+      "Pins 27 and 28 (ID_SD/ID_SC), used for HAT EEPROM identification"
+    ],
+    [
+      "Mechanical role",
+      "Fungsi mekanikal",
+      "Aligns the HAT and helps support it, together with the four spacers and screws"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Bent or pushed-back pins caused by forcing the header on at an angle",
+      "Header not pressed fully down, giving intermittent GPIO contact",
+      "Header offset by one row or column, which misaligns every signal and risks putting 5 V onto other pins",
+      "Pins sticking out too little on top, so jumper wires or add-on boards connect poorly",
+      "Accidental short between the 5 V and 3.3 V or GPIO pins from a probe or loose jumper, which can permanently damage the Pi",
+      "Oxidised or dirty contacts after long storage, causing unreliable connections",
+      "Header and spacer heights that do not match, which bends the HAT and strains the PCIe ribbon cable"
+    ],
+    "bm": []
+  },
+  "tip": {
+    "en": "First switch off and unplug the USB-C supply, and wear an ESD wrist strap. Have students count pin 1 (the square pad or marked corner) and check that all 40 pins line up before pressing the header down evenly with both thumbs. Afterwards, ask them to look along each row for bent pins. Then, with power off, use a multimeter in continuity mode to confirm one 5 V pin and one GND pin pass straight through. Stress that measuring live pins with probes is how short circuits happen, so live probing should only be done under supervision with fine-tipped probes.",
+    "bm": "Mula-mula matikan dan cabut bekalan USB-C, dan pakai tali pergelangan ESD. Minta pelajar mengenal pasti pin 1 (pad segi empat atau bucu bertanda) dan pastikan kesemua 40 pin sejajar sebelum menekan pengepala dengan sekata menggunakan kedua-dua ibu jari. Selepas itu, minta mereka melihat sepanjang setiap baris untuk mencari pin bengkok. Kemudian, dengan kuasa dimatikan, gunakan multimeter dalam mod keterusan untuk mengesahkan satu pin 5 V dan satu pin GND bersambung terus. Tegaskan bahawa mengukur pin hidup dengan prob boleh menyebabkan litar pintas, jadi pengukuran pin hidup hanya boleh dibuat di bawah penyeliaan dengan prob berhujung halus."
+  }
+}

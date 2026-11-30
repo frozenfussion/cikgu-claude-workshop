@@ -1,0 +1,60 @@
+{
+  "role": {
+    "en": "These gold edge connectors on the top of the card accept an NVLink bridge, which links two matching cards for high-speed GPU-to-GPU data sharing without going through the PCIe bus.",
+    "bm": "Penyambung tepi bersalut emas di bahagian atas kad ini menerima jambatan NVLink, yang menghubungkan dua kad yang sepadan untuk perkongsian data berkelajuan tinggi antara GPU tanpa melalui bas PCIe."
+  },
+  "specs": [
+    [
+      "Function",
+      "Fungsi",
+      "Multi-GPU link between two identical cards"
+    ],
+    [
+      "Rated NVLink bandwidth (GV100 datasheet)",
+      "Lebar jalur NVLink terkadar (lembaran data GV100)",
+      "Up to 200 GB/s between two GV100 cards"
+    ],
+    [
+      "Comparison: host interface",
+      "Perbandingan: antara muka hos",
+      "PCIe 3.0 x16 on the card; limited to a 40 Gbps tunnelled x4 link on this adapter (inferred from specs, not measured)"
+    ],
+    [
+      "Connector sections visible",
+      "Bahagian penyambung kelihatan",
+      "Two separate gold edge-finger sections on the top edge"
+    ],
+    [
+      "Accessory needed",
+      "Aksesori diperlukan",
+      "Matching NVLink bridge sized for the slot spacing between the cards"
+    ],
+    [
+      "Use in this photo setup",
+      "Kegunaan dalam susunan foto ini",
+      "Not in use; a single card on an eGPU riser has no partner card to link"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Dirty, oxidised or scratched contact fingers causing an unreliable link",
+      "Bridge not fully seated or loose, so NVLink is not detected",
+      "Wrong bridge spacing or a non-matching bridge for the card model",
+      "Bent or cracked bridge, or chipped connector edge from rough handling",
+      "Exposed connectors damaged by ESD or accidental contact when the protective cover is missing",
+      "NVLink not enabled or not reported because of driver or configuration issues (a likely cause; confirm with nvidia-smi before replacing hardware)"
+    ],
+    "bm": [
+      "Jari sentuhan kotor, teroksida atau tercalar menyebabkan sambungan tidak stabil",
+      "Jambatan tidak dipasang sepenuhnya atau longgar, jadi NVLink tidak dikesan",
+      "Jarak jambatan salah, atau jambatan tidak sepadan dengan model kad",
+      "Jambatan bengkok atau retak, atau tepi penyambung sumbing akibat pengendalian kasar",
+      "Penyambung terdedah rosak akibat ESD atau sentuhan tidak sengaja apabila penutup pelindung tiada",
+      "NVLink tidak diaktifkan atau tidak dilaporkan kerana isu pemacu atau konfigurasi (punca berkemungkinan; sahkan dengan nvidia-smi sebelum menukar perkakasan)"
+    ]
+  },
+  "tip": {
+    "en": "Start every session by switching off and unplugging both the host and the external PSU at the wall, then put on an ESD wrist strap connected to a grounded mat. Work under qualified supervision near the mains-connected PSU. Have students inspect the connector fingers and explain why a link between two GPUs is faster than routing data through PCIe. Then ask why NVLink gives no benefit with a single card on this riser. Verify with nvidia-smi (nvidia-smi nvlink -s) instead of assuming.",
+    "bm": "Mulakan setiap sesi dengan mematikan suis dan mencabut plag hos serta PSU luaran di soket dinding, kemudian pakai tali pergelangan ESD yang disambung ke tikar berbumi. Bekerja di bawah penyeliaan orang berkelayakan apabila berhampiran PSU yang disambung ke sesalur utama. Minta pelajar memeriksa jari penyambung dan menerangkan mengapa sambungan antara dua GPU lebih pantas daripada menghantar data melalui PCIe. Kemudian tanya mengapa NVLink tidak memberi manfaat jika hanya satu kad dipasang pada riser ini. Sahkan dengan nvidia-smi (nvidia-smi nvlink -s) dan bukan dengan andaian."
+  }
+}

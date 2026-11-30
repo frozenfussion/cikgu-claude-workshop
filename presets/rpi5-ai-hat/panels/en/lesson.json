@@ -1,0 +1,223 @@
+{
+  "title": {
+    "en": "Raspberry Pi 5 with a PCIe HAT and Heatsink: Safe Assembly, Identification and Fault-Finding",
+    "bm": "Raspberry Pi 5 dengan HAT PCIe dan Penyejuk Haba: Pemasangan Selamat, Pengenalpastian dan Pencarian Kerosakan"
+  },
+  "meta": {
+    "en": "Audience: TVET instructors (electronics/computer systems). Duration: 90 minutes. Equipment: a Raspberry Pi single-board computer with a stacked PCIe add-on HAT, an orange FPC ribbon cable, a black finned heatsink with the Raspberry Pi logo, spacers, and a fan lead that probably goes to an Active Cooler (the fan itself is not visible). Identification is UNCERTAIN (medium confidence): it is most likely a Raspberry Pi 5 with an official PCIe HAT+, possibly the AI HAT+ 2 with its push-pin heatsink. The HAT model text is not readable in the photo. It could also be an AI HAT+, an M.2 HAT+ or a third-party board, so confirm from the silkscreen or label with the power disconnected. Safety: the board runs on 5 V DC, but the USB-C power supply plugs into mains. Always unplug the supply from the wall before handling. Use an ESD wrist strap or mat. Never open the power supply. Any mains-side fault must go to a qualified, supervised person. Specifications are taken from the supplied research notes (Raspberry Pi product pages and documentation, Sixfab, 52Pi) and should be checked against the actual board.",
+    "bm": "Sasaran: Pengajar TVET (elektronik/sistem komputer). Tempoh: 90 minit. Peralatan: komputer papan tunggal Raspberry Pi dengan HAT tambahan PCIe yang disusun di atasnya, kabel reben FPC oren, penyejuk haba bersirip hitam berlogo Raspberry Pi, spacer, dan wayar kipas yang mungkin bersambung ke Active Cooler (kipas itu sendiri tidak kelihatan). Pengenalpastian TIDAK PASTI (keyakinan sederhana): kemungkinan besar Raspberry Pi 5 dengan PCIe HAT+ rasmi, mungkin AI HAT+ 2 dengan penyejuk haba pin tolak. Teks model HAT tidak dapat dibaca dalam foto. Ia juga mungkin AI HAT+, M.2 HAT+ atau papan pihak ketiga, jadi sahkan melalui cetakan silkscreen atau label semasa bekalan kuasa diputuskan. Keselamatan: papan beroperasi pada 5 V AT, tetapi bekalan kuasa USB-C dipasang ke sesalur utama. Sentiasa cabut bekalan dari soket dinding sebelum mengendalikan papan. Gunakan tali pergelangan atau tikar ESD. Jangan sekali-kali membuka bekalan kuasa. Sebarang kerosakan di bahagian sesalur utama mesti diserahkan kepada orang yang berkelayakan di bawah penyeliaan. Spesifikasi diambil daripada nota penyelidikan yang dibekalkan (halaman produk dan dokumentasi Raspberry Pi, Sixfab, 52Pi) dan perlu disemak dengan papan sebenar."
+  },
+  "obj": {
+    "en": [
+      "Apply safe isolation (unplug the USB-C supply from the wall) and ESD precautions before handling the Pi and the HAT stack.",
+      "Identify the main visible parts: the 40-pin stacking header, PCIe FPC ribbon cable, heatsink, spacers, USB 2.0/3.0 ports, Gigabit Ethernet jack and fan wiring.",
+      "State that the exact HAT model is unconfirmed, and verify it from the silkscreen or label and from OS detection.",
+      "Describe the Raspberry Pi 5 PCIe interface (single-lane PCIe 2.0 x1, 16-pin 0.5 mm FPC) and its expected bandwidth of about 450 MB/s.",
+      "Demonstrate the correct assembly order, including FPC orientation and latching, header seating and spacer fixing.",
+      "Explain thermal management: passive heatsink versus Active Cooler, thermal throttling, and the rule never to remove a fitted AI HAT+ 2 push-pin heatsink.",
+      "Separate likely causes from verified measurements when diagnosing a 'HAT not detected' fault, for example by confirming with lspci."
+    ],
+    "bm": [
+      "Melaksanakan pengasingan selamat (cabut bekalan USB-C dari soket dinding) dan langkah ESD sebelum mengendalikan susunan Pi dan HAT.",
+      "Mengenal pasti bahagian utama yang kelihatan: penyambung susun 40 pin, kabel reben FPC PCIe, penyejuk haba, spacer, port USB 2.0/3.0, bicu Gigabit Ethernet dan pendawaian kipas.",
+      "Menyatakan bahawa model sebenar HAT belum disahkan, dan mengesahkannya melalui silkscreen atau label serta pengesanan oleh OS.",
+      "Menerangkan antara muka PCIe Raspberry Pi 5 (PCIe 2.0 x1 satu lorong, FPC 16 pin 0.5 mm) dan lebar jalur jangkaan kira-kira 450 MB/s.",
+      "Menunjukkan urutan pemasangan yang betul, termasuk orientasi dan penguncian FPC, kedudukan penyambung dan pemasangan spacer.",
+      "Menerangkan pengurusan haba: penyejuk haba pasif berbanding Active Cooler, pendikitan haba (thermal throttling), dan peraturan supaya tidak menanggalkan penyejuk haba pin tolak AI HAT+ 2 yang telah dipasang.",
+      "Membezakan punca yang mungkin daripada pengukuran yang disahkan semasa mendiagnosis kerosakan 'HAT tidak dikesan', contohnya dengan mengesahkan menggunakan lspci."
+    ]
+  },
+  "flow": [
+    [
+      5,
+      {
+        "en": "Safety briefing. The power supply plugs into mains, so unplug it from the wall before touching the board. Put on an ESD wrist strap or use an anti-static mat. Students must not open the power supply, and any mains-related issue goes to a qualified supervisor.",
+        "bm": "Taklimat keselamatan. Bekalan kuasa dipasang ke sesalur utama, jadi cabut dari soket dinding sebelum menyentuh papan. Pakai tali pergelangan ESD atau gunakan tikar antistatik. Pelajar tidak boleh membuka bekalan kuasa, dan sebarang isu berkaitan sesalur utama diserahkan kepada penyelia yang berkelayakan."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Visual identification. Walk through the labelled parts: the 40-pin stacking header, finned heatsink, orange PCIe FPC cable, USB 2.0 ports, blue USB 3.0 ports, RJ45 Ethernet jack, spacers with screws, and fan wiring (the fan is not visible). Stress that the HAT model is a guess, most likely an AI HAT+ 2 or another PCIe HAT+.",
+        "bm": "Pengenalpastian visual. Terangkan setiap bahagian berlabel: penyambung susun 40 pin, penyejuk haba bersirip, kabel FPC PCIe oren, port USB 2.0, port USB 3.0 biru, bicu Ethernet RJ45, spacer dengan skru, dan pendawaian kipas (kipas tidak kelihatan). Tekankan bahawa model HAT hanyalah tekaan, kemungkinan besar AI HAT+ 2 atau PCIe HAT+ lain."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Theory: the Raspberry Pi 5 PCIe link is single-lane PCIe 2.0 over a 16-pin, 0.5 mm pitch FPC. NVMe through the M.2 HAT+ typically reaches about 450 MB/s, and the M.2 HAT+ can supply up to 3 A to the M.2 device. The AI HAT+ 2 has a Hailo-10H NPU rated at 40 TOPS (INT4) with 8 GB of LPDDR4, and it works only with the Pi 5.",
+        "bm": "Teori: pautan PCIe Raspberry Pi 5 ialah PCIe 2.0 satu lorong melalui FPC 16 pin berpic 0.5 mm. NVMe melalui M.2 HAT+ biasanya mencapai kira-kira 450 MB/s, dan M.2 HAT+ boleh membekalkan sehingga 3 A kepada peranti M.2. AI HAT+ 2 mempunyai NPU Hailo-10H berkadar 40 TOPS (INT4) dengan 8 GB LPDDR4, dan ia hanya berfungsi dengan Pi 5."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Assembly demonstration (power disconnected). Screw the spacers to the Pi and press the stacking header fully onto all 40 pins. Fit the FPC to the Pi first: lift the latch on both sides, insert the cable evenly with the contacts facing the USB ports (official guide), then close the latch on both sides. Lower the HAT and fit the remaining screws. For third-party boards, follow that maker's cable markings.",
+        "bm": "Demonstrasi pemasangan (kuasa diputuskan). Skru spacer pada Pi dan tekan penyambung susun sepenuhnya ke atas kesemua 40 pin. Pasang FPC pada Pi terlebih dahulu: angkat selak di kedua-dua belah, masukkan kabel secara sekata dengan sesentuh menghadap port USB (panduan rasmi), kemudian tutup selak di kedua-dua belah. Turunkan HAT dan pasang skru yang selebihnya. Bagi papan pihak ketiga, ikut tanda kabel pengeluar tersebut."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Thermal management. Compare the passive heatsink on the HAT with the Active Cooler on the Pi, and explain thermal throttling. The AI HAT+ 2 heatsink is optional but recommended for heavy workloads. Once fitted it must NOT be removed, because removal damages the push pins and thermal pads and is likely to damage the product.",
+        "bm": "Pengurusan haba. Bandingkan penyejuk haba pasif pada HAT dengan Active Cooler pada Pi, dan terangkan pendikitan haba. Penyejuk haba AI HAT+ 2 adalah pilihan tetapi disyorkan untuk beban kerja berat. Setelah dipasang ia TIDAK boleh ditanggalkan, kerana penanggalan merosakkan pin tolak dan pad haba serta berkemungkinan merosakkan produk."
+      }
+    ],
+    [
+      20,
+      {
+        "en": "Hands-on practice in pairs (power disconnected, ESD protection on). Inspect the FPC seating, latch, creases, header alignment and spacer screws. Record observations as 'likely causes' only. Next, under supervision, connect the official 5 V USB-C supply, boot the Pi and run lspci to verify detection. Record this as a verified result.",
+        "bm": "Latihan amali berpasangan (kuasa diputuskan, perlindungan ESD dipakai). Periksa kedudukan FPC, selak, lipatan, penjajaran penyambung dan skru spacer. Catat pemerhatian sebagai 'punca mungkin' sahaja. Seterusnya, di bawah penyeliaan, sambungkan bekalan USB-C 5 V rasmi, hidupkan Pi dan jalankan lspci untuk mengesahkan pengesanan. Catat ini sebagai keputusan yang disahkan."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Fault-finding discussion on 'HAT not detected'. Possible causes include a reversed or loose FPC, an open latch, a creased cable, misaligned header pins, or outdated OS or firmware. Always power off and unplug before re-seating anything. Check the software as well: the AI HAT+ 2 is reported to need the latest 64-bit Raspberry Pi OS and the hailo-h10-all package.",
+        "bm": "Perbincangan pencarian kerosakan 'HAT tidak dikesan'. Punca yang mungkin termasuk FPC terbalik atau longgar, selak terbuka, kabel berlipat, pin penyambung tidak sejajar, atau OS atau perisian tegar yang lapuk. Sentiasa matikan dan cabut bekalan sebelum memasang semula apa-apa. Semak juga perisian: AI HAT+ 2 dilaporkan memerlukan Raspberry Pi OS 64-bit terkini dan pakej hailo-h10-all."
+      }
+    ],
+    [
+      10,
+      {
+        "en": "Quick quiz and wrap-up. Review the safety rules, the assembly order and the difference between inspection findings and verified measurements.",
+        "bm": "Kuiz ringkas dan rumusan. Ulang kaji peraturan keselamatan, urutan pemasangan dan perbezaan antara dapatan pemeriksaan dengan pengukuran yang disahkan."
+      }
+    ]
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "What must be done first before re-seating the PCIe ribbon cable?",
+        "bm": "Apakah yang mesti dilakukan dahulu sebelum memasang semula kabel reben PCIe?"
+      },
+      "o": {
+        "en": [
+          "Unplug the USB-C supply from the wall and use ESD protection",
+          "Shut down the OS but leave the supply plugged in",
+          "Remove the heatsink to gain access"
+        ],
+        "bm": [
+          "Cabut bekalan USB-C dari soket dinding dan gunakan perlindungan ESD",
+          "Matikan OS tetapi biarkan bekalan bersambung",
+          "Tanggalkan penyejuk haba untuk mendapatkan akses"
+        ]
+      },
+      "a": 0
+    },
+    {
+      "q": {
+        "en": "What PCIe link does the Raspberry Pi 5 provide on its FPC connector?",
+        "bm": "Apakah pautan PCIe yang disediakan oleh Raspberry Pi 5 pada penyambung FPCnya?"
+      },
+      "o": {
+        "en": [
+          "PCIe 4.0 x4",
+          "Single-lane PCIe 2.0 (x1)",
+          "PCIe 3.0 x16"
+        ],
+        "bm": [
+          "PCIe 4.0 x4",
+          "PCIe 2.0 satu lorong (x1)",
+          "PCIe 3.0 x16"
+        ]
+      },
+      "a": 1
+    },
+    {
+      "q": {
+        "en": "According to Raspberry Pi guidance, what should be done with a fitted AI HAT+ 2 push-pin heatsink?",
+        "bm": "Menurut panduan Raspberry Pi, apakah yang perlu dilakukan terhadap penyejuk haba pin tolak AI HAT+ 2 yang telah dipasang?"
+      },
+      "o": {
+        "en": [
+          "Remove it after every lesson for cleaning",
+          "Swap it for any generic heatsink",
+          "Leave it in place, because removal is likely to damage the product"
+        ],
+        "bm": [
+          "Tanggalkan selepas setiap kelas untuk dibersihkan",
+          "Gantikan dengan mana-mana penyejuk haba generik",
+          "Biarkan di tempatnya, kerana penanggalan berkemungkinan merosakkan produk"
+        ]
+      },
+      "a": 2
+    },
+    {
+      "q": {
+        "en": "A student sees an open FPC latch on a HAT that is not detected. How should this be recorded?",
+        "bm": "Seorang pelajar melihat selak FPC terbuka pada HAT yang tidak dikesan. Bagaimanakah ini patut dicatat?"
+      },
+      "o": {
+        "en": [
+          "As a likely cause, to be confirmed after the fix by checking detection with lspci",
+          "As the verified root cause, with no further checks needed",
+          "As a mains power fault"
+        ],
+        "bm": [
+          "Sebagai punca mungkin, untuk disahkan selepas pembaikan dengan menyemak pengesanan melalui lspci",
+          "Sebagai punca sebenar yang disahkan, tanpa perlu semakan lanjut",
+          "Sebagai kerosakan kuasa sesalur utama"
+        ]
+      },
+      "a": 0
+    },
+    {
+      "q": {
+        "en": "What is the typical NVMe throughput through the M.2 HAT+ on a Raspberry Pi 5?",
+        "bm": "Berapakah kadar pemindahan NVMe biasa melalui M.2 HAT+ pada Raspberry Pi 5?"
+      },
+      "o": {
+        "en": [
+          "About 4,500 MB/s",
+          "About 450 MB/s",
+          "About 45 MB/s"
+        ],
+        "bm": [
+          "Kira-kira 4,500 MB/s",
+          "Kira-kira 450 MB/s",
+          "Kira-kira 45 MB/s"
+        ]
+      },
+      "a": 1
+    },
+    {
+      "q": {
+        "en": "The USB-C power supply seems faulty. What is the correct action for a student?",
+        "bm": "Bekalan kuasa USB-C kelihatan rosak. Apakah tindakan yang betul bagi pelajar?"
+      },
+      "o": {
+        "en": [
+          "Open the supply and check its capacitors",
+          "Test it live with a multimeter on the mains side",
+          "Unplug it, label it faulty, and refer it to a qualified, supervised person"
+        ],
+        "bm": [
+          "Buka bekalan dan periksa kapasitornya",
+          "Uji secara hidup dengan multimeter di bahagian sesalur utama",
+          "Cabut, labelkan sebagai rosak, dan rujuk kepada orang berkelayakan di bawah penyeliaan"
+        ]
+      },
+      "a": 2
+    },
+    {
+      "q": {
+        "en": "Why is the HAT in the photo identified only as 'likely' an AI HAT+ 2?",
+        "bm": "Mengapakah HAT dalam foto hanya dikenal pasti sebagai 'mungkin' AI HAT+ 2?"
+      },
+      "o": {
+        "en": [
+          "The model text and the chips under the heatsink cannot be seen",
+          "The Raspberry Pi logo proves it is an M.2 HAT+",
+          "Every PCIe HAT is identical"
+        ],
+        "bm": [
+          "Teks model dan cip di bawah penyejuk haba tidak dapat dilihat",
+          "Logo Raspberry Pi membuktikan ia M.2 HAT+",
+          "Semua HAT PCIe adalah sama"
+        ]
+      },
+      "a": 0
+    }
+  ]
+}

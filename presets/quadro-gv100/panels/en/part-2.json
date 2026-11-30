@@ -1,0 +1,58 @@
+{
+  "role": {
+    "en": "The shroud encloses the GPU heatsink fins and channels air from the blower fan across them and out through the rear bracket. The clear window lets you inspect the fins without opening the card.",
+    "bm": "Penutup (shroud) ini menyelubungi sirip penyerap haba GPU dan menyalurkan udara dari kipas blower melalui sirip lalu keluar ikut braket belakang. Tingkap lutsinar membolehkan sirip diperiksa tanpa membuka kad."
+  },
+  "specs": [
+    [
+      "Cooling type",
+      "Jenis penyejukan",
+      "Active, blower-style (radial fan with enclosed shroud)"
+    ],
+    [
+      "Airflow path",
+      "Laluan aliran udara",
+      "Intake at the fan, along the heatsink fins under the shroud, exhaust through the PCIe bracket"
+    ],
+    [
+      "Heat load to manage",
+      "Beban haba yang perlu diurus",
+      "Up to 250 W maximum board power (GV100 datasheet; model assumed)"
+    ],
+    [
+      "Form factor",
+      "Faktor bentuk",
+      "Dual slot, full height, approx. 4.4 in x 10.5 in (GV100 brochure; model assumed)"
+    ],
+    [
+      "Window material",
+      "Bahan tingkap",
+      "Appears to be clear plastic; not confirmed from the photo"
+    ],
+    [
+      "Fastening",
+      "Pengikatan",
+      "Small screws visible around the shroud; exact type and count not verified"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Likely: dust or lint clogging the heatsink fins, which reduces airflow and raises GPU temperature. Verify by visual inspection through the window and by logging temperature under load.",
+      "Likely: blocked exhaust at the bracket or obstructed fan intake on the open-frame riser, causing heat build-up and thermal throttling.",
+      "Possible: loose or missing shroud screws, causing rattling and air leaking around the fins instead of through them.",
+      "Possible: cracked, warped or scratched window from impact or heat. Scratches are cosmetic, but cracks let air bypass the fins.",
+      "Related, not visible here: dried thermal paste or a poorly seated heatsink under the shroud. Confirm with temperature readings before disassembling."
+    ],
+    "bm": [
+      "Kemungkinan: habuk atau serabut menyumbat sirip penyerap haba, mengurangkan aliran udara dan menaikkan suhu GPU. Sahkan melalui pemeriksaan visual ikut tingkap dan rekod suhu semasa beban.",
+      "Kemungkinan: ekzos di braket tersekat atau salur masuk kipas terhalang pada riser rangka terbuka, menyebabkan haba terkumpul dan pendikitan haba (thermal throttling).",
+      "Mungkin: skru shroud longgar atau hilang, menyebabkan bunyi bergegar dan udara bocor di sekeliling sirip, bukan melaluinya.",
+      "Mungkin: tingkap retak, meleding atau tercalar akibat hentaman atau haba. Calar hanya kosmetik, tetapi retakan membolehkan udara memintas sirip.",
+      "Berkaitan, tidak kelihatan di sini: pes terma kering atau penyerap haba tidak duduk dengan betul di bawah shroud. Sahkan dengan bacaan suhu sebelum membuka kad."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: shut down the host, switch off and unplug the external ATX PSU at the wall, wear an ESD wrist strap, and let the heatsink cool. Have a qualified supervisor present because the PSU connects to mains. For the lesson, have students trace the airflow path from fan to fins to bracket. Next, record GPU temperature and clock speed under a fixed load with nvidia-smi. Then clean the fins with low-pressure air, holding the fan still so it does not overspin, and repeat the test. Comparing the measured before and after values shows how airflow affects cooling. Only remove the shroud if the readings justify it.",
+    "bm": "Keselamatan dahulu: matikan hos, matikan dan cabut PSU ATX luaran dari soket dinding, pakai tali pergelangan ESD, dan biarkan penyerap haba sejuk. Pastikan penyelia bertauliah hadir kerana PSU disambung ke sesalur utama. Untuk pengajaran, minta pelajar menjejak laluan udara dari kipas ke sirip hingga ke braket. Seterusnya, rekod suhu dan kelajuan jam GPU pada beban tetap menggunakan nvidia-smi. Kemudian bersihkan sirip dengan udara bertekanan rendah sambil menahan kipas supaya tidak berputar terlampau laju, dan ulangi ujian. Perbandingan nilai yang diukur sebelum dan selepas menunjukkan kesan aliran udara terhadap penyejukan. Hanya buka shroud jika bacaan menunjukkan ia perlu."
+  }
+}

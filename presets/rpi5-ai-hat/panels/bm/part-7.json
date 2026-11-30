@@ -1,0 +1,60 @@
+{
+  "role": {
+    "en": "The spacers and screws hold the HAT firmly at a fixed height above the Raspberry Pi. This protects the GPIO header and PCIe ribbon cable from strain and leaves room for cooling underneath.",
+    "bm": "Spacer dan skru memegang HAT dengan kukuh pada ketinggian tetap di atas Raspberry Pi. Ini melindungi header GPIO dan kabel reben PCIe daripada tegasan serta memberi ruang untuk penyejukan di bawahnya."
+  },
+  "specs": [
+    [
+      "Quantity (M.2 HAT+ kit)",
+      "Kuantiti (kit M.2 HAT+)",
+      "4 spacers + 8 screws (4 below the Pi, 4 above the HAT)"
+    ],
+    [
+      "Thread size",
+      "Saiz ulir",
+      "M2.5 (standard Raspberry Pi mounting holes; verify against the kit)"
+    ],
+    [
+      "Hole pattern",
+      "Corak lubang",
+      "58 mm × 49 mm (standard HAT layout)"
+    ],
+    [
+      "Stack height",
+      "Ketinggian susunan",
+      "Matches the 16 mm stacking header (verify the actual spacer length with calipers)"
+    ],
+    [
+      "Function",
+      "Fungsi",
+      "Mechanical support and clearance for the Active Cooler"
+    ],
+    [
+      "Tool",
+      "Alat",
+      "Small Phillips screwdriver, hand-tight only"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Loose screw: the HAT wobbles, which can cause intermittent PCIe or GPIO contact (likely cause; confirm by inspection).",
+      "Overtightening: this can crack the PCB around the mounting hole or strip the thread.",
+      "A missing or wrong-length spacer makes the HAT tilt, bends the header pins and strains the FPC ribbon.",
+      "A spacer that is too short makes the HAT press on the Active Cooler or fan wiring.",
+      "Cross-threaded or stripped thread: the screw will not hold tight.",
+      "A lost screw falling onto the board can cause a short circuit when power is applied."
+    ],
+    "bm": [
+      "Skru longgar: HAT bergoyang dan boleh menyebabkan sentuhan PCIe atau GPIO terputus-putus (punca yang mungkin; sahkan melalui pemeriksaan).",
+      "Skru diketatkan berlebihan: PCB sekitar lubang boleh retak atau ulir boleh rosak (haus).",
+      "Spacer hilang atau panjangnya salah menyebabkan HAT senget, pin header bengkok dan kabel FPC tertegang.",
+      "Spacer terlalu pendek menyebabkan HAT menekan Active Cooler atau wayar kipas.",
+      "Ulir silang (cross-thread) atau ulir rosak: skru tidak dapat diketatkan.",
+      "Skru tercicir di atas papan boleh menyebabkan litar pintas apabila kuasa dihidupkan."
+    ]
+  },
+  "tip": {
+    "en": "First switch off and unplug the USB-C supply at the wall socket, and use an ESD strap or mat. Then have students tighten the screws in a diagonal (cross) order, finger-tight plus a small turn only. Ask them to check with a ruler or by eye that the HAT sits level and the ribbon cable is not stretched. Before powering up, count all 8 screws so that none are left loose on the bench or on the board.",
+    "bm": "Pertama, matikan suis dan cabut bekalan USB-C dari soket dinding, dan gunakan tali atau tikar ESD. Kemudian minta pelajar mengetatkan skru mengikut urutan pepenjuru (bersilang), cukup ketat dengan jari ditambah sedikit pusingan sahaja. Minta mereka semak dengan pembaris atau mata kasar bahawa HAT duduk rata dan kabel reben tidak tegang. Sebelum menghidupkan kuasa, kira kesemua 8 skru supaya tiada yang tertinggal longgar di atas meja atau papan."
+  }
+}

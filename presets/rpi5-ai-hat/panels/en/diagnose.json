@@ -1,0 +1,165 @@
+{
+  "q1": {
+    "en": "What is the main symptom? (Board likely a Raspberry Pi 5 with a PCIe HAT+, possibly an AI HAT+ 2. The exact model is unconfirmed because the label is unreadable.)",
+    "bm": "Apakah simptom utama? (Papan berkemungkinan Raspberry Pi 5 dengan PCIe HAT+, mungkin AI HAT+ 2. Model sebenar belum disahkan kerana label tidak dapat dibaca.)"
+  },
+  "o1": {
+    "en": [
+      "Pi boots, but the HAT is not detected (no device in lspci, or the AI/NVMe tools find nothing)",
+      "Pi does not boot, or reboots or shows power warnings with the HAT fitted",
+      "HAT works, but the system slows down, crashes or overheats under heavy load"
+    ],
+    "bm": [
+      "Pi boleh but tetapi HAT tidak dikesan (tiada peranti dalam lspci atau perisian AI/NVMe tidak menemuinya)",
+      "Pi tidak boleh but, atau but semula atau memaparkan amaran kuasa apabila HAT dipasang",
+      "HAT berfungsi tetapi sistem menjadi perlahan, tergantung atau terlalu panas di bawah beban tinggi"
+    ]
+  },
+  "q2": {
+    "en": "What changed just before the fault appeared?",
+    "bm": "Apakah yang berubah sejurus sebelum kerosakan berlaku?"
+  },
+  "o2": {
+    "en": [
+      "The HAT was just assembled, reassembled or the ribbon cable was moved",
+      "The OS was freshly installed or updated, or the SD card was changed",
+      "Nothing changed; it worked before and failed during use"
+    ],
+    "bm": [
+      "HAT baru dipasang, dipasang semula atau kabel reben telah diusik",
+      "OS baru dipasang atau dikemas kini, atau kad SD ditukar",
+      "Tiada perubahan; ia berfungsi sebelum ini dan rosak semasa digunakan"
+    ]
+  },
+  "res": [
+    {
+      "c": [
+        [
+          {
+            "en": "PCIe FPC ribbon cable reversed, not fully seated, or latch left open (most likely if the HAT was just assembled)",
+            "bm": "Kabel reben FPC PCIe terbalik, tidak dimasukkan sepenuhnya atau selak tidak ditutup (paling mungkin jika HAT baru dipasang)"
+          },
+          40
+        ],
+        [
+          {
+            "en": "Outdated OS, firmware or wrong software package (for example, hailo-all instead of hailo-h10-all for the AI HAT+ 2; most likely after a fresh install)",
+            "bm": "OS atau perisian tegar lapuk, atau pakej perisian salah (contohnya hailo-all dan bukan hailo-h10-all untuk AI HAT+ 2; paling mungkin selepas pemasangan baru)"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Creased or damaged FFC cable",
+            "bm": "Kabel FFC berlipat atau rosak"
+          },
+          15
+        ],
+        [
+          {
+            "en": "Stacking header misaligned or not pressed fully onto all 40 GPIO pins",
+            "bm": "Penyambung tindan tidak sejajar atau tidak ditekan sepenuhnya pada kesemua 40 pin GPIO"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Faulty HAT or Pi PCIe connector (only consider after the checks above)",
+            "bm": "HAT atau penyambung PCIe Pi rosak (pertimbangkan hanya selepas semakan di atas)"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First, shut down the Pi and unplug the USB-C supply at the wall. Wear an ESD wrist strap or use an anti-static mat. Inspect the orange FPC cable at both ends: the latches must be closed on both sides, the cable must sit straight and fully inserted, and the orientation must match the maker's markings. For official boards, the copper contacts face inward toward the USB ports. Look for creases. Do not remove the heatsink. Then reconnect power and run lspci. If the device appears, the hardware link is verified and you should move on to OS and package checks. Treat everything before this step as a likely cause, not a verified one.",
+        "bm": "Pertama, matikan Pi dan cabut bekalan USB-C dari soket dinding. Pakai tali pergelangan ESD atau gunakan tikar anti-statik. Periksa kabel FPC jingga di kedua-dua hujung: selak mesti tertutup di kedua-dua belah, kabel mesti lurus dan masuk sepenuhnya, dan orientasi mesti mengikut tanda pengeluar. Untuk papan rasmi, sentuhan tembaga menghadap ke dalam, ke arah port USB. Cari kesan lipatan. Jangan tanggalkan sink haba. Kemudian sambung semula kuasa dan jalankan lspci. Jika peranti muncul, sambungan perkakasan telah disahkan dan anda boleh beralih kepada semakan OS dan pakej. Anggap semua perkara sebelum langkah ini sebagai punca berkemungkinan, bukan punca yang disahkan."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "Inadequate USB-C power supply (not the official 5 V 5 A unit) for the Pi plus the HAT load",
+            "bm": "Bekalan kuasa USB-C tidak mencukupi (bukan unit rasmi 5 V 5 A) untuk Pi serta beban HAT"
+          },
+          35
+        ],
+        [
+          {
+            "en": "Short circuit or misalignment from the stacking header, a loose screw or a spacer touching components",
+            "bm": "Litar pintas atau salah jajaran daripada penyambung tindan, skru longgar atau spacer menyentuh komponen"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Corrupted SD card or OS, or boot order changed (for example, set to NVMe boot)",
+            "bm": "Kad SD atau OS rosak, atau susunan but berubah (contohnya ditetapkan kepada but NVMe)"
+          },
+          20
+        ],
+        [
+          {
+            "en": "Damaged FPC cable or connector causing a fault on the PCIe lines",
+            "bm": "Kabel atau penyambung FPC rosak sehingga menyebabkan kerosakan pada talian PCIe"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Faulty HAT or Pi board",
+            "bm": "HAT atau papan Pi rosak"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First, unplug the USB-C supply at the wall and use ESD protection. Never open the power adapter; any mains-side fault must go to a qualified, supervised person. Visually check for loose screws, bent header pins or metal debris between the boards. Next, test the Pi alone: disconnect the FPC cable, then power it from a known-good official 5 V 5 A supply. If the Pi alone boots, refit the HAT and retest. Record the LED behaviour and any on-screen power warnings as verified observations.",
+        "bm": "Pertama, cabut bekalan USB-C dari soket dinding dan gunakan perlindungan ESD. Jangan sekali-kali membuka penyesuai kuasa; sebarang kerosakan di bahagian sesalur utama mesti diserahkan kepada orang yang berkelayakan dan diselia. Periksa secara visual jika ada skru longgar, pin penyambung bengkok atau serpihan logam di antara papan. Seterusnya, uji Pi sahaja: tanggalkan kabel FPC, kemudian bekalkan kuasa daripada bekalan rasmi 5 V 5 A yang diketahui baik. Jika Pi sahaja boleh but, pasang semula HAT dan uji lagi. Catat kelakuan LED dan sebarang amaran kuasa pada skrin sebagai pemerhatian yang disahkan."
+      }
+    },
+    {
+      "c": [
+        [
+          {
+            "en": "Thermal throttling: Active Cooler fan underneath not running, or poor airflow in a case or enclosure",
+            "bm": "Pendikitan haba: kipas Active Cooler di bawah tidak berfungsi, atau aliran udara lemah dalam kotak atau kepungan"
+          },
+          35
+        ],
+        [
+          {
+            "en": "Insufficient power supply under peak load (undervoltage)",
+            "bm": "Bekalan kuasa tidak mencukupi pada beban puncak (voltan rendah)"
+          },
+          25
+        ],
+        [
+          {
+            "en": "Poor heatsink contact or damaged thermal pads (for example, if the heatsink was removed and refitted)",
+            "bm": "Sentuhan sink haba lemah atau pad terma rosak (contohnya jika sink haba pernah ditanggalkan dan dipasang semula)"
+          },
+          20
+        ],
+        [
+          {
+            "en": "Marginal PCIe link from a loose or worn FPC cable (intermittent errors)",
+            "bm": "Sambungan PCIe tidak stabil akibat kabel FPC longgar atau haus (ralat berselang-seli)"
+          },
+          10
+        ],
+        [
+          {
+            "en": "Software or driver issue after an update",
+            "bm": "Masalah perisian atau pemacu selepas kemas kini"
+          },
+          10
+        ]
+      ],
+      "check": {
+        "en": "First, shut down and unplug the supply before touching anything. Let the heatsink cool, because it may be hot. Use ESD protection. Check that the fan wiring is plugged into the Pi's fan header and that nothing blocks the fan or the heatsink fins. Do not remove the AI HAT heatsink; removal damages the push pins and pads. Then power up and verify with measurements: run vcgencmd measure_temp and vcgencmd get_throttled during the workload. Only treat throttling or undervoltage as the confirmed cause if those readings show it.",
+        "bm": "Pertama, matikan sistem dan cabut bekalan sebelum menyentuh apa-apa. Biarkan sink haba sejuk kerana ia mungkin panas. Gunakan perlindungan ESD. Pastikan wayar kipas dipasang pada penyambung kipas Pi dan tiada apa-apa yang menghalang kipas atau sirip sink haba. Jangan tanggalkan sink haba AI HAT; menanggalkannya akan merosakkan pin tolak dan pad. Kemudian hidupkan kuasa dan sahkan dengan ukuran: jalankan vcgencmd measure_temp dan vcgencmd get_throttled semasa beban kerja. Hanya anggap pendikitan atau voltan rendah sebagai punca yang disahkan jika bacaan tersebut menunjukkannya."
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "role": {
+    "en": "Carries the single-lane PCIe signals and power control lines from the Raspberry Pi 5 PCIe connector to the HAT above, linking the add-on board to the Pi's processor.",
+    "bm": "Membawa isyarat PCIe satu lorong dan talian kawalan dari penyambung PCIe Raspberry Pi 5 ke HAT di atasnya, menghubungkan papan tambahan dengan pemproses Pi."
+  },
+  "specs": [
+    [
+      "Interface",
+      "Antara muka",
+      "PCIe 2.0 x1 (single lane) / PCIe 2.0 satu lorong"
+    ],
+    [
+      "Pin count",
+      "Bilangan pin",
+      "16 pin"
+    ],
+    [
+      "Contact pitch",
+      "Pic sesentuh",
+      "0.5 mm"
+    ],
+    [
+      "Cable type",
+      "Jenis kabel",
+      "Flat flexible cable (FFC/FPC), fine-pitch / Kabel rata fleksibel berpic halus"
+    ],
+    [
+      "Typical NVMe throughput (via M.2 HAT+)",
+      "Kelajuan NVMe biasa (melalui M.2 HAT+)",
+      "~450 MB/s"
+    ],
+    [
+      "Flammability marking (printed on cable)",
+      "Tanda kebolehnyalaan (tercetak pada kabel)",
+      "94V-0 (UL flame rating) / 94V-0 (penarafan api UL)"
+    ],
+    [
+      "Insertion orientation (official guide)",
+      "Orientasi pemasangan (panduan rasmi)",
+      "Copper contacts face inward toward USB ports at the Pi end; follow the label printed on the cable / Sesentuh tembaga menghadap ke dalam ke arah port USB di hujung Pi; ikut label pada kabel"
+    ],
+    [
+      "Retention",
+      "Penahan",
+      "Flip-up latch on both connectors / Selak angkat pada kedua-dua penyambung"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "HAT not detected because the cable is reversed (contacts facing the wrong way).",
+      "Cable not fully or evenly inserted, so some of the 16 contacts do not make contact.",
+      "Connector latch left open or only closed on one side, causing intermittent connection.",
+      "Cable creased, sharply folded or torn, breaking fine traces internally.",
+      "Contacts dirty, scratched or contaminated from handling.",
+      "Connector latch cracked or broken from forcing it open.",
+      "Intermittent PCIe errors or link drops from a loose cable under vibration or heat.",
+      "Symptoms that look like a cable fault but are actually outdated OS/firmware; confirm with lspci before replacing hardware."
+    ],
+    "bm": [
+      "HAT tidak dikesan kerana kabel terbalik (sesentuh menghadap arah yang salah).",
+      "Kabel tidak dimasukkan sepenuhnya atau tidak sekata, jadi sebahagian daripada 16 sesentuh tidak bersentuh.",
+      "Selak penyambung dibiarkan terbuka atau hanya ditutup sebelah, menyebabkan sambungan terputus-putus.",
+      "Kabel berkedut, terlipat tajam atau koyak, memutuskan trek halus di dalamnya.",
+      "Sesentuh kotor, tercalar atau tercemar akibat dipegang.",
+      "Selak penyambung retak atau patah kerana dibuka secara paksa.",
+      "Ralat PCIe atau pautan terputus-putus akibat kabel longgar ketika getaran atau panas.",
+      "Simptom kelihatan seperti kerosakan kabel tetapi sebenarnya OS/firmware lapuk; sahkan dengan lspci sebelum menukar perkakasan."
+    ]
+  },
+  "tip": {
+    "en": "Before touching the cable, switch off and unplug the USB-C power supply at the wall socket and wear an ESD wrist strap or use an anti-static mat; students must never open the mains power adapter. Have students practise on a spare FFC: lift both latches gently with a fingernail or plastic spudger, insert the cable straight and fully with contacts toward the USB ports, then close both latches and inspect under a magnifier. Afterwards, ask them to record 'inspection findings' separately from 'verified results' by running lspci to confirm the device appears, before deciding whether a fault is hardware or software.",
+    "bm": "Sebelum menyentuh kabel, matikan suis dan cabut bekalan kuasa USB-C dari soket dinding, serta pakai tali pergelangan ESD atau gunakan tikar anti-statik; pelajar tidak boleh sama sekali membuka penyesuai kuasa sesalur utama. Minta pelajar berlatih dengan FFC ganti: angkat kedua-dua selak perlahan-lahan dengan kuku atau spudger plastik, masukkan kabel lurus dan sepenuhnya dengan sesentuh menghadap port USB, kemudian tutup kedua-dua selak dan periksa dengan kanta pembesar. Selepas itu, minta mereka catat 'dapatan pemeriksaan' berasingan daripada 'keputusan yang disahkan' dengan menjalankan lspci untuk memastikan peranti muncul, sebelum memutuskan sama ada kerosakan berpunca daripada perkakasan atau perisian."
+  }
+}

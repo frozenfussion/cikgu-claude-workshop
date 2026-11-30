@@ -1,0 +1,60 @@
+{
+  "role": {
+    "en": "The radial blower fan pulls air in through its round opening, forces it across the GPU heatsink fins under the shroud, and exhausts the hot air out through the rear bracket.",
+    "bm": "Kipas blower jejari menarik udara masuk melalui bukaan bulatnya, menolaknya merentasi sirip sink haba GPU di bawah shroud, dan membuang udara panas keluar melalui braket belakang."
+  },
+  "specs": [
+    [
+      "Fan type",
+      "Jenis kipas",
+      "Radial/centrifugal blower / Blower jejari (sentrifugal)"
+    ],
+    [
+      "Airflow path",
+      "Laluan aliran udara",
+      "Intake at fan opening, then heatsink, then exhaust through PCIe bracket / Masuk di bukaan kipas, ke sink haba, keluar melalui braket PCIe"
+    ],
+    [
+      "Heat load to remove",
+      "Beban haba yang perlu dibuang",
+      "Up to about 250 W (GV100 maximum power, NVIDIA datasheet) / Sehingga kira-kira 250 W (kuasa maksimum GV100, datasheet NVIDIA)"
+    ],
+    [
+      "Cooling class",
+      "Kelas penyejukan",
+      "Active cooling, self-contained / Penyejukan aktif, berdiri sendiri"
+    ],
+    [
+      "Card form factor",
+      "Faktor bentuk kad",
+      "Dual-slot, full height / Dwi-slot, ketinggian penuh"
+    ],
+    [
+      "Fan drive and control",
+      "Pemacu dan kawalan kipas",
+      "Typically 12 V DC with PWM speed control from the card. Not verified from this photo / Lazimnya 12 V DC dengan kawalan laju PWM oleh kad. Tidak disahkan daripada foto ini"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Dust or lint clogging the fan intake or heatsink fins, which raises GPU temperature and causes thermal throttling (likely cause; confirm by inspection and temperature readings).",
+      "Worn fan bearing causing grinding, rattling or whining noise, or slow spin-up.",
+      "Fan not spinning because of a loose or damaged internal fan connector, or a failed fan motor (verify only with the card de-energised and disassembled under supervision).",
+      "Intake blocked on an open-frame riser setup, for example by cables or the desk surface near the fan opening.",
+      "Exhaust at the bracket obstructed, causing hot air to recirculate.",
+      "Fan running at full speed constantly. Possible causes are driver or monitoring issues, a faulty temperature sensor, or genuinely high temperatures (check readings before concluding)."
+    ],
+    "bm": [
+      "Habuk atau serabut menyumbat bukaan masuk kipas atau sirip sink haba. Ini menaikkan suhu GPU dan menyebabkan thermal throttling (punca berkemungkinan; sahkan dengan pemeriksaan dan bacaan suhu).",
+      "Galas (bearing) kipas haus, menyebabkan bunyi mengisar, berdetak atau berdesing, atau kipas lambat mula berputar.",
+      "Kipas tidak berputar kerana penyambung kipas dalaman longgar atau rosak, atau motor kipas rosak (sahkan hanya ketika kad dinyahtenagakan dan dibuka di bawah penyeliaan).",
+      "Bukaan masuk terhalang pada susunan riser berbingkai terbuka, contohnya oleh kabel atau permukaan meja berhampiran bukaan kipas.",
+      "Ekzos di braket terhalang, menyebabkan udara panas beredar semula.",
+      "Kipas sentiasa berputar pada kelajuan penuh. Kemungkinan puncanya isu driver atau pemantauan, sensor suhu rosak, atau suhu memang tinggi (semak bacaan sebelum membuat kesimpulan)."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: before touching the fan, shut down the host and the external ATX PSU, unplug both at the wall, let the heatsink cool, and wear an ESD wrist strap. Work under qualified supervision because the PSU is mains-connected. Never open the PSU or work live. Lesson: compare a blower with an axial open-air cooler. A blower exhausts heat out of the case, which suits multi-GPU and NVLink stacks. Have students run a GPU load and log temperature, fan speed and clocks with nvidia-smi. Then, with power isolated, clean the intake with low-pressure air while holding the fan still, and re-measure. Students should base conclusions on the measured before-and-after values, not on assumptions.",
+    "bm": "Keselamatan dahulu: sebelum menyentuh kipas, matikan komputer hos dan PSU ATX luaran, cabut kedua-dua palam di soket dinding, biarkan sink haba sejuk, dan pakai tali pergelangan ESD. Bekerja di bawah penyeliaan orang berkelayakan kerana PSU disambung ke bekalan utama. Jangan sekali-kali membuka PSU atau bekerja secara hidup (live). Pengajaran: bandingkan kipas blower dengan penyejuk paksi (axial) jenis terbuka. Blower membuang haba keluar dari casing, jadi ia sesuai untuk susunan berbilang GPU dan NVLink. Minta pelajar menjalankan beban GPU dan merekod suhu, laju kipas dan clock menggunakan nvidia-smi. Kemudian, dengan kuasa diasingkan, bersihkan bukaan masuk dengan udara bertekanan rendah sambil memegang kipas supaya tidak berputar, dan ukur semula. Pelajar perlu membuat kesimpulan berdasarkan nilai yang diukur sebelum dan selepas, bukan andaian."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "role": {
+    "en": "These wires carry 5 V power, PWM speed control and tachometer feedback between the Raspberry Pi 5 fan header and the cooling fan under the HAT. They let firmware raise or lower fan speed with CPU temperature.",
+    "bm": "Wayar ini membawa kuasa 5 V, isyarat kawalan kelajuan PWM dan maklum balas takometer antara header kipas Raspberry Pi 5 dengan kipas penyejuk di bawah HAT. Firmware menggunakannya untuk menaikkan atau menurunkan kelajuan kipas mengikut suhu CPU."
+  },
+  "specs": [
+    [
+      "Connector type",
+      "Jenis penyambung",
+      "Header kipas 4-pin pic halus (jenis JST-SH, 1.0 mm) pada Pi 5. Sahkan dengan dokumentasi rasmi."
+    ],
+    [
+      "Supply voltage",
+      "Voltan bekalan",
+      "5 V DC (voltan rendah dari papan Pi)"
+    ],
+    [
+      "Signal lines",
+      "Talian isyarat",
+      "5 V, GND, PWM (kawalan kelajuan), Tach (maklum balas RPM). Semak susunan pin dalam datasheet sebelum menyambung."
+    ],
+    [
+      "Speed control",
+      "Kawalan kelajuan",
+      "PWM automatik oleh firmware berdasarkan suhu SoC"
+    ],
+    [
+      "Typical fan start point",
+      "Titik mula kipas lazim",
+      "Kipas mula berputar perlahan sekitar 50 °C dan laju bertambah pada suhu lebih tinggi (tetapan lalai firmware, boleh diubah)."
+    ],
+    [
+      "Clearance",
+      "Kelegaan ruang",
+      "Laluan wayar mesti muat di antara Pi dan HAT, yang dipisahkan oleh stacking header ~16 mm dan spacer."
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Connector not fully seated or lifted when the HAT was stacked, so the fan does not spin (likely cause; verify by inspection with power removed).",
+      "Wire pinched or crushed between the HAT and the standoffs or heatsink, causing an intermittent fan or a short.",
+      "Wire broken at the crimp from repeated flexing or from being pulled to remove the plug.",
+      "Fan not spinning at low temperature, which is normal behaviour and not a fault. Check the temperature with 'vcgencmd measure_temp' before blaming the hardware.",
+      "Fan failure leading to thermal throttling. Confirm with 'vcgencmd get_throttled' under load.",
+      "Dust buildup or a worn bearing causing noise or low RPM."
+    ],
+    "bm": [
+      "Penyambung tidak masuk sepenuhnya atau tercabut semasa HAT dipasang, jadi kipas tidak berputar (punca yang mungkin; sahkan melalui pemeriksaan selepas kuasa diputuskan).",
+      "Wayar tersepit atau terhimpit antara HAT dengan spacer atau heatsink, menyebabkan kipas berfungsi sekejap-sekejap atau litar pintas.",
+      "Wayar putus di bahagian crimp kerana kerap dilentur atau ditarik semasa mencabut plag.",
+      "Kipas tidak berputar pada suhu rendah. Ini kelakuan normal, bukan kerosakan. Semak suhu dengan 'vcgencmd measure_temp' sebelum menyalahkan perkakasan.",
+      "Kipas rosak sehingga berlaku thermal throttling. Sahkan dengan 'vcgencmd get_throttled' semasa beban tinggi.",
+      "Habuk terkumpul atau bearing haus menyebabkan bunyi bising atau RPM rendah."
+    ]
+  },
+  "tip": {
+    "en": "Always switch off and unplug the USB-C supply from the wall socket before touching the fan plug. Wear an ESD strap, and pull the plug by its housing, never by the wires. Never open the mains power supply; mains faults need a qualified person. For the lab activity, run a CPU stress test while students log temperature against fan behaviour. They should separate what they observe (fan spins at X °C) from verified readings (vcgencmd output, tach/RPM) before diagnosing any fault.",
+    "bm": "Sentiasa matikan suis dan cabut bekalan USB-C dari soket dinding sebelum menyentuh plag kipas. Pakai tali ESD, dan tarik plag pada badannya, bukan pada wayar. Jangan buka bekalan kuasa sesalur utama; kerosakan sesalur utama perlu dikendalikan oleh individu bertauliah. Untuk aktiviti amali, jalankan stress test CPU sambil pelajar merekod suhu berbanding kelakuan kipas. Pelajar perlu mengasingkan pemerhatian (kipas berputar pada X °C) daripada bacaan yang disahkan (output vcgencmd, tach/RPM) sebelum membuat diagnosis kerosakan."
+  }
+}

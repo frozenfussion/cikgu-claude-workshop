@@ -1,0 +1,67 @@
+{
+  "role": {
+    "en": "Gold-finger edge connectors that accept an NVLink bridge, giving a direct high-speed GPU-to-GPU link between two matching cards without going through the PCIe bus.",
+    "bm": "Penyambung tepi bersalut emas untuk bridge NVLink, yang menyediakan pautan terus berkelajuan tinggi antara dua kad GPU sepadan tanpa melalui bas PCIe."
+  },
+  "specs": [
+    [
+      "Function",
+      "Fungsi",
+      "Pautan terus GPU-ke-GPU (perkongsian data/memori antara dua kad)"
+    ],
+    [
+      "Supported pairing",
+      "Pasangan disokong",
+      "Dua kad GV100 sahaja, disambung melalui bridge NVLink"
+    ],
+    [
+      "Link bandwidth (datasheet)",
+      "Lebar jalur pautan (datasheet)",
+      "Sehingga 200 GB/s antara dua GV100 (angka NVIDIA, bukan diukur)"
+    ],
+    [
+      "Visible connector segments",
+      "Segmen penyambung kelihatan",
+      "Dua segmen jari emas di tepi atas kad (dilihat dalam gambar)"
+    ],
+    [
+      "Bridge type",
+      "Jenis bridge",
+      "Bridge NVLink khusus Quadro GV100; bilangan bridge dan jarak slot perlu disahkan dalam dokumen NVIDIA"
+    ],
+    [
+      "Comparison to PCIe",
+      "Perbandingan dengan PCIe",
+      "Jauh lebih pantas daripada PCIe 3.0 x16 kad ini, dan jauh lebih pantas daripada pautan riser ADT-Link x4 / 40 Gbps"
+    ],
+    [
+      "Relevance in this setup",
+      "Kaitan dalam susunan ini",
+      "Tidak digunakan: hanya satu kad dipasang pada riser eGPU, jadi penyambung ini terbiar"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: power off and unplug both the host and the external ATX PSU at the wall, wear an ESD wrist strap, and let the card cool before handling. Have qualified supervision for any work near the mains-connected PSU.",
+      "Dust, oxidation or finger grease on the gold contacts causing an intermittent or failed NVLink link (likely cause; confirm by inspection).",
+      "Bent, scratched or chipped contacts from storing the card without its protective cover.",
+      "Bridge not fully seated, or only one bridge fitted where the configuration requires more, giving reduced bandwidth or no link.",
+      "Wrong bridge spacing (slot gap) for the motherboard layout, putting the connector under mechanical strain.",
+      "NVLink not detected because of the driver or because the two cards are not a matching pair. Verify in software (e.g. nvidia-smi nvlink status) instead of guessing.",
+      "Physical damage while the card sits loose on an open riser frame. The exposed top edge is easy to knock."
+    ],
+    "bm": [
+      "Keselamatan dahulu: matikan dan cabut palam komputer hos dan PSU ATX luaran di soket dinding. Pakai tali pergelangan ESD dan biarkan kad sejuk sebelum dikendalikan. Pastikan ada penyeliaan berkelayakan untuk kerja berhampiran PSU yang bersambung ke bekalan utama.",
+      "Habuk, pengoksidaan atau minyak jari pada sesentuh emas menyebabkan pautan NVLink terputus-putus atau gagal (punca berkemungkinan; sahkan melalui pemeriksaan).",
+      "Sesentuh bengkok, tercalar atau sumbing kerana kad disimpan tanpa penutup pelindung.",
+      "Bridge tidak dipasang sepenuhnya, atau hanya satu bridge dipasang sedangkan konfigurasi memerlukan lebih. Akibatnya lebar jalur berkurang atau tiada pautan.",
+      "Jarak bridge (jurang slot) tidak sepadan dengan susun atur papan induk, menyebabkan tekanan mekanikal pada penyambung.",
+      "NVLink tidak dikesan kerana masalah pemacu atau kerana dua kad bukan pasangan sepadan. Sahkan melalui perisian (cth. nvidia-smi nvlink status), jangan meneka.",
+      "Kerosakan fizikal semasa kad diletakkan longgar pada bingkai riser terbuka. Tepi atas yang terdedah mudah terlanggar."
+    ]
+  },
+  "tip": {
+    "en": "Use this connector to contrast bus bandwidths. Have students rank three links: the NVLink bridge (up to 200 GB/s per the datasheet), the card's native PCIe 3.0 x16, and the ADT-Link x4 / 40 Gbps tunnel. Then ask why NVLink is useless in this single-card eGPU setup. With power isolated and ESD protection on, let them inspect the contacts with a magnifier and practise fitting a protective cover. Stress that clean, undamaged contacts matter more than speed figures.",
+    "bm": "Gunakan penyambung ini untuk membandingkan lebar jalur bas. Minta pelajar menyusun tiga pautan: bridge NVLink (sehingga 200 GB/s mengikut datasheet), PCIe 3.0 x16 asli kad, dan terowong ADT-Link x4 / 40 Gbps. Kemudian tanya mengapa NVLink tidak berguna dalam susunan eGPU satu kad ini. Selepas kuasa diasingkan dan perlindungan ESD dipakai, biarkan mereka memeriksa sesentuh dengan kanta pembesar dan berlatih memasang penutup pelindung. Tekankan bahawa sesentuh yang bersih dan tidak rosak lebih penting daripada angka kelajuan."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "role": {
+    "en": "These thin wires carry 5 V power, a PWM speed signal and a speed-feedback signal between the Pi's fan header and the cooling fan underneath the HAT. They let the Pi switch the fan on and change its speed automatically as the chip warms up.",
+    "bm": "Wayar halus ini membawa kuasa 5 V, isyarat kawalan kelajuan PWM dan isyarat maklum balas kelajuan antara penyambung kipas Pi dengan kipas penyejuk di bawah HAT. Ia membolehkan Pi menghidupkan kipas dan mengubah kelajuannya secara automatik apabila cip semakin panas."
+  },
+  "specs": [
+    [
+      "Connector (Raspberry Pi 5 fan header)",
+      "Penyambung (pengepala kipas Raspberry Pi 5)",
+      "4-pin JST-SH type, 1.0 mm pitch"
+    ],
+    [
+      "Number of wires",
+      "Bilangan wayar",
+      "4 (5 V, GND, PWM, tachometer)"
+    ],
+    [
+      "Supply voltage",
+      "Voltan bekalan",
+      "5 V DC from the Pi board"
+    ],
+    [
+      "Speed control",
+      "Kawalan kelajuan",
+      "PWM signal set by Pi firmware according to CPU temperature"
+    ],
+    [
+      "Feedback",
+      "Maklum balas",
+      "Tachometer (speed) signal back to the Pi"
+    ],
+    [
+      "Typical fan start point (official Active Cooler, default firmware)",
+      "Suhu mula kipas biasa (Active Cooler rasmi, perisian tegar lalai)",
+      "About 50 °C, rising in steps to full speed near 75 °C"
+    ],
+    [
+      "CPU throttling begins",
+      "Pendikitan CPU bermula",
+      "About 85 °C if cooling is inadequate"
+    ],
+    [
+      "Routing in this stack",
+      "Laluan dalam susunan ini",
+      "Runs up the side, between the HAT standoff and USB ports"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Connector not fully pushed into the fan header, so the fan never spins.",
+      "Wires pinched or cut by the HAT edge, spacer or mounting screw during assembly.",
+      "Cable resting on or rubbing against hot surfaces or sharp edges, damaging the insulation.",
+      "Plug pulled out by the wires instead of the connector body, breaking a crimp inside the housing.",
+      "Fan blocked by the cable, dust or debris, causing noise or stalling and higher CPU temperature.",
+      "Fan header left disconnected after reassembly, leading to thermal throttling under load.",
+      "Bent or damaged pins on the small fan header from forcing the plug in at an angle."
+    ],
+    "bm": [
+      "Penyambung tidak ditolak sepenuhnya ke dalam pengepala kipas, menyebabkan kipas tidak berputar.",
+      "Wayar tersepit atau terputus oleh tepi HAT, penjarak atau skru pemasangan semasa pemasangan.",
+      "Kabel bersentuhan atau bergesel dengan permukaan panas atau tepi tajam, merosakkan penebat.",
+      "Palam ditarik melalui wayar dan bukan badan penyambung, menyebabkan sambungan kelim di dalam perumah patah.",
+      "Kipas tersekat oleh kabel, habuk atau serpihan, menyebabkan bunyi bising atau kipas terhenti dan suhu CPU meningkat.",
+      "Pengepala kipas tidak disambung semula selepas pemasangan, menyebabkan pendikitan haba ketika beban tinggi.",
+      "Pin pengepala kipas yang kecil bengkok atau rosak kerana palam dipaksa masuk secara condong."
+    ]
+  },
+  "tip": {
+    "en": "Always switch off and unplug the USB-C supply first, and use an ESD strap or mat. Have students trace the cable route and check that it is not pinched by any spacer or the HAT edge. Teach them to unplug it by gripping the connector body with fingers or plastic tweezers, never by the wires. Then power up and run a load test while logging 'vcgencmd measure_temp'. Students should record the temperature at which the fan is heard or seen starting. This separates what they observe (the fan spinning) from what they measure (a verified temperature reading).",
+    "bm": "Sentiasa matikan dan cabut bekalan USB-C dahulu, dan gunakan tali pergelangan atau tikar ESD. Minta pelajar menjejak laluan kabel dan pastikan ia tidak tersepit oleh mana-mana penjarak atau tepi HAT. Ajar mereka mencabutnya dengan memegang badan penyambung menggunakan jari atau penyepit plastik, bukan menarik wayar. Kemudian hidupkan kuasa dan jalankan ujian beban sambil merekod 'vcgencmd measure_temp'. Pelajar perlu mencatat suhu ketika kipas mula kedengaran atau kelihatan berputar. Ini membezakan apa yang diperhatikan (kipas berputar) dengan apa yang diukur (bacaan suhu yang disahkan)."
+  }
+}

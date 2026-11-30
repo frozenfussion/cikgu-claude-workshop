@@ -1,0 +1,74 @@
+{
+  "role": {
+    "en": "This black finned aluminium heatsink draws heat away from the main chips on the HAT and releases it into the surrounding air. This helps prevent thermal throttling during heavy workloads such as AI processing.",
+    "bm": "Penyerap haba aluminium bersirip hitam ini menarik haba daripada cip utama pada HAT dan membebaskannya ke udara sekeliling. Ini membantu mengelakkan pendikitan terma (thermal throttling) semasa beban kerja berat seperti pemprosesan AI."
+  },
+  "specs": [
+    [
+      "Cooling type",
+      "Jenis penyejukan",
+      "Passive pin-fin heatsink, no fan / Penyerap haba sirip pin pasif, tanpa kipas"
+    ],
+    [
+      "Material and finish",
+      "Bahan dan kemasan",
+      "Aluminium, black finish (visual inspection) / Aluminium, kemasan hitam (pemeriksaan visual)"
+    ],
+    [
+      "Heat transfer method",
+      "Kaedah pemindahan haba",
+      "Conduction through thermal pads, then natural convection from the fins / Konduksi melalui pad terma, kemudian perolakan semula jadi dari sirip"
+    ],
+    [
+      "Mounting",
+      "Pemasangan",
+      "2 push pins in diagonally opposite corner holes / 2 pin tekan di lubang penjuru bertentangan secara pepenjuru"
+    ],
+    [
+      "Thermal interface",
+      "Antara muka terma",
+      "Thermal pads on the power regulator, NPU (AI accelerator) and SDRAM, per AI HAT+ 2 documentation / Pad terma pada pengatur kuasa, NPU (pemecut AI) dan SDRAM, mengikut dokumentasi AI HAT+ 2"
+    ],
+    [
+      "Requirement",
+      "Keperluan",
+      "Officially optional, but recommended for benchmarks and heavy AI loads / Pilihan secara rasmi, tetapi disyorkan untuk penanda aras dan beban AI berat"
+    ],
+    [
+      "Removal",
+      "Penanggalan",
+      "Do not remove once fitted, because removal damages the push pins and pads / Jangan tanggalkan selepas dipasang kerana ia merosakkan pin tekan dan pad"
+    ],
+    [
+      "Board cooled",
+      "Papan yang disejukkan",
+      "The HAT chips only. The Pi 5 SoC underneath has its own cooler (wiring visible) / Cip HAT sahaja. SoC Pi 5 di bawah mempunyai penyejuk sendiri (pendawaian kelihatan)"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Before any inspection, switch off and unplug the USB-C power supply from the wall socket. Let the heatsink cool, and use an ESD wrist strap or anti-static mat.",
+      "Possible cause of overheating or throttling: the heatsink is tilted or one push pin is not fully seated, so a thermal pad does not touch its chip.",
+      "Possible cause of overheating or throttling: the thermal pads were damaged or displaced because someone lifted or removed the heatsink.",
+      "Dust or debris clogging the fins reduces airflow and cooling.",
+      "Poor airflow, such as a closed case lid or a cramped enclosure, can cause throttling under sustained load.",
+      "Bent fins or a cracked push pin from impact or careless handling.",
+      "Running heavy AI workloads without the heatsink fitted can lead to thermal throttling and lower performance.",
+      "Treat all of these as likely causes only. Confirm them by measuring heatsink surface temperature at idle and under load, for example with an IR thermometer, and compare against a known-good unit."
+    ],
+    "bm": [
+      "Sebelum sebarang pemeriksaan, matikan dan cabut bekalan kuasa USB-C dari soket dinding. Biarkan penyerap haba sejuk, dan gunakan tali pergelangan ESD atau tikar anti-statik.",
+      "Punca kemungkinan terlampau panas atau pendikitan: penyerap haba senget atau satu pin tekan tidak terpasang sepenuhnya, jadi pad terma tidak menyentuh cipnya.",
+      "Punca kemungkinan terlampau panas atau pendikitan: pad terma rosak atau teranjak kerana penyerap haba pernah diangkat atau ditanggalkan.",
+      "Habuk atau kotoran yang menyumbat sirip mengurangkan aliran udara dan penyejukan.",
+      "Aliran udara yang lemah, seperti penutup bekas yang tertutup atau kotak yang sempit, boleh menyebabkan pendikitan di bawah beban berterusan.",
+      "Sirip bengkok atau pin tekan retak akibat hentaman atau pengendalian yang cuai.",
+      "Menjalankan beban kerja AI berat tanpa penyerap haba boleh menyebabkan pendikitan terma dan prestasi yang lebih rendah.",
+      "Anggap semua ini sebagai punca kemungkinan sahaja. Sahkannya dengan mengukur suhu permukaan penyerap haba semasa melahu dan semasa beban, contohnya dengan termometer IR, dan bandingkan dengan unit yang diketahui baik."
+    ]
+  },
+  "tip": {
+    "en": "Always begin by isolating power: unplug the USB-C supply from the wall. Students must never open the mains power supply, and any mains-side fault needs a qualified, supervised person. Put on ESD protection and teach that this heatsink is a permanent part of the board that must not be removed. As a practical activity, have students record heatsink surface temperature with an IR thermometer at idle and under an AI load, both in open air and inside an enclosure. They can then separate what they see on inspection from what they actually measure, and link the results to throttling and airflow design.",
+    "bm": "Sentiasa mulakan dengan mengasingkan kuasa: cabut bekalan USB-C dari dinding. Pelajar tidak boleh sesekali membuka bekalan kuasa sesalur utama, dan sebarang kerosakan di bahagian sesalur utama memerlukan orang yang berkelayakan dan diselia. Pakai perlindungan ESD dan ajar bahawa penyerap haba ini adalah bahagian kekal papan yang tidak boleh ditanggalkan. Sebagai aktiviti amali, minta pelajar merekod suhu permukaan penyerap haba dengan termometer IR semasa melahu dan semasa beban AI, di udara terbuka dan di dalam kotak. Mereka kemudian boleh membezakan apa yang dilihat semasa pemeriksaan dengan apa yang benar-benar diukur, dan mengaitkan keputusan dengan pendikitan dan reka bentuk aliran udara."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "role": {
+    "en": "The RJ45 jack connects the Raspberry Pi to a wired network using an Ethernet cable. It includes built-in isolation magnetics and status LEDs that show link and activity.",
+    "bm": "Soket RJ45 menyambungkan Raspberry Pi ke rangkaian berwayar menggunakan kabel Ethernet. Ia mempunyai magnetik pengasingan terbina dalam dan LED status yang menunjukkan sambungan (link) dan aktiviti."
+  },
+  "specs": [
+    [
+      "Connector type",
+      "Jenis penyambung",
+      "RJ45 (8P8C) with integrated magnetics and LEDs"
+    ],
+    [
+      "Network speed",
+      "Kelajuan rangkaian",
+      "10/100/1000 Mbps (Gigabit Ethernet) on Raspberry Pi 5"
+    ],
+    [
+      "Visible jack brand",
+      "Jenama soket yang kelihatan",
+      "Trxcom (exact part number not fully readable)"
+    ],
+    [
+      "Pairs used at 1 Gbps",
+      "Pasangan wayar digunakan pada 1 Gbps",
+      "All 4 twisted pairs"
+    ],
+    [
+      "Recommended cable",
+      "Kabel disyorkan",
+      "Cat5e or better"
+    ],
+    [
+      "Maximum cable length",
+      "Panjang kabel maksimum",
+      "100 m (standard twisted-pair Ethernet)"
+    ],
+    [
+      "PoE support",
+      "Sokongan PoE",
+      "Only with a separate PoE+ HAT on the Pi 5 PoE header, not directly from the jack alone"
+    ],
+    [
+      "Status LEDs",
+      "LED status",
+      "Link and activity indicators built into the jack"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "No link LED: the cable is unplugged, damaged, or the switch port is faulty. Swap in a known-good cable and port before blaming the Pi.",
+      "Link only at 100 Mbps: often one or two pairs are broken or the cable is old Cat5. Verify with a cable tester and check the negotiated speed in the OS (for example with ethtool).",
+      "Bent or recessed contact pins inside the jack, caused by forcing in the wrong plug (such as RJ11) or plugging in at an angle.",
+      "Cracked solder joints on the jack from cable strain or levering, which cause intermittent drop-outs when the cable is moved.",
+      "Broken plug latch, so the cable slips out partway and the link drops intermittently.",
+      "ESD or surge damage from long outdoor cable runs, leading to no link even with good cables.",
+      "Software or configuration issues (no IP address, DHCP failure) that look like hardware faults. Check the LEDs and ip/ethtool output first."
+    ],
+    "bm": [
+      "LED link tidak menyala: kabel tidak dipasang, rosak, atau port suis bermasalah. Tukar kepada kabel dan port yang diketahui baik sebelum menyalahkan Pi.",
+      "Link hanya 100 Mbps: selalunya satu atau dua pasangan wayar putus atau kabel jenis Cat5 lama. Sahkan dengan penguji kabel dan semak kelajuan yang dirundingkan dalam OS (contohnya dengan ethtool).",
+      "Pin sentuhan di dalam soket bengkok atau tenggelam, akibat memaksa palam yang salah (seperti RJ11) atau memasukkan palam secara senget.",
+      "Sambungan pateri soket retak akibat tarikan atau tuasan kabel, menyebabkan sambungan terputus-putus apabila kabel digerakkan.",
+      "Klip palam patah, jadi kabel tercabut separuh dan link terputus sekali-sekala.",
+      "Kerosakan ESD atau lonjakan daripada kabel panjang di luar bangunan, menyebabkan tiada link walaupun kabel baik.",
+      "Masalah perisian atau konfigurasi (tiada alamat IP, DHCP gagal) yang kelihatan seperti kerosakan perkakasan. Semak LED dan output ip/ethtool dahulu."
+    ]
+  },
+  "tip": {
+    "en": "Always disconnect the USB-C power supply at the wall before inspecting the jack, and use an ESD wrist strap. Never open the mains power adapter; mains faults need a qualified, supervised person. For the lesson, have students first record what they observe (LED states, cable category). Then have them verify with measurements: a cable tester for pair continuity, and 'ethtool eth0' for the negotiated speed. Finally, let them deliberately compare a Cat5e cable with a cable that has one broken pair. This shows clearly why a link can drop to 100 Mbps and teaches the difference between a likely cause and a verified result.",
+    "bm": "Sentiasa cabut bekalan kuasa USB-C dari soket dinding sebelum memeriksa soket RJ45, dan gunakan tali pergelangan ESD. Jangan sekali-kali membuka penyesuai kuasa sesalur utama; kerosakan sesalur utama mesti dikendalikan oleh orang yang layak di bawah penyeliaan. Untuk pengajaran, minta pelajar merekod pemerhatian dahulu (keadaan LED, kategori kabel). Kemudian minta mereka mengesahkan dengan pengukuran: penguji kabel untuk kesinambungan pasangan wayar, dan 'ethtool eth0' untuk kelajuan yang dirundingkan. Akhir sekali, biarkan mereka membandingkan kabel Cat5e dengan kabel yang mempunyai satu pasangan wayar putus. Ini menunjukkan dengan jelas mengapa link boleh jatuh ke 100 Mbps dan mengajar perbezaan antara punca yang mungkin dan keputusan yang disahkan."
+  }
+}

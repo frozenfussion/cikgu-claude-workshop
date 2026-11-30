@@ -1,0 +1,67 @@
+{
+  "role": {
+    "en": "This small finned heatsink draws heat away from the adapter board's main controller chip, which converts the Thunderbolt/USB4 signal to PCIe. It keeps the chip cool enough for a stable link to the GPU.",
+    "bm": "Sink haba kecil bersirip ini menyerap haba daripada cip pengawal utama papan penyesuai, iaitu cip yang menukar isyarat Thunderbolt/USB4 kepada PCIe. Ia memastikan cip cukup sejuk supaya sambungan ke GPU kekal stabil."
+  },
+  "specs": [
+    [
+      "Cooling type",
+      "Jenis penyejukan",
+      "Passive. There is no fan, so it relies on natural convection and ambient airflow."
+    ],
+    [
+      "Visible construction",
+      "Binaan yang kelihatan",
+      "Black finned or pin-grid block mounted flat on the chip"
+    ],
+    [
+      "Chip being cooled (likely)",
+      "Cip yang disejukkan (berkemungkinan)",
+      "ASMedia ASM2464PD USB4/Thunderbolt-to-PCIe controller, if the board is a UT3G"
+    ],
+    [
+      "Link handled by the cooled chip",
+      "Pautan yang dikendalikan oleh cip",
+      "Up to 40 Gbps tunnelled to a PCIe 4.0 x4 slot (manufacturer specification for the UT3G)"
+    ],
+    [
+      "Attachment method",
+      "Kaedah pemasangan",
+      "Usually a thermal pad or thermal adhesive tape. This cannot be confirmed from the photo."
+    ],
+    [
+      "Exact material and dimensions",
+      "Bahan dan dimensi tepat",
+      "Not determinable from the photo. Small aluminium heatsinks are typical."
+    ],
+    [
+      "Airflow from GPU",
+      "Aliran udara dari GPU",
+      "The GPU blower exhausts through its bracket, so it gives the adapter heatsink little or no direct airflow."
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first for every check: switch off and unplug the external ATX PSU and the host at the wall, wear an ESD wrist strap on a grounded mat, and work under qualified supervision when near the mains-powered PSU. Never open the PSU.",
+      "Likely cause: the controller overheats when airflow is poor. Symptoms include the eGPU disconnecting under load, the link dropping to a lower speed, or the GPU disappearing from Device Manager or lspci. Verify by measuring the heatsink temperature under load with a non-contact IR thermometer or thermal camera.",
+      "The heatsink has come loose or detached because its thermal adhesive degraded with heat or the board was knocked. This can cause intermittent dropouts. Verify with a visual check and a gentle wiggle test while everything is de-energised.",
+      "A heatsink that has fallen off may land on board components and short them. Inspect for this before powering up again.",
+      "Dust buildup between the fins reduces heat transfer. Verify by visual inspection, then clean with a soft brush or ESD-safe air while powered off.",
+      "Cables or objects lying over the heatsink block convection. This is common on open-frame bench setups.",
+      "The thermal pad has dried out or does not make full contact, leaving an air gap. Suspect this if the chip area runs hot while the heatsink itself stays cool. Confirm by removing and inspecting the pad only with the power off."
+    ],
+    "bm": [
+      "Utamakan keselamatan dalam setiap semakan: matikan suis dan cabut palam PSU ATX luaran serta komputer hos di soket dinding, pakai tali pergelangan ESD di atas tikar berbumi, dan bekerja di bawah penyeliaan orang berkelayakan apabila berhampiran PSU yang menggunakan bekalan utama. Jangan sekali-kali membuka PSU.",
+      "Punca berkemungkinan: pengawal menjadi terlampau panas apabila aliran udara lemah. Simptomnya termasuk eGPU terputus semasa beban, kelajuan pautan menurun, atau GPU hilang daripada Device Manager atau lspci. Sahkan dengan mengukur suhu sink haba semasa beban menggunakan termometer IR tanpa sentuh atau kamera terma.",
+      "Sink haba longgar atau tertanggal kerana pelekat termanya rosak akibat haba atau papan terhentak. Ini boleh menyebabkan sambungan terputus secara berselang-seli. Sahkan melalui pemeriksaan visual dan ujian goyang perlahan ketika semua kuasa dimatikan.",
+      "Sink haba yang tertanggal boleh jatuh ke atas komponen papan dan menyebabkan litar pintas. Periksa perkara ini sebelum menghidupkan semula kuasa.",
+      "Habuk yang terkumpul di antara sirip mengurangkan pemindahan haba. Sahkan melalui pemeriksaan visual, kemudian bersihkan dengan berus lembut atau udara selamat-ESD ketika kuasa dimatikan.",
+      "Kabel atau objek yang terletak di atas sink haba menghalang perolakan. Ini biasa berlaku pada susunan meja kerja berbingkai terbuka.",
+      "Pad terma sudah kering atau tidak bersentuh sepenuhnya, lalu meninggalkan ruang udara. Syaki masalah ini jika kawasan cip panas tetapi sink haba sendiri kekal sejuk. Sahkan dengan menanggalkan dan memeriksa pad hanya ketika kuasa dimatikan."
+    ]
+  },
+  "tip": {
+    "en": "Run a simple thermal lab. Under a GPU load, have students measure the adapter heatsink temperature with an IR thermometer or thermal camera every few minutes. Then repeat the test with a small external fan blowing across the heatsink. They should plot both curves and compare them. This shows passive versus forced cooling, thermal resistance and the role of airflow on open-frame setups. Point out that the GPU's blower does not cool the adapter board. Stress that conclusions must come from measured temperatures, not guesses.",
+    "bm": "Jalankan amali terma ringkas. Semasa GPU dibebankan, minta pelajar mengukur suhu sink haba penyesuai dengan termometer IR atau kamera terma setiap beberapa minit. Kemudian ulang ujian dengan kipas luaran kecil meniup merentasi sink haba. Pelajar perlu memplot kedua-dua lengkung dan membandingkannya. Ini menunjukkan perbezaan penyejukan pasif dan paksa, rintangan terma serta peranan aliran udara pada susunan berbingkai terbuka. Tekankan bahawa kipas blower GPU tidak menyejukkan papan penyesuai, dan kesimpulan mesti berdasarkan suhu yang diukur, bukan tekaan."
+  }
+}

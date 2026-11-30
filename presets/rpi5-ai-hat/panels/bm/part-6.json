@@ -1,0 +1,69 @@
+{
+  "role": {
+    "en": "Provides the wired network connection for the Raspberry Pi through a standard Ethernet cable. Its built-in transformers (magnetics) isolate the board from the cable, and its LEDs show link and activity status.",
+    "bm": "Menyediakan sambungan rangkaian berwayar untuk Raspberry Pi melalui kabel Ethernet standard. Transformer terbina dalam (magnetics) mengasingkan papan daripada kabel, manakala LED pada soket menunjukkan status link dan aktiviti."
+  },
+  "specs": [
+    [
+      "Connector type",
+      "Jenis penyambung",
+      "RJ45 (8P8C) with integrated magnetics (MagJack); manufacturer marking 'Trxcom' visible, exact part number not verified"
+    ],
+    [
+      "Speed",
+      "Kelajuan",
+      "10/100/1000 Mbps (Gigabit Ethernet), auto-negotiation"
+    ],
+    [
+      "Controller / PHY (Pi 5)",
+      "Pengawal / PHY (Pi 5)",
+      "MAC in RP1 I/O chip with external Gigabit PHY (Broadcom BCM54213 on Pi 5)"
+    ],
+    [
+      "Recommended cable",
+      "Kabel disyorkan",
+      "Cat5e or Cat6, max 100 m; Gigabit needs all 4 pairs intact"
+    ],
+    [
+      "Status LEDs",
+      "LED status",
+      "Link and activity indicators built into the socket"
+    ],
+    [
+      "PoE",
+      "PoE",
+      "Not powered directly by the socket; PoE+ requires a separate PoE+ HAT on the 4-pin PoE header (about 48 V DC from the switch)"
+    ],
+    [
+      "Linux interface name",
+      "Nama antara muka Linux",
+      "eth0 (check with 'ip link' or 'ethtool eth0')"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: shut down the OS, switch off and unplug the USB-C power supply from the wall socket before handling the board. Wear an ESD wrist strap. If PoE is used, disconnect the network cable from the PoE switch too.",
+      "No link (LEDs off): likely causes are a faulty cable, a dead switch port or a loose plug. Verify with a cable tester and a known-good port before suspecting the board.",
+      "Link only at 100 Mbps: likely cause is a damaged pair in the cable or an old Cat5 cable. Verify the speed with 'ethtool eth0', then swap the cable.",
+      "Bent or recessed contact pins inside the socket, often caused by forcing in the wrong plug (for example RJ11). Inspect with a torch and magnifier while the board is powered off.",
+      "Cracked solder joints or a loose socket from repeated cable pulling. Look for movement of the socket shell. Any resoldering must be done unpowered, under supervision.",
+      "Broken latch on the cable plug, giving an intermittent connection. Replace the cable plug or the cable.",
+      "Link up but no IP address: this is usually DHCP or network configuration, not hardware. Check with 'ip addr' before blaming the socket.",
+      "Surge or ESD damage from outdoor or long cable runs, which can kill the PHY. Confirm by testing with a known-good cable and switch, and only conclude after measurement."
+    ],
+    "bm": [
+      "Keselamatan dahulu: shutdown OS, matikan suis dan cabut bekalan kuasa USB-C dari soket dinding sebelum memegang papan. Pakai ESD wrist strap. Jika PoE digunakan, cabut juga kabel rangkaian dari suis PoE.",
+      "Tiada link (LED padam): punca yang mungkin ialah kabel rosak, port suis mati atau plag longgar. Sahkan dengan cable tester dan port yang diketahui baik sebelum mengesyaki papan.",
+      "Link hanya 100 Mbps: punca yang mungkin ialah satu pasangan wayar dalam kabel rosak atau kabel Cat5 lama. Sahkan kelajuan dengan 'ethtool eth0', kemudian tukar kabel.",
+      "Pin sesentuh dalam soket bengkok atau tenggelam, biasanya akibat plag salah (contohnya RJ11) dipaksa masuk. Periksa dengan lampu suluh dan kanta pembesar semasa papan tidak berkuasa.",
+      "Sambungan pateri retak atau soket longgar akibat kabel kerap ditarik. Perhatikan sama ada badan soket bergoyang. Sebarang kerja pateri semula mesti dibuat tanpa kuasa dan di bawah penyeliaan.",
+      "Latch plag kabel patah, menyebabkan sambungan putus-putus. Ganti plag atau kabel.",
+      "Link ada tetapi tiada alamat IP: biasanya masalah DHCP atau konfigurasi rangkaian, bukan perkakasan. Semak dengan 'ip addr' sebelum menyalahkan soket.",
+      "Kerosakan surge atau ESD daripada kabel panjang atau luar bangunan boleh merosakkan PHY. Sahkan dengan menguji kabel dan suis yang diketahui baik, dan buat kesimpulan hanya selepas pengukuran."
+    ]
+  },
+  "tip": {
+    "en": "Run a 'cable fault hunt' lab. Prepare several patch cables: one good, one with a single cut pair, and one crossed or miswired. Students first predict the result from the LED behaviour. They then verify it with a cable tester and 'ethtool eth0' (link speed), and finally measure throughput with iperf3. This teaches them to separate a likely cause from a measured result, and shows why Gigabit needs all four pairs while 100 Mbps uses only two. Always reconnect cables with the Pi powered off.",
+    "bm": "Jalankan amali 'memburu kerosakan kabel'. Sediakan beberapa patch cable: satu baik, satu dengan satu pasangan wayar diputuskan, dan satu bersilang atau salah pendawaian. Pelajar mula-mula meramal keputusan berdasarkan kelakuan LED. Kemudian mereka mengesahkannya dengan cable tester dan 'ethtool eth0' (kelajuan link), dan akhirnya mengukur throughput dengan iperf3. Ini mengajar mereka membezakan punca yang mungkin daripada keputusan yang diukur, serta menunjukkan mengapa Gigabit memerlukan keempat-empat pasangan wayar sedangkan 100 Mbps hanya menggunakan dua. Sentiasa sambung semula kabel ketika Pi tidak berkuasa."
+  }
+}

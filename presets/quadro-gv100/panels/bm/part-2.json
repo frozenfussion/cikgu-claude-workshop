@@ -1,0 +1,58 @@
+{
+  "role": {
+    "en": "The heatsink shroud covers the GPU's heatsink fins and channels air from the blower fan through the fins and out of the rear bracket. Its clear window lets you see the fins without opening the card.",
+    "bm": "Penutup (shroud) sink haba menutup sirip sink haba GPU dan menyalurkan udara dari kipas blower melalui sirip, kemudian keluar melalui braket belakang. Tingkap lutsinarnya membolehkan sirip dilihat tanpa membuka kad."
+  },
+  "specs": [
+    [
+      "Cooling type",
+      "Jenis penyejukan",
+      "Blower (radial) tertutup, aktif; udara panas dibuang keluar melalui braket"
+    ],
+    [
+      "Heat to dissipate (card max power)",
+      "Haba perlu dibuang (kuasa maksimum kad)",
+      "Sehingga 250 W (datasheet NVIDIA GV100)"
+    ],
+    [
+      "Form factor",
+      "Faktor bentuk",
+      "Dwi-slot (dual-slot), ketinggian penuh (full-height)"
+    ],
+    [
+      "Card dimensions",
+      "Dimensi kad",
+      "Tinggi 4.4 in x panjang 10.5 in (brosur PNY)"
+    ],
+    [
+      "Airflow path",
+      "Laluan aliran udara",
+      "Masuk di kipas → melalui sirip di bawah tingkap → keluar di braket PCIe"
+    ],
+    [
+      "Window function",
+      "Fungsi tingkap",
+      "Pemeriksaan visual sirip (habuk/sekatan); bahan dan ketebalan tidak dinyatakan dalam sumber"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Dust or lint clogging the fins (often visible through the window), reducing airflow and raising GPU temperature – likely cause; verify by logging temperature and fan speed.",
+      "Thermal throttling or loud fan under load because the open-frame riser setup leaves the fan intake or rear exhaust blocked by cables or the desk.",
+      "Cracked or loose shroud or missing screws letting air bypass the fins, reducing cooling efficiency and possibly causing rattle.",
+      "Scratches or haze on the window – cosmetic only; do not confuse with a cooling fault.",
+      "Shroud flexing or stress because the heavy card sits on the riser without bracket or stand support."
+    ],
+    "bm": [
+      "Habuk atau serabut menyumbat sirip (selalunya kelihatan melalui tingkap), mengurangkan aliran udara dan menaikkan suhu GPU – punca berkemungkinan; sahkan dengan merekod suhu dan kelajuan kipas.",
+      "Thermal throttling atau kipas bising semasa beban kerana pada susunan riser terbuka, saluran masuk kipas atau ekzos belakang terhalang oleh kabel atau meja.",
+      "Shroud retak, longgar atau skru hilang menyebabkan udara memintas sirip, mengurangkan kecekapan penyejukan dan mungkin berbunyi bergetar.",
+      "Calar atau kabus pada tingkap – kosmetik sahaja; jangan keliru dengan kerosakan penyejukan.",
+      "Shroud melentur atau tertekan kerana kad yang berat diletakkan pada riser tanpa sokongan braket atau dirian."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: shut down, switch off and unplug both the external ATX PSU and the host at the wall, wear an ESD wrist strap on a grounded mat, let the heatsink cool, and work under qualified supervision because the PSU is mains-connected. Then trace the airflow path with students: fan intake → fins under the window → bracket exhaust. Have them run the card under load and log temperature and fan speed with nvidia-smi. Next, clear any obstructions, clean visible dust using low-pressure air with the fan held still, and repeat the test. Comparing the before and after readings teaches measured verification rather than guessing. Do not remove the shroud without supervisor approval.",
+    "bm": "Keselamatan dahulu: tutup sistem, matikan dan cabut palam PSU ATX luaran serta komputer hos di soket dinding. Pakai tali pergelangan ESD di atas tikar yang dibumikan, biarkan sink haba sejuk, dan bekerja di bawah penyeliaan orang berkelayakan kerana PSU bersambung ke bekalan utama. Kemudian minta pelajar menjejak laluan udara: kipas masuk → sirip di bawah tingkap → ekzos braket. Jalankan kad di bawah beban dan rekod suhu serta kelajuan kipas menggunakan nvidia-smi. Seterusnya, buang sekatan, bersihkan habuk yang kelihatan dengan udara bertekanan rendah sambil kipas dipegang supaya tidak berputar, dan ulang ujian. Bandingkan bacaan sebelum dan selepas supaya pelajar belajar pengesahan berasaskan ukuran, bukan tekaan. Jangan tanggalkan shroud tanpa kelulusan penyelia."
+  }
+}

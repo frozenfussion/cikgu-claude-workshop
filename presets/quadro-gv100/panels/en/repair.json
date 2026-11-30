@@ -1,0 +1,97 @@
+{
+  "title": {
+    "en": "Diagnostic and Commissioning Plan: Quadro GPU (probably GV100) on an ADT-Link eGPU Adapter (probably UT3G). No specific fault is visible in the photo, so this plan systematically checks for a likely failure: the GPU is not detected or is unstable.",
+    "bm": "Pelan Diagnostik dan Pentauliahan: GPU Quadro (kemungkinan GV100) pada Penyesuai eGPU ADT-Link (kemungkinan UT3G). Tiada kerosakan khusus kelihatan dalam foto, jadi pelan ini menyemak secara sistematik satu kerosakan yang mungkin: GPU tidak dikesan atau tidak stabil."
+  },
+  "time": 90,
+  "level": {
+    "en": "Intermediate. Basic PC hardware, ESD handling and OS device tools are required. Mains-side PSU checks need a qualified supervisor.",
+    "bm": "Pertengahan. Memerlukan pengetahuan asas perkakasan PC, pengendalian ESD dan alat peranti OS. Semakan PSU di bahagian sesalur utama memerlukan penyelia bertauliah."
+  },
+  "tools": {
+    "en": [
+      "ESD wrist strap and grounded mat",
+      "Torch or inspection light, and a magnifier for reading labels",
+      "Digital multimeter (DC volts), used only on a de-energised or properly supervised setup",
+      "ATX PSU tester (optional)",
+      "Quality ATX power supply with a genuine PCIe 8-pin lead, rated well above 250 W for the card plus the adapter",
+      "Certified Thunderbolt 3/4 or USB4 40 Gbps cable (short)",
+      "Host PC with a confirmed Thunderbolt 3/4 or USB4 port, running Windows 10/11 or Linux",
+      "Rigid GPU support stand or bracket",
+      "Cable ties and a small brush or air blower for dust",
+      "Software: Device Manager or lspci, NVIDIA driver, nvidia-smi, GPU-Z (Windows), a GPU stress or benchmark tool",
+      "Card datasheet and quick start guide, and the adapter manual"
+    ],
+    "bm": [
+      "Tali pergelangan ESD dan tikar dibumikan",
+      "Lampu suluh atau lampu pemeriksaan, dan kanta pembesar untuk membaca label",
+      "Multimeter digital (volt DC), digunakan hanya pada sistem yang dinyahtenagakan atau di bawah pengawasan sewajarnya",
+      "Penguji PSU ATX (pilihan)",
+      "Bekalan kuasa ATX berkualiti dengan kabel PCIe 8-pin tulen, berkadar jauh melebihi 250 W untuk kad serta penyesuai",
+      "Kabel Thunderbolt 3/4 atau USB4 40 Gbps yang diperakui (pendek)",
+      "PC hos dengan port Thunderbolt 3/4 atau USB4 yang disahkan, menjalankan Windows 10/11 atau Linux",
+      "Dirian atau pendakap sokongan GPU yang tegar",
+      "Pengikat kabel dan berus kecil atau peniup udara untuk habuk",
+      "Perisian: Device Manager atau lspci, pemacu NVIDIA, nvidia-smi, GPU-Z (Windows), alat ujian tekanan atau penanda aras GPU",
+      "Lembaran data dan panduan permulaan pantas kad, serta manual penyesuai"
+    ]
+  },
+  "safety": {
+    "en": "ISOLATE POWER FIRST. Switch off the external ATX PSU and the host PC, then unplug both from the wall before touching any card, connector or cable. The PSU is mains-powered. Never open it and never work on live mains. Any PSU-side check must be done under a qualified supervisor. Wear a grounded ESD wrist strap and work on an ESD mat. Let the GPU heatsink cool before handling it. Keep fingers and cables away from the blower fan whenever the system is powered. Never hot-plug the Thunderbolt/USB4 cable while the adapter is powered (all 3 LEDs green) or while programs are running.",
+    "bm": "ASINGKAN KUASA DAHULU. Matikan PSU ATX luaran dan PC hos, kemudian cabut kedua-duanya dari soket dinding sebelum menyentuh sebarang kad, penyambung atau kabel. PSU menggunakan kuasa sesalur utama. Jangan sekali-kali membukanya dan jangan bekerja pada sesalur utama hidup. Sebarang semakan di bahagian PSU mesti dibuat di bawah penyelia bertauliah. Pakai tali pergelangan ESD yang dibumikan dan bekerja di atas tikar ESD. Biarkan sink haba GPU sejuk sebelum mengendalikannya. Jauhkan jari dan kabel dari kipas peniup apabila sistem bertenaga. Jangan sekali-kali palam-panas kabel Thunderbolt/USB4 semasa penyesuai bertenaga (ketiga-tiga LED hijau) atau semasa program sedang berjalan."
+  },
+  "steps": {
+    "en": [
+      "1. Isolate and protect. Shut down the host, switch off and unplug the ATX PSU, put on the ESD strap and wait for the heatsink to cool.",
+      "2. Confirm identification. The GV100 and UT3G readings are probable, not verified. Read the label on the back of the card and the part number silkscreened on the adapter board, and record them. If either differs, use that device's own datasheet before continuing.",
+      "3. Record the symptom. Note exactly what happens: no fan spin, LED pattern, GPU not listed, driver error code (for example Code 43 or 12 in Windows), crashes under load, or overheating. List likely causes, and mark them as unverified until tested.",
+      "4. Visual inspection with the power isolated. Check the PCIe slot and card edge for debris, burns or bent contacts, and the 8-pin socket for melted or discoloured pins. Check the braided cable and the yellow/black power leads for damage. Look for dust in the blower intake.",
+      "5. Mechanical support. The card is a heavy dual-slot card standing on an open riser. Fit a rigid stand or bracket so the slot is not twisted, re-seat the card fully, and tighten the bracket thumbscrews.",
+      "6. Power cabling. Connect the PSU's 24-pin ATX lead to the adapter. Connect a genuine PCIe 8-pin lead to the card, or use the NVIDIA 8-pin to dual 6-pin adapter. Do not use a single 6-pin lead, and do not use a CPU/EPS 8-pin lead. Confirm the PSU rating gives a healthy margin over the card's 250 W maximum. Low-rated bricks such as a 220 W 12 V unit are unsuitable.",
+      "7. Cable routing. Tie the cables away from the blower intake and the bracket exhaust so airflow is unobstructed.",
+      "8. Host check. Confirm the host port is genuinely Thunderbolt 3/4 or USB4 40 Gbps with PCIe tunnelling enabled. Plain USB is not supported. Check BIOS Thunderbolt security settings, and use Windows or Linux, because macOS will not drive NVIDIA cards on this adapter. Connect the certified cable before applying power.",
+      "9. Switches and jumper. Set the adapter's power switches and jumper as described in its manual. Settings vary by model, so do not assume them.",
+      "10. Power-up sequence (user-reported order). With the cable already connected, switch on the PSU, then the adapter board, then the host. Wait for the adapter to show 3 solid green LEDs. Observe only, and keep your hands clear of the fan.",
+      "11. Enumeration. In Windows, check Device Manager under Display adapters. In Linux, run lspci | grep -i nvidia. If the GPU is not listed, power down fully (step 1) and change one variable at a time: cable, host port, 8-pin seating, switch settings.",
+      "12. Driver. Install the current NVIDIA professional (RTX Enterprise/Quadro) driver suited to the card, then reboot. If an old driver conflicts, remove it using a clean-install option.",
+      "13. Electrical verification (qualified person only). Only if the steps above fail, measure the 12 V rails with the PSU tester or a multimeter on accessible connector backs, following safe practice and under supervision. Record the values. Do not probe inside the PSU.",
+      "14. Escalation. If the card still fails on a known-good desktop PCIe x16 slot with a proper power supply, suspect a card fault and refer it for warranty or specialist repair. If it works on the desktop but not on the adapter, suspect the adapter, cable or host port."
+    ],
+    "bm": [
+      "1. Asingkan dan lindungi. Tutup hos, matikan dan cabut PSU ATX, pakai tali ESD dan tunggu sink haba menjadi sejuk.",
+      "2. Sahkan pengenalan. Bacaan GV100 dan UT3G adalah kemungkinan sahaja, belum disahkan. Baca label di belakang kad dan nombor bahagian yang dicetak pada papan penyesuai, kemudian rekodkan. Jika salah satu berbeza, gunakan lembaran data peranti itu sendiri sebelum meneruskan.",
+      "3. Rekod simptom. Catat dengan tepat apa yang berlaku: kipas tidak berputar, corak LED, GPU tidak disenaraikan, kod ralat pemacu (contohnya Code 43 atau 12 dalam Windows), ranap semasa beban, atau terlampau panas. Senaraikan punca yang mungkin, dan tandakannya sebagai belum disahkan sehingga diuji.",
+      "4. Pemeriksaan visual dengan kuasa diasingkan. Periksa slot PCIe dan tepi kad untuk serpihan, kesan terbakar atau sesentuh bengkok, serta soket 8-pin untuk pin cair atau berubah warna. Periksa kabel berjalin dan kabel kuasa kuning/hitam untuk kerosakan. Cari habuk pada salur masuk peniup.",
+      "5. Sokongan mekanikal. Kad ini ialah kad dwi-slot yang berat dan berdiri di atas riser terbuka. Pasang dirian atau pendakap tegar supaya slot tidak terpiuh, pasang semula kad dengan sepenuhnya, dan ketatkan skru ibu jari pendakap.",
+      "6. Pengkabelan kuasa. Sambungkan kabel ATX 24-pin dari PSU ke penyesuai. Sambungkan kabel PCIe 8-pin tulen ke kad, atau gunakan penyesuai NVIDIA 8-pin ke dwi 6-pin. Jangan guna kabel 6-pin tunggal, dan jangan guna kabel CPU/EPS 8-pin. Pastikan kadar PSU memberi margin yang sihat melebihi maksimum 250 W kad. Bekalan berkadar rendah seperti unit 12 V 220 W tidak sesuai.",
+      "7. Laluan kabel. Ikat kabel jauh dari salur masuk peniup dan ekzos pendakap supaya aliran udara tidak terhalang.",
+      "8. Semakan hos. Pastikan port hos benar-benar Thunderbolt 3/4 atau USB4 40 Gbps dengan penerowongan PCIe diaktifkan. USB biasa tidak disokong. Semak tetapan keselamatan Thunderbolt dalam BIOS, dan gunakan Windows atau Linux, kerana macOS tidak akan memacu kad NVIDIA pada penyesuai ini. Sambungkan kabel yang diperakui sebelum memberi kuasa.",
+      "9. Suis dan jumper. Tetapkan suis kuasa dan jumper penyesuai mengikut manualnya. Tetapan berbeza mengikut model, jadi jangan buat andaian.",
+      "10. Urutan hidupkan kuasa (urutan yang dilaporkan pengguna). Dengan kabel sudah disambung, hidupkan PSU, kemudian papan penyesuai, kemudian hos. Tunggu sehingga penyesuai menunjukkan 3 LED hijau tetap. Perhatikan sahaja, dan jauhkan tangan dari kipas.",
+      "11. Enumerasi. Dalam Windows, semak Device Manager di bawah Display adapters. Dalam Linux, jalankan lspci | grep -i nvidia. Jika GPU tidak disenaraikan, matikan kuasa sepenuhnya (langkah 1) dan tukar satu pemboleh ubah pada satu masa: kabel, port hos, kedudukan 8-pin, tetapan suis.",
+      "12. Pemacu. Pasang pemacu profesional NVIDIA (RTX Enterprise/Quadro) terkini yang sesuai dengan kad, kemudian but semula. Jika pemacu lama berkonflik, buangnya menggunakan pilihan pemasangan bersih.",
+      "13. Pengesahan elektrik (orang bertauliah sahaja). Hanya jika langkah di atas gagal, ukur rel 12 V menggunakan penguji PSU atau multimeter pada bahagian belakang penyambung yang boleh dicapai, mengikut amalan selamat dan di bawah pengawasan. Rekodkan nilai. Jangan menyiasat bahagian dalam PSU.",
+      "14. Peningkatan. Jika kad masih gagal pada slot PCIe x16 desktop yang diketahui baik dengan bekalan kuasa yang betul, syaki kerosakan kad dan rujuk untuk waranti atau pembaikan pakar. Jika ia berfungsi pada desktop tetapi tidak pada penyesuai, syaki penyesuai, kabel atau port hos."
+    ]
+  },
+  "tests": {
+    "en": [
+      "The adapter shows 3 solid green LEDs after the correct power-up sequence.",
+      "The GPU appears in Device Manager or lspci with no error code, and the model name matches the label you recorded.",
+      "nvidia-smi reports the card with the correct memory size (32 GB if it is a GV100), a sensible temperature and power reading, and the driver version.",
+      "The link reading (nvidia-smi -q or GPU-Z) is recorded. Expect a reduced width or speed compared with a desktop x16 slot, and log the measured value rather than assuming it.",
+      "A 15–30 minute stress test runs with no crash, no driver reset and no artefacts. The fan responds to load and the temperature stabilises within the card's specified limits.",
+      "A display connected to a card DisplayPort output shows a stable image.",
+      "After shutdown with the power isolated, the 8-pin connector and cables show no discolouration or excessive heat, and the card remains firmly supported."
+    ],
+    "bm": [
+      "Penyesuai menunjukkan 3 LED hijau tetap selepas urutan hidupkan kuasa yang betul.",
+      "GPU muncul dalam Device Manager atau lspci tanpa kod ralat, dan nama model sepadan dengan label yang direkodkan.",
+      "nvidia-smi melaporkan kad dengan saiz memori yang betul (32 GB jika ia GV100), bacaan suhu dan kuasa yang munasabah, serta versi pemacu.",
+      "Bacaan pautan (nvidia-smi -q atau GPU-Z) direkodkan. Jangka lebar atau kelajuan yang berkurang berbanding slot x16 desktop, dan catat nilai yang diukur dan bukannya membuat andaian.",
+      "Ujian tekanan selama 15–30 minit berjalan tanpa ranap, tanpa set semula pemacu dan tanpa artifak. Kipas bertindak balas kepada beban dan suhu stabil dalam had yang ditetapkan untuk kad.",
+      "Paparan yang disambung ke output DisplayPort kad menunjukkan imej yang stabil.",
+      "Selepas dimatikan dengan kuasa diasingkan, penyambung 8-pin dan kabel tidak menunjukkan perubahan warna atau haba berlebihan, dan kad kekal disokong dengan kukuh."
+    ]
+  }
+}

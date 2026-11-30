@@ -1,0 +1,65 @@
+{
+  "role": {
+    "en": "The metal bracket anchors the graphics card to the riser frame with thumbscrews, preventing sag and stress on the PCIe slot. It also carries the display outputs and the vent through which the blower fan exhausts hot air.",
+    "bm": "Pendakap logam ini memasang kad grafik pada rangka riser dengan skru ibu jari, menghalang kad melendut dan menekan slot PCIe. Ia juga menempatkan port paparan dan lubang ekzos untuk udara panas daripada kipas blower."
+  },
+  "specs": [
+    [
+      "Bracket height",
+      "Ketinggian pendakap",
+      "Full-height PCIe bracket, about 120 mm"
+    ],
+    [
+      "Slot width",
+      "Lebar slot",
+      "Dual-slot, two positions at 20.32 mm pitch"
+    ],
+    [
+      "Display outputs",
+      "Output paparan",
+      "4x DisplayPort 1.4 (GV100 datasheet)"
+    ],
+    [
+      "Fastener type",
+      "Jenis pengikat",
+      "Knurled thumbscrews, tool-free; ATX chassis commonly use #6-32 UNC threads, so check the fit on this stand"
+    ],
+    [
+      "Airflow function",
+      "Fungsi aliran udara",
+      "Vented section for blower exhaust out the rear"
+    ],
+    [
+      "Material",
+      "Bahan",
+      "Plated steel sheet (typical)"
+    ],
+    [
+      "Grounding",
+      "Pembumian",
+      "Bonds the card's shield or chassis ground to the frame"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Loose thumbscrews let the card sag, stressing the PCIe edge connector and causing intermittent detection.",
+      "A bent or misaligned bracket forces the card at an angle in the slot, causing poor contact or a cracked solder joint.",
+      "Blocked exhaust vents from cables or a wall behind the bracket cause high GPU temperature and throttling.",
+      "Damaged or loose DisplayPort connectors from cable strain cause no signal or flickering.",
+      "Stripped screw threads or a cross-threaded thumbscrew means the card cannot be secured.",
+      "Poor ground contact from paint or corrosion between the bracket and the frame can raise display noise or ESD susceptibility."
+    ],
+    "bm": [
+      "Skru ibu jari longgar menyebabkan kad melendut, menekan penyambung tepi PCIe dan menyebabkan pengesanan terputus-putus.",
+      "Pendakap bengkok atau tidak sejajar memaksa kad senget dalam slot, menyebabkan sentuhan lemah atau sambungan pateri retak.",
+      "Lubang ekzos tersekat oleh kabel atau dinding di belakang pendakap menyebabkan suhu GPU tinggi dan pendikitan prestasi.",
+      "Penyambung DisplayPort rosak atau longgar akibat tegangan kabel menyebabkan tiada isyarat atau skrin berkelip.",
+      "Bebenang skru haus atau skru ibu jari tersalah bebenang menyebabkan kad tidak dapat diketatkan.",
+      "Sentuhan bumi lemah akibat cat atau karat antara pendakap dan rangka boleh meningkatkan hingar paparan atau kerentanan ESD."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: switch off and unplug the external ATX PSU and the host at the wall, wear an ESD wrist strap, and work under supervision near the PSU. Then have students remove and refit the card. They should seat it fully in the slot first and tighten the thumbscrews finger-tight last, then check that the card sits level without sag. Next, ask them to trace the airflow path from the fan intake to the bracket vents and explain why blocking the rear vent overheats a blower card. Afterwards, compare GPU temperature under load with the vent clear and partly obstructed, and record the measured values.",
+    "bm": "Keselamatan dahulu: matikan dan cabut palam PSU ATX luaran serta komputer hos dari soket dinding, pakai tali pergelangan ESD, dan bekerja di bawah penyeliaan berhampiran PSU. Kemudian minta pelajar menanggal dan memasang semula kad. Mereka perlu memasukkan kad sepenuhnya ke dalam slot dahulu dan mengetatkan skru ibu jari dengan jari pada akhirnya, kemudian semak kad duduk rata tanpa melendut. Seterusnya, minta mereka menjejak laluan udara dari salur masuk kipas ke lubang pendakap dan terangkan mengapa menyekat lubang belakang memanaskan kad jenis blower. Selepas itu, bandingkan suhu GPU semasa beban dengan lubang terbuka dan separa tersekat, dan rekodkan nilai yang diukur."
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "title": {
+    "en": "eGPU Lab: NVIDIA Quadro GPU on an ADT-Link PCIe Adapter (Probable Quadro GV100 + UT3G, Unverified)",
+    "bm": "Makmal eGPU: GPU NVIDIA Quadro pada Penyesuai PCIe ADT-Link (Berkemungkinan Quadro GV100 + UT3G, Belum Disahkan)"
+  },
+  "meta": {
+    "en": "Audience: TVET instructors (computer systems / electronics). Duration: 120 minutes. Mode: theory + hands-on lab on de-energised equipment. Identification note: the model 'GV100' and the board P/N 'UT3G_V1.0' are read from a photo with small, partly unclear text. They are probable readings only. Confirm them from the card's rear label and the adapter silkscreen before using any specification figure. Safety: the external ATX PSU is mains-connected. Switch off and unplug the PSU and the host at the wall before handling anything. Use ESD protection, such as a wrist strap on a grounded mat. A qualified supervisor must be present for any work near the PSU. Never open the PSU and never work on live mains. Let the heatsink cool before touching it. Figures below come from NVIDIA/PNY datasheets and ADT-Link pages, as listed in the research context. Bandwidth-impact statements are inferences until they are measured.",
+    "bm": "Sasaran: Pengajar TVET (sistem komputer / elektronik). Tempoh: 120 minit. Mod: teori dan amali pada peralatan yang telah dinyahtenagakan. Nota pengenalpastian: model 'GV100' dan P/N papan 'UT3G_V1.0' dibaca daripada foto dengan teks yang kecil dan sebahagiannya kurang jelas. Kedua-duanya hanya bacaan berkemungkinan. Sahkan melalui label belakang kad dan silkscreen penyesuai sebelum menggunakan sebarang angka spesifikasi. Keselamatan: PSU ATX luaran disambung ke bekalan utama (mains). Matikan dan cabut palam PSU serta komputer hos di soket dinding sebelum mengendalikan apa-apa. Gunakan perlindungan ESD, seperti wrist strap di atas tikar yang dibumikan. Penyelia yang berkelayakan mesti hadir untuk sebarang kerja berhampiran PSU. Jangan buka PSU dan jangan bekerja pada mains hidup. Biarkan heatsink sejuk sebelum disentuh. Angka di bawah diambil daripada datasheet NVIDIA/PNY dan halaman ADT-Link seperti yang disenaraikan dalam konteks penyelidikan. Kenyataan tentang kesan lebar jalur ialah inferens selagi belum diukur."
+  },
+  "obj": {
+    "en": [
+      "Apply a safe isolation and ESD procedure before handling a GPU, adapter and external PSU, under qualified supervision.",
+      "Identify the main parts of the setup: blower fan, heatsink shroud, NVLink edge connector, PCIe bracket, ADT-Link adapter, adapter heatsink, 12V power cable and interface cable. Verify model labels rather than assuming them.",
+      "Explain PCIe generation and lane width, and why a PCIe 3.0 x16 card on a USB4/Thunderbolt adapter with a Gen4 x4 slot and a 40 Gbps link may run with reduced host-to-GPU bandwidth.",
+      "Calculate a power budget: the card's maximum of 250 W (per the datasheet) against the PSU rating. Select a correctly rated PSU that has a genuine PCIe 8-pin cable.",
+      "Describe the correct power-on sequence and the hot-plug restrictions given by the manufacturer.",
+      "Apply a fault-finding method that separates likely causes from verified measurements: LED status, device enumeration (Device Manager/lspci) and de-energised checks.",
+      "Compare professional GPU features (ECC, NVLink, certified drivers) with consumer GPU features."
+    ],
+    "bm": [
+      "Melaksanakan prosedur pengasingan kuasa dan ESD yang selamat sebelum mengendalikan GPU, penyesuai dan PSU luaran, di bawah penyeliaan yang berkelayakan.",
+      "Mengenal pasti komponen utama susunan: kipas blower, shroud heatsink, penyambung tepi NVLink, braket PCIe, penyesuai ADT-Link, heatsink penyesuai, kabel kuasa 12V dan kabel antara muka. Mengesahkan label model dan bukan sekadar mengandaikannya.",
+      "Menerangkan generasi PCIe dan lebar lorong (lane), serta sebab kad PCIe 3.0 x16 pada penyesuai USB4/Thunderbolt dengan slot Gen4 x4 dan pautan 40 Gbps mungkin berjalan dengan lebar jalur hos-ke-GPU yang berkurang.",
+      "Mengira bajet kuasa: kuasa maksimum kad 250 W (menurut datasheet) berbanding kadaran PSU. Memilih PSU yang berkadar betul dan mempunyai kabel PCIe 8-pin yang tulen.",
+      "Menerangkan urutan menghidupkan kuasa yang betul dan sekatan hot-plug yang dinyatakan oleh pengeluar.",
+      "Menggunakan kaedah mencari kerosakan yang membezakan punca berkemungkinan daripada pengukuran yang disahkan: status LED, enumerasi peranti (Device Manager/lspci) dan semakan dalam keadaan dinyahtenagakan.",
+      "Membandingkan ciri GPU profesional (ECC, NVLink, pemacu diperakui) dengan ciri GPU pengguna."
+    ]
+  },
+  "flow": [
+    [
+      10,
+      {
+        "en": "Safety briefing: switch off and unplug the PSU and the host at the wall, then fit ESD wrist straps and grounded mats. State that a qualified supervisor is required near the PSU, that no one opens the PSU, that no one works on live mains, and that everyone waits for heatsinks to cool.",
+        "bm": "Taklimat keselamatan: matikan dan cabut palam PSU serta hos di soket dinding, kemudian pakai wrist strap ESD dan gunakan tikar yang dibumikan. Tekankan bahawa penyelia berkelayakan diperlukan berhampiran PSU, PSU tidak boleh dibuka, kerja pada mains hidup dilarang, dan semua mesti menunggu heatsink sejuk."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Identification walk-through: label the 8 parts on the photo or real unit. Trainees read the card's rear label and the adapter silkscreen to confirm the model (GV100? UT3G?). Record the result as 'verified' or 'uncertain'.",
+        "bm": "Sesi pengenalpastian: labelkan 8 komponen pada foto atau unit sebenar. Pelatih membaca label belakang kad dan silkscreen penyesuai untuk mengesahkan model (GV100? UT3G?). Rekodkan keputusan sebagai 'disahkan' atau 'tidak pasti'."
+      }
+    ],
+    [
+      20,
+      {
+        "en": "Theory: PCIe generations and lanes, USB4/Thunderbolt tunnelling (ASM2464PD controller), and the Gen4 x4 / 40 Gbps link against the card's PCIe 3.0 x16 interface. Note that the host port must be TB3/TB4/USB4, not plain USB. Explain that the bottleneck is an inference until it is measured.",
+        "bm": "Teori: generasi dan lorong PCIe, tunnelling USB4/Thunderbolt (pengawal ASM2464PD), dan pautan Gen4 x4 / 40 Gbps berbanding antara muka PCIe 3.0 x16 kad. Tekankan bahawa port hos mesti TB3/TB4/USB4, bukan USB biasa. Terangkan bahawa kesesakan lebar jalur ialah inferens selagi belum diukur."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Power budget activity: card maximum 250 W, 24-pin ATX to the adapter, 8-pin PCIe to the card. Show why a 220 W DA-2 type supply is unsuitable. Note that NVIDIA advises an 8-pin to dual 6-pin adapter when no 8-pin cable is available, and advises against a single 6-pin. Trainees calculate the margin and choose a PSU.",
+        "bm": "Aktiviti bajet kuasa: kuasa maksimum kad 250 W, 24-pin ATX ke penyesuai, 8-pin PCIe ke kad. Tunjukkan sebab bekalan jenis DA-2 220 W tidak sesuai. Nyatakan bahawa NVIDIA menyarankan penyesuai 8-pin ke dwi 6-pin jika tiada kabel 8-pin, dan tidak menyarankan satu 6-pin sahaja. Pelatih mengira margin dan memilih PSU."
+      }
+    ],
+    [
+      25,
+      {
+        "en": "Hands-on assembly on de-energised equipment: seat the card, secure the bracket and a stable stand, and route the 8-pin and 24-pin cables. Check that the blower intake and exhaust are clear. Only after the supervisor's check: connect the cable, switch on the PSU, then the board, then the host. Confirm 3 solid green LEDs. That sequence is from a user report, not an official instruction. Do not hot-plug while the dock is on.",
+        "bm": "Amali pemasangan pada peralatan yang dinyahtenagakan: pasang kad, ketatkan braket dan gunakan dirian yang stabil, kemudian susun kabel 8-pin dan 24-pin. Pastikan saluran masuk dan keluar blower tidak terhalang. Hanya selepas semakan penyelia: sambung kabel, hidupkan PSU, kemudian papan, kemudian hos. Sahkan 3 LED hijau menyala tetap. Urutan ini datang daripada laporan pengguna, bukan arahan rasmi. Jangan hot-plug semasa dok hidup."
+      }
+    ],
+    [
+      20,
+      {
+        "en": "Verification and fault-finding: check enumeration in Device Manager, lspci or nvidia-smi, and record the link width and speed. Benchmark against a native desktop slot if one is available. Use a fault table that lists likely causes (non-compliant USB4 port, wrong power-on sequence, loose 8-pin, switch or jumper setting, driver) against the verification method for each. A qualified person takes any voltage measurement.",
+        "bm": "Pengesahan dan mencari kerosakan: semak enumerasi dalam Device Manager, lspci atau nvidia-smi, dan rekodkan lebar serta kelajuan pautan. Lakukan benchmark berbanding slot desktop asli jika ada. Gunakan jadual kerosakan yang menyenaraikan punca berkemungkinan (port USB4 tidak patuh piawaian, urutan kuasa salah, 8-pin longgar, tetapan suis atau jumper, pemacu) berbanding kaedah pengesahan bagi setiap satu. Orang yang berkelayakan sahaja mengambil sebarang pengukuran voltan."
+      }
+    ],
+    [
+      15,
+      {
+        "en": "Wrap-up: compare professional and consumer GPUs (ECC, NVLink, certified drivers). Safe shutdown in reverse order, then isolate at the wall. Run the quiz and reflection.",
+        "bm": "Rumusan: bandingkan GPU profesional dan pengguna (ECC, NVLink, pemacu diperakui). Matikan dengan selamat mengikut urutan terbalik, kemudian asingkan kuasa di soket dinding. Jalankan kuiz dan refleksi."
+      }
+    ]
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "What is the FIRST step before handling the GPU, the adapter or the external PSU?",
+        "bm": "Apakah langkah PERTAMA sebelum mengendalikan GPU, penyesuai atau PSU luaran?"
+      },
+      "o": {
+        "en": [
+          "Check the GPU temperature in software",
+          "Switch off and unplug the PSU and the host at the wall, then wear ESD protection",
+          "Remove the NVLink cover"
+        ],
+        "bm": [
+          "Semak suhu GPU dalam perisian",
+          "Matikan dan cabut palam PSU serta hos di soket dinding, kemudian pakai perlindungan ESD",
+          "Tanggalkan penutup NVLink"
+        ]
+      },
+      "a": 1
+    },
+    {
+      "q": {
+        "en": "The datasheet lists the probable Quadro GV100 at 250 W maximum. Which supply is unsuitable for powering the card?",
+        "bm": "Datasheet menyenaraikan kuasa maksimum Quadro GV100 (berkemungkinan) sebanyak 250 W. Bekalan manakah yang tidak sesuai untuk membekalkan kuasa kepada kad ini?"
+      },
+      "o": {
+        "en": [
+          "A 220 W 12V DA-2 type supply",
+          "A correctly rated ATX PSU with a genuine PCIe 8-pin cable",
+          "An ATX PSU with a healthy margin above the total load"
+        ],
+        "bm": [
+          "Bekalan 12V jenis DA-2 220 W",
+          "PSU ATX yang berkadar betul dengan kabel PCIe 8-pin tulen",
+          "PSU ATX dengan margin yang mencukupi melebihi jumlah beban"
+        ]
+      },
+      "a": 0
+    },
+    {
+      "q": {
+        "en": "Why might host-to-GPU transfers be slower on this setup than in a desktop slot?",
+        "bm": "Mengapakah pemindahan data hos-ke-GPU mungkin lebih perlahan pada susunan ini berbanding slot desktop?"
+      },
+      "o": {
+        "en": [
+          "The blower fan limits the data rate",
+          "The card has no VRAM",
+          "The link is limited to x4 lanes tunnelled over about 40 Gbps, against the card's x16 interface"
+        ],
+        "bm": [
+          "Kipas blower menghadkan kadar data",
+          "Kad tidak mempunyai VRAM",
+          "Pautan dihadkan kepada x4 lorong yang di-tunnel pada kira-kira 40 Gbps, berbanding antara muka x16 kad"
+        ]
+      },
+      "a": 2
+    },
+    {
+      "q": {
+        "en": "According to ADT-Link, when should you NOT plug or unplug the Thunderbolt cable?",
+        "bm": "Menurut ADT-Link, bilakah anda TIDAK boleh memasang atau mencabut kabel Thunderbolt?"
+      },
+      "o": {
+        "en": [
+          "While programs are running or while the dock is powered on with 3 green LEDs lit",
+          "Only while the host is fully shut down",
+          "Only before the drivers are installed"
+        ],
+        "bm": [
+          "Semasa program berjalan atau semasa dok dihidupkan dengan 3 LED hijau menyala",
+          "Hanya semasa hos dimatikan sepenuhnya",
+          "Hanya sebelum pemacu dipasang"
+        ]
+      },
+      "a": 0
+    },
+    {
+      "q": {
+        "en": "The GPU is not detected. Which statement shows correct fault-finding practice?",
+        "bm": "GPU tidak dikesan. Kenyataan manakah yang menunjukkan amalan mencari kerosakan yang betul?"
+      },
+      "o": {
+        "en": [
+          "Assume the GPU is faulty and replace it immediately",
+          "Treat likely causes as hypotheses and verify them through LED status, lspci or Device Manager, and de-energised checks by a qualified person",
+          "Measure the voltage inside the live PSU"
+        ],
+        "bm": [
+          "Anggap GPU rosak dan gantikan segera",
+          "Anggap punca berkemungkinan sebagai hipotesis dan sahkan melalui status LED, lspci atau Device Manager, dan semakan dalam keadaan dinyahtenagakan oleh orang yang berkelayakan",
+          "Ukur voltan di dalam PSU yang hidup"
+        ]
+      },
+      "a": 1
+    }
+  ]
+}

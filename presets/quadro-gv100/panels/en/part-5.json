@@ -1,0 +1,86 @@
+{
+  "role": {
+    "en": "This adapter board gives the graphics card a PCIe slot outside the computer. It converts the Thunderbolt/USB4 signal from the host into PCIe and distributes power from an ATX power supply.",
+    "bm": "Papan penyesuai ini menyediakan slot PCIe untuk kad grafik di luar komputer. Ia menukar isyarat Thunderbolt/USB4 daripada hos kepada PCIe dan mengagihkan kuasa daripada bekalan kuasa ATX."
+  },
+  "specs": [
+    [
+      "Bridge controller",
+      "Pengawal jambatan",
+      "ASMedia ASM2464PD (USB4/Thunderbolt to PCIe), under the small heatsink"
+    ],
+    [
+      "GPU slot",
+      "Slot GPU",
+      "Physical x16 slot, electrically PCIe 4.0 x4"
+    ],
+    [
+      "Link bandwidth",
+      "Lebar jalur pautan",
+      "Up to 40 Gbps (tunnelled)"
+    ],
+    [
+      "Host interface",
+      "Antara muka hos",
+      "USB-C: Thunderbolt 3/4 or USB4 only. Plain USB is not supported."
+    ],
+    [
+      "Board power input",
+      "Input kuasa papan",
+      "24-pin ATX connector from an external ATX PSU"
+    ],
+    [
+      "GPU power",
+      "Kuasa GPU",
+      "Separate PCIe 8-pin lead from the PSU to the card (GV100 maximum 250 W)"
+    ],
+    [
+      "Controls",
+      "Kawalan",
+      "Two switches and one jumper"
+    ],
+    [
+      "Status indication",
+      "Penunjuk status",
+      "3 solid green LEDs indicate a full connection (based on user reports)"
+    ],
+    [
+      "OS support",
+      "Sokongan OS",
+      "Windows 10/11 and Linux. macOS supports AMD GPUs only."
+    ],
+    [
+      "Bottleneck vs desktop",
+      "Kesesakan berbanding desktop",
+      "The GV100 is designed for PCIe 3.0 x16 but runs at x4 over 40 Gbps here. Expect slower host-GPU transfers. This is inferred from the specifications, not measured."
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: before any check, switch off and unplug the ATX PSU and the host at the wall. Wear an ESD wrist strap on a grounded mat. Work near the mains-connected PSU only under qualified supervision. Never open the PSU or work live.",
+      "GPU not detected (likely causes): a non-compliant USB4 port, wrong power-up order, a loose 24-pin or 8-pin connector, an incorrect switch or jumper setting, or a driver issue. Verify using the LED status and Device Manager or lspci. Do not guess.",
+      "LEDs not all green: the cable may not be seated, the host port may be plain USB, or the board may not be switched on. Re-seat the cable with everything powered off.",
+      "Random disconnects or crashes: the cable may have been hot-plugged while running, or the cable may be poor quality or damaged. Do not plug or unplug the cable while a program is running.",
+      "Shutdowns under load: the PSU may be underrated. A 220 W adapter is insufficient for a 250 W card. A qualified person should measure the 12 V rail with a meter.",
+      "Lower than expected performance: this is a normal x4 link limit, not necessarily a fault. Confirm the negotiated link with nvidia-smi.",
+      "Bridge chip overheating: the heatsink may be blocked or have no airflow on the open frame. Keep the area clear and check temperatures.",
+      "Slot or board stress: the heavy dual-slot card has no bracket support and can crack solder joints or the slot. Support the card with a stand.",
+      "No display on a Mac host: macOS does not support NVIDIA cards on this board. This is not a hardware fault."
+    ],
+    "bm": [
+      "Keselamatan dahulu: sebelum sebarang semakan, matikan dan cabut palam PSU ATX dan komputer hos di soket dinding. Pakai tali pergelangan ESD di atas tikar yang dibumikan. Bekerja berhampiran PSU yang bersambung ke sesalur utama hanya di bawah penyeliaan orang berkelayakan. Jangan buka PSU dan jangan bekerja semasa litar hidup.",
+      "GPU tidak dikesan (punca mungkin): port USB4 yang tidak patuh piawai, turutan menghidupkan kuasa yang salah, penyambung 24-pin atau 8-pin longgar, tetapan suis atau jumper yang salah, atau masalah pemacu. Sahkan menggunakan status LED dan Device Manager atau lspci. Jangan meneka.",
+      "LED tidak semuanya hijau: kabel mungkin tidak dipasang dengan betul, port hos mungkin USB biasa, atau papan belum dihidupkan. Pasang semula kabel ketika semua kuasa dimatikan.",
+      "Terputus sambungan atau ranap secara rawak: kabel mungkin dicabut atau dipasang semasa sistem berjalan, atau kabel berkualiti rendah atau rosak. Jangan pasang atau cabut kabel semasa program sedang berjalan.",
+      "Sistem mati ketika beban tinggi: kadar PSU mungkin tidak mencukupi. Penyesuai 220 W tidak cukup untuk kad 250 W. Orang berkelayakan perlu mengukur rel 12 V dengan meter.",
+      "Prestasi lebih rendah daripada jangkaan: ini had biasa pautan x4, bukan semestinya kerosakan. Sahkan pautan yang dirundingkan dengan nvidia-smi.",
+      "Cip jambatan terlampau panas: sink haba mungkin terhalang atau tiada aliran udara pada rangka terbuka. Pastikan kawasan sekeliling lapang dan semak suhu.",
+      "Tekanan pada slot atau papan: kad dwi-slot yang berat tanpa sokongan braket boleh meretakkan sambungan pateri atau slot. Sokong kad dengan dirian.",
+      "Tiada paparan pada hos Mac: macOS tidak menyokong kad NVIDIA pada papan ini. Ini bukan kerosakan perkakasan."
+    ]
+  },
+  "tip": {
+    "en": "With all power isolated and ESD protection worn, have students trace the signal path: host USB-C, then the ASM2464PD bridge, then the x4 lanes in the x16 slot. Have them also trace the power path: ATX 24-pin to the board and PCIe 8-pin to the card. Then, under supervision, power up in the correct order and record the LED status, lspci or Device Manager enumeration, and the nvidia-smi link width. Compare these measured results with a native desktop slot, so students learn the difference between a lane-width bottleneck and a real fault.",
+    "bm": "Dengan semua kuasa diasingkan dan perlindungan ESD dipakai, minta pelajar menjejak laluan isyarat: USB-C hos, kemudian jambatan ASM2464PD, kemudian lorong x4 dalam slot x16. Minta mereka juga menjejak laluan kuasa: 24-pin ATX ke papan dan 8-pin PCIe ke kad. Kemudian, di bawah penyeliaan, hidupkan kuasa mengikut turutan yang betul dan rekod status LED, pengesanan dalam lspci atau Device Manager, dan lebar pautan dalam nvidia-smi. Bandingkan keputusan yang diukur ini dengan slot desktop biasa supaya pelajar memahami perbezaan antara kesesakan lebar lorong dan kerosakan sebenar."
+  }
+}

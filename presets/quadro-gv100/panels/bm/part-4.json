@@ -1,0 +1,65 @@
+{
+  "role": {
+    "en": "The metal PCIe bracket secures the card's rear end to a case or stand with thumbscrews. It also carries the display output ports and lets the blower fan exhaust hot air out of the system.",
+    "bm": "Braket PCIe logam ini mengikat hujung belakang kad pada casing atau dirian menggunakan skru ibu jari (thumbscrew). Ia juga menempatkan port output paparan dan menjadi laluan keluar udara panas daripada kipas blower."
+  },
+  "specs": [
+    [
+      "Bracket height",
+      "Ketinggian braket",
+      "Full height (GV100 card height 4.4 in)"
+    ],
+    [
+      "Slot width",
+      "Lebar slot",
+      "Dual-slot (2 bracket positions)"
+    ],
+    [
+      "Display outputs",
+      "Output paparan",
+      "4x DisplayPort 1.4 (GV100 datasheet)"
+    ],
+    [
+      "Fastening",
+      "Pengikat",
+      "Thumbscrews, tool-free (visible in photo)"
+    ],
+    [
+      "Material",
+      "Bahan",
+      "Pressed metal, normally linked to the chassis ground"
+    ],
+    [
+      "Airflow function",
+      "Fungsi aliran udara",
+      "Exhaust vent for the blower cooler"
+    ],
+    [
+      "Card length (reference)",
+      "Panjang kad (rujukan)",
+      "10.5 in (GV100)"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Bent or twisted bracket that misaligns the card and stresses the PCIe edge connector or riser slot",
+      "Loose or missing thumbscrew, letting the card tilt or sag on the open-frame riser and causing an intermittent PCIe link",
+      "Blocked exhaust vents (dust, cables, a wall) that raise GPU temperature and cause thermal throttling",
+      "Damaged or loose DisplayPort sockets, giving no display or a flickering signal",
+      "Over-tightened thumbscrew that strips threads or deforms the riser bracket",
+      "No chassis ground on the open riser, so the bracket gives no ESD or shield path to earth (likely cause; verify by continuity test with power off)"
+    ],
+    "bm": [
+      "Braket bengkok atau terpiuh menyebabkan kad tidak sejajar dan menekan penyambung tepi PCIe atau slot riser",
+      "Skru ibu jari longgar atau hilang menyebabkan kad senget atau melendut pada riser berbingkai terbuka, lalu pautan PCIe putus-putus",
+      "Lubang ekzos braket tersumbat oleh habuk, kabel atau dinding, menaikkan suhu GPU dan menyebabkan thermal throttling",
+      "Soket DisplayPort rosak atau longgar menyebabkan tiada paparan atau isyarat berkelip",
+      "Skru ibu jari diketatkan berlebihan sehingga bebenang haus atau braket riser berubah bentuk",
+      "Riser terbuka tiada sambungan bumi casing, jadi braket tidak memberi laluan ESD atau perisai ke bumi (punca berkemungkinan; sahkan dengan ujian keterusan semasa kuasa dimatikan)"
+    ]
+  },
+  "tip": {
+    "en": "First switch off and unplug both the external ATX PSU and the host at the wall, wear an ESD wrist strap, and let the cooler cool down. Then let students compare a card held firmly by the bracket with one that is unsupported. Have them check alignment with a straight edge, check that the thumbscrews are snug but not forced, and check that the exhaust path is clear. Next, power up under supervision, run a load test and record GPU temperature and the PCIe link status (nvidia-smi or lspci). This shows that the bracket matters for both the mechanical and the thermal side, using measured values rather than guesses.",
+    "bm": "Mula-mula matikan dan cabut palam PSU ATX luaran serta komputer hos di soket dinding, pakai tali pergelangan ESD, dan biarkan penyejuk sejuk. Kemudian minta pelajar membandingkan kad yang dipegang kukuh oleh braket dengan kad tanpa sokongan. Mereka perlu menyemak kesejajaran dengan pembaris lurus, memastikan skru ibu jari cukup ketat tanpa dipaksa, dan memastikan laluan ekzos tidak terhalang. Selepas itu, hidupkan kuasa di bawah penyeliaan, jalankan ujian beban, dan rekod suhu GPU serta status pautan PCIe (nvidia-smi atau lspci). Ini menunjukkan peranan braket dari segi mekanikal dan terma berdasarkan nilai yang diukur, bukan tekaan."
+  }
+}

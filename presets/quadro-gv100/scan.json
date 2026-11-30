@@ -1,0 +1,194 @@
+{
+  "en": {
+    "is_equipment": true,
+    "not_equipment_reason": "",
+    "mode": "circuit",
+    "object_name": "NVIDIA Quadro professional graphics card mounted on an ADT-Link PCIe riser/adapter board",
+    "model_guess": "NVIDIA Quadro GV100 (text near the fan appears to read 'GV100'; small and partly unclear, so treat as a probable reading). Riser board marked 'ADT-Link', P/N appears to be UT3G_V1.0 (uncertain).",
+    "confidence": "medium",
+    "summary": "This is a full-height, dual-slot NVIDIA Quadro workstation GPU with a blower-style cooler, likely the Quadro GV100 (Volta). It is plugged into an ADT-Link external PCIe adapter board, commonly used for eGPU setups, which is fed by a separate PSU via yellow/black power cables. The SLI/NVLink edge connectors are visible on the top edge of the card.",
+    "parts": [
+      {
+        "id": 1,
+        "name": "Blower fan (radial)",
+        "short_role": "Draws air through heatsink and exhausts heat out the bracket",
+        "point": {
+          "x": 0.728,
+          "y": 0.5584415584415584
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 2,
+        "name": "Heatsink window / shroud",
+        "short_role": "Covers the GPU heatsink fins and directs airflow",
+        "point": {
+          "x": 0.51,
+          "y": 0.5151515151515151
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 3,
+        "name": "NVLink / bridge edge connectors",
+        "short_role": "Multi-GPU high-speed link between cards",
+        "point": {
+          "x": 0.54,
+          "y": 0.22510822510822512
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 4,
+        "name": "PCIe mounting bracket with thumbscrews",
+        "short_role": "Secures card and carries display outputs",
+        "point": {
+          "x": 0.266,
+          "y": 0.3246753246753247
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 5,
+        "name": "ADT-Link PCIe adapter board",
+        "short_role": "Provides PCIe slot and power for external GPU connection",
+        "point": {
+          "x": 0.62,
+          "y": 0.7575757575757576
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 6,
+        "name": "Heatsink on adapter board",
+        "short_role": "Cools the adapter's switch/redriver chip",
+        "point": {
+          "x": 0.428,
+          "y": 0.7207792207792207
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 7,
+        "name": "Auxiliary power cables (12V)",
+        "short_role": "Supplies 12 V power from external PSU",
+        "point": {
+          "x": 0.86,
+          "y": 0.8333333333333334
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 8,
+        "name": "Braided interface cable",
+        "short_role": "Carries PCIe/Thunderbolt signal to the host",
+        "point": {
+          "x": 0.19,
+          "y": 0.7792207792207793
+        },
+        "label_side": "l"
+      }
+    ],
+    "search_queries": [
+      "NVIDIA Quadro GV100 specifications power connector",
+      "ADT-Link UT3G eGPU adapter setup",
+      "Quadro GV100 eGPU Thunderbolt ADT-Link compatibility"
+    ]
+  },
+  "bm": {
+    "is_equipment": true,
+    "not_equipment_reason": "",
+    "mode": "circuit",
+    "object_name": "Kad grafik profesional NVIDIA Quadro yang dipasang pada papan riser/penyesuai PCIe ADT-Link",
+    "model_guess": "NVIDIA Quadro GV100 (teks berhampiran kipas kelihatan seperti 'GV100'; kecil dan sebahagiannya kurang jelas, jadi anggap sebagai bacaan yang berkemungkinan sahaja). Papan riser bertanda 'ADT-Link', P/N kelihatan seperti UT3G_V1.0 (tidak pasti).",
+    "confidence": "medium",
+    "summary": "Ini ialah GPU stesen kerja NVIDIA Quadro bersaiz penuh (full-height) dan dwi-slot (dual-slot) dengan penyejuk jenis blower, berkemungkinan Quadro GV100 (Volta). Kad ini dipasang pada papan penyesuai PCIe luaran ADT-Link, yang biasa digunakan untuk sistem eGPU, dan dibekalkan kuasa oleh PSU berasingan melalui kabel kuasa kuning/hitam. Penyambung tepi SLI/NVLink kelihatan di tepi atas kad.",
+    "parts": [
+      {
+        "id": 1,
+        "name": "Kipas blower (jejari/radial)",
+        "short_role": "Menarik udara melalui sink haba dan membuang haba keluar melalui braket",
+        "point": {
+          "x": 0.728,
+          "y": 0.5584415584415584
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 2,
+        "name": "Tingkap / penutup (shroud) sink haba",
+        "short_role": "Menutup sirip sink haba GPU dan mengarahkan aliran udara",
+        "point": {
+          "x": 0.51,
+          "y": 0.5151515151515151
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 3,
+        "name": "Penyambung tepi NVLink / bridge",
+        "short_role": "Pautan berkelajuan tinggi berbilang GPU antara kad",
+        "point": {
+          "x": 0.54,
+          "y": 0.22510822510822512
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 4,
+        "name": "Braket pemasangan PCIe dengan skru ibu jari (thumbscrew)",
+        "short_role": "Mengukuhkan kad dan menempatkan output paparan",
+        "point": {
+          "x": 0.266,
+          "y": 0.3246753246753247
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 5,
+        "name": "Papan penyesuai PCIe ADT-Link",
+        "short_role": "Menyediakan slot PCIe dan kuasa untuk sambungan GPU luaran",
+        "point": {
+          "x": 0.62,
+          "y": 0.7575757575757576
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 6,
+        "name": "Sink haba pada papan penyesuai",
+        "short_role": "Menyejukkan cip suis/redriver pada penyesuai",
+        "point": {
+          "x": 0.428,
+          "y": 0.7207792207792207
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 7,
+        "name": "Kabel kuasa tambahan (12V)",
+        "short_role": "Membekalkan kuasa 12 V daripada PSU luaran",
+        "point": {
+          "x": 0.86,
+          "y": 0.8333333333333334
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 8,
+        "name": "Kabel antara muka bertocang (braided)",
+        "short_role": "Membawa isyarat PCIe/Thunderbolt ke komputer hos",
+        "point": {
+          "x": 0.19,
+          "y": 0.7792207792207793
+        },
+        "label_side": "l"
+      }
+    ],
+    "search_queries": [
+      "spesifikasi NVIDIA Quadro GV100 penyambung kuasa",
+      "cara pemasangan penyesuai eGPU ADT-Link UT3G",
+      "keserasian Quadro GV100 eGPU Thunderbolt ADT-Link"
+    ]
+  }
+}

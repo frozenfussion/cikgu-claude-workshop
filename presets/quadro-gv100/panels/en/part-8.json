@@ -1,0 +1,67 @@
+{
+  "role": {
+    "en": "This cable carries the PCIe data link between the host computer's Thunderbolt/USB4 port and the adapter board, so the GPU appears to the host like an internal card. It carries data only. The GPU's power comes from the separate PSU leads.",
+    "bm": "Kabel ini membawa pautan data PCIe antara port Thunderbolt/USB4 komputer hos dan papan penyesuai, supaya GPU dikesan oleh hos seperti kad dalaman. Ia hanya membawa data. Kuasa GPU dibekalkan oleh kabel PSU yang berasingan."
+  },
+  "specs": [
+    [
+      "Host interface",
+      "Antara muka hos",
+      "Thunderbolt 3 / Thunderbolt 4 / USB4 (applies if the board is a UT3G; plain USB ports are not supported)"
+    ],
+    [
+      "Maximum link rate",
+      "Kadar pautan maksimum",
+      "Up to 40 Gbps, according to the UT3G specification"
+    ],
+    [
+      "Tunnelled PCIe link",
+      "Pautan PCIe bertunnel",
+      "PCIe 4.0 x4 slot on the board, but throughput is capped by the 40 Gbps tunnel"
+    ],
+    [
+      "Card's native interface",
+      "Antara muka asal kad",
+      "PCIe 3.0 x16 (GV100), so the cable link is a bottleneck by inference, not by measurement"
+    ],
+    [
+      "Cable rating needed",
+      "Penarafan kabel diperlukan",
+      "Certified 40 Gbps Thunderbolt/USB4 cable. The length and rating of this cable cannot be read from the photo."
+    ],
+    [
+      "Hot-plug rule",
+      "Peraturan palam panas",
+      "Do not plug or unplug while software is running or while all 3 green LEDs are lit"
+    ],
+    [
+      "Host OS (NVIDIA GPU)",
+      "OS hos (GPU NVIDIA)",
+      "Windows 10/11 or Linux. On macOS this adapter supports AMD GPUs only."
+    ]
+  ],
+  "faults": {
+    "en": [
+      "GPU not detected (likely cause): a charge-only or USB 2.0/3.x Type-C cable, or a host port that is not Thunderbolt/USB4. Check the cable and port markings, then confirm with Device Manager or lspci.",
+      "Host port labelled USB4 but not fully compliant: the link fails or is unstable. Verify by testing on a known-good Thunderbolt port.",
+      "Intermittent disconnects or the driver resetting: a loose or worn Type-C plug, or strain on the connector from the cable's weight. Look for movement at the plug and add strain relief.",
+      "Damaged conductors under the braid from kinks, crushing or tight bends: signal errors or dropouts. Inspect the cable and swap in a known-good certified cable to confirm.",
+      "Hot-plugging during operation: the system hangs or crashes and the GPU is lost until restart.",
+      "Lower-than-expected bandwidth: a passive cable that is too long or under-rated may train at a lower speed. Verify the link with nvidia-smi or a bandwidth benchmark rather than assuming.",
+      "Not all 3 green LEDs lit after connecting: possibly the wrong power-up order, cable seating or the port. Check the sequence: connect the cable, switch on the PSU, switch on the board, then power on the host."
+    ],
+    "bm": [
+      "GPU tidak dikesan (punca mungkin): kabel Type-C untuk pengecasan sahaja atau USB 2.0/3.x, atau port hos bukan Thunderbolt/USB4. Semak tanda pada kabel dan port, kemudian sahkan dengan Device Manager atau lspci.",
+      "Port hos berlabel USB4 tetapi tidak patuh sepenuhnya: pautan gagal atau tidak stabil. Sahkan dengan menguji pada port Thunderbolt yang diketahui berfungsi.",
+      "Sambungan terputus-putus atau pemacu set semula: palam Type-C longgar atau haus, atau penyambung tertekan oleh berat kabel. Periksa pergerakan pada palam dan pasang sokongan kabel.",
+      "Konduktor di bawah sarung jalinan rosak akibat terlipat, tertekan atau bengkok tajam: ralat isyarat atau sambungan terputus. Periksa kabel dan tukar dengan kabel bertauliah yang diketahui baik untuk mengesahkan.",
+      "Palam panas semasa sistem beroperasi: sistem tergantung atau ranap, dan GPU hilang sehingga dimulakan semula.",
+      "Lebar jalur lebih rendah daripada jangkaan: kabel pasif yang terlalu panjang atau berpenarafan rendah mungkin beroperasi pada kelajuan rendah. Sahkan pautan dengan nvidia-smi atau penanda aras lebar jalur, jangan andaikan.",
+      "Ketiga-tiga LED hijau tidak menyala selepas disambung: mungkin turutan hidupkan salah, kabel tidak dipasang kemas atau masalah port. Semak turutan: sambung kabel, hidupkan PSU, hidupkan papan, kemudian hidupkan hos."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: shut down the host, switch off and unplug the external PSU at the wall, and wear an ESD strap before reseating or swapping the cable. Work near the mains-connected PSU only with qualified supervision. Lesson idea: have students read the markings on several Type-C cables (charge-only, USB 3.x, Thunderbolt/USB4 40 Gbps) and predict which will work. They then test each one, recording LED status, device enumeration and the nvidia-smi link reading or benchmark bandwidth. This teaches them to separate predictions from measured results and shows the cost of tunnelling a PCIe 3.0 x16 card over a 40 Gbps link.",
+    "bm": "Keselamatan dahulu: matikan hos, matikan dan cabut PSU luaran dari soket dinding, dan pakai tali ESD sebelum memasang semula atau menukar kabel. Kerja berhampiran PSU yang bersambung ke sesalur utama hanya dengan penyeliaan pihak bertauliah. Idea pengajaran: minta pelajar membaca tanda pada beberapa kabel Type-C (pengecasan sahaja, USB 3.x, Thunderbolt/USB4 40 Gbps) dan meramal kabel mana yang akan berfungsi. Kemudian mereka menguji setiap kabel dan merekod status LED, pengesanan peranti serta bacaan pautan nvidia-smi atau lebar jalur penanda aras. Ini mengajar mereka membezakan ramalan daripada hasil ukuran sebenar, dan menunjukkan kesan menyalurkan kad PCIe 3.0 x16 melalui pautan 40 Gbps."
+  }
+}

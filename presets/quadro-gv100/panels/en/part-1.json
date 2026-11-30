@@ -1,0 +1,67 @@
+{
+  "role": {
+    "en": "The radial blower fan pulls air in through its round intake, pushes it across the GPU heatsink fins under the shroud, and exhausts the hot air out through the vents in the mounting bracket.",
+    "bm": "Kipas peniup jejarian menyedut udara melalui salur masuk bulatnya, menolaknya merentasi sirip sink haba GPU di bawah penutup, dan membuang udara panas keluar melalui lubang pada pendakap pemasangan."
+  },
+  "specs": [
+    [
+      "Cooler type",
+      "Jenis penyejuk",
+      "Radial (centrifugal) blower, active cooling"
+    ],
+    [
+      "Airflow path",
+      "Laluan aliran udara",
+      "Intake at fan face → along heatsink under shroud → exhaust through bracket vents"
+    ],
+    [
+      "Heat load to remove",
+      "Beban haba untuk disingkirkan",
+      "Up to about 250 W (assumed GV100 maximum board power)"
+    ],
+    [
+      "Card form factor",
+      "Faktor bentuk kad",
+      "Full height, dual slot, about 10.5 in long (assumed GV100)"
+    ],
+    [
+      "Fan speed control",
+      "Kawalan kelajuan kipas",
+      "Automatic, set by the card firmware and driver according to GPU temperature"
+    ],
+    [
+      "Fan connector / rating",
+      "Penyambung / kadaran kipas",
+      "Not visible in this photo. Check under the shroud only with the card de-energised and by a qualified technician."
+    ],
+    [
+      "Monitoring",
+      "Pemantauan",
+      "Fan % and GPU temperature can be read with nvidia-smi or the NVIDIA control software"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: before any inspection, switch off and unplug the external ATX PSU and the host at the wall, wear an ESD wrist strap, let the heatsink cool, and work under qualified supervision.",
+      "Dust clogging the intake or heatsink fins causes high temperatures, a loud fan and clock throttling.",
+      "Bearing wear causes grinding, rattling or whining noise, especially at start-up. This is a likely cause, to be confirmed by spinning the fan by hand when the card is powered off.",
+      "Fan does not spin, giving fast overheating or shutdown under load. Possible causes are a failed motor, a loose internal fan cable, or the card not being powered (check the 8-pin lead).",
+      "Blocked intake or exhaust on an open-frame riser, for example from cables lying against the fan or the bracket vents facing a wall.",
+      "Fan speed reported as 0% or erratic in software, which may be a sensor or driver issue. Compare the software reading with what you observe before concluding.",
+      "Cracked or unbalanced impeller blades cause vibration and noise."
+    ],
+    "bm": [
+      "Keselamatan dahulu: sebelum sebarang pemeriksaan, matikan dan cabut PSU ATX luaran serta komputer hos dari soket dinding, pakai tali pergelangan ESD, biarkan sink haba sejuk, dan bekerja di bawah penyeliaan orang yang bertauliah.",
+      "Habuk menyumbat salur masuk atau sirip sink haba menyebabkan suhu tinggi, kipas bising dan pendikitan jam (throttling).",
+      "Haus galas menyebabkan bunyi mengisar, bergegar atau berdengung, terutamanya semasa mula dihidupkan. Ini punca berkemungkinan, yang perlu disahkan dengan memusing kipas menggunakan tangan semasa kad tidak berkuasa.",
+      "Kipas tidak berputar, menyebabkan kad cepat terlampau panas atau mati semasa beban. Punca yang mungkin ialah motor rosak, kabel kipas dalaman longgar, atau kad tidak menerima kuasa (periksa kabel 8-pin).",
+      "Salur masuk atau ekzos terhalang pada riser rangka terbuka, contohnya kabel terletak rapat pada kipas atau lubang pendakap menghadap dinding.",
+      "Kelajuan kipas dilaporkan 0% atau tidak menentu dalam perisian, mungkin disebabkan masalah sensor atau pemacu. Bandingkan bacaan perisian dengan pemerhatian sebenar sebelum membuat kesimpulan.",
+      "Bilah pendesak retak atau tidak seimbang menyebabkan gegaran dan bunyi bising."
+    ]
+  },
+  "tip": {
+    "en": "Have students hold a strip of tissue at the fan intake and at the bracket vents (card powered by the supervisor, hands kept clear of the fan) to visualise the airflow path. Then run a GPU load while logging temperature and fan % with nvidia-smi. Repeat with a clean versus a partly obstructed intake, and graph the results so they learn from measured data, not assumptions.",
+    "bm": "Minta pelajar memegang secebis tisu di salur masuk kipas dan di lubang pendakap (kad dihidupkan oleh penyelia, tangan dijauhkan daripada kipas) untuk menggambarkan laluan aliran udara. Kemudian jalankan beban GPU sambil merekod suhu dan peratus kipas dengan nvidia-smi. Ulang dengan salur masuk yang bersih berbanding separa terhalang, dan plot graf keputusan supaya pelajar belajar daripada data yang diukur, bukan andaian."
+  }
+}

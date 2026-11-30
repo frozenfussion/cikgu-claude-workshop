@@ -1,0 +1,121 @@
+{
+  "title": {
+    "en": "Fault-finding and commissioning plan for an NVIDIA Quadro GPU (likely GV100, unverified) on an ADT-Link eGPU adapter (likely UT3G, unverified). No specific fault is visible in the photo, so this plan targets the most common eGPU problems: GPU not detected, no display, crashes or overheating.",
+    "bm": "Pelan mencari kerosakan dan pentauliahan untuk GPU NVIDIA Quadro (berkemungkinan GV100, belum disahkan) pada penyesuai eGPU ADT-Link (berkemungkinan UT3G, belum disahkan). Tiada kerosakan khusus yang kelihatan dalam foto, jadi pelan ini menyasarkan masalah eGPU yang paling biasa: GPU tidak dikesan, tiada paparan, crash atau terlalu panas."
+  },
+  "time": 90,
+  "level": {
+    "en": "Intermediate. Suitable for a TVET computer/electronics technician working under a qualified supervisor because an external mains-powered ATX PSU is involved.",
+    "bm": "Pertengahan. Sesuai untuk juruteknik komputer/elektronik TVET yang bekerja di bawah penyeliaan orang berkelayakan kerana melibatkan PSU ATX luaran yang dikuasakan oleh bekalan utama (mains)."
+  },
+  "tools": {
+    "en": [
+      "ESD wrist strap and grounded ESD mat",
+      "Safety glasses",
+      "Torch or inspection light and magnifier",
+      "Phillips screwdriver (for bracket/thumbscrews if needed)",
+      "ATX PSU tester (plugs into the PSU's low-voltage DC output connectors only)",
+      "Digital multimeter (CAT-rated, for low-voltage DC checks only)",
+      "Genuine PCIe 8-pin (6+2) GPU power cable from the PSU (not an EPS/CPU 8-pin)",
+      "ATX PSU of adequate rating, suggested 550 W or more, quality brand (sizing is an inference from the GV100's 250 W max board power plus margin)",
+      "Certified Thunderbolt 3/4 or USB4 40 Gbps cable, short (0.5 m or less recommended)",
+      "Host computer with a TB3/TB4/USB4 port running Windows 10/11 or Linux",
+      "DisplayPort cable and monitor",
+      "Official NVIDIA RTX/Quadro enterprise driver (from nvidia.com)",
+      "Monitoring software: nvidia-smi, GPU-Z (Windows) or lspci (Linux)",
+      "Stable GPU stand or support bracket",
+      "Notebook or job sheet for recording observations and readings"
+    ],
+    "bm": [
+      "Tali pergelangan ESD dan tikar ESD yang dibumikan",
+      "Cermin mata keselamatan",
+      "Lampu suluh atau lampu pemeriksaan dan kanta pembesar",
+      "Pemutar skru Phillips (untuk braket/skru ibu jari jika perlu)",
+      "Penguji PSU ATX (dipasang pada penyambung output DC voltan rendah PSU sahaja)",
+      "Multimeter digital (berkadar CAT, untuk semakan DC voltan rendah sahaja)",
+      "Kabel kuasa GPU PCIe 8-pin (6+2) tulen dari PSU (bukan EPS/CPU 8-pin)",
+      "PSU ATX berkadar mencukupi, cadangan 550 W atau lebih, jenama berkualiti (saiz ini ialah inferens daripada kuasa maksimum GV100 250 W ditambah margin)",
+      "Kabel Thunderbolt 3/4 atau USB4 40 Gbps yang diperakui, pendek (disyorkan 0.5 m atau kurang)",
+      "Komputer hos dengan port TB3/TB4/USB4 yang menjalankan Windows 10/11 atau Linux",
+      "Kabel DisplayPort dan monitor",
+      "Pemacu (driver) rasmi NVIDIA RTX/Quadro enterprise (dari nvidia.com)",
+      "Perisian pemantauan: nvidia-smi, GPU-Z (Windows) atau lspci (Linux)",
+      "Dirian atau braket sokongan GPU yang stabil",
+      "Buku nota atau lembaran kerja untuk merekod pemerhatian dan bacaan"
+    ]
+  },
+  "safety": {
+    "en": "SAFETY FIRST: Before touching anything, switch off the host computer and the external ATX PSU, then unplug the PSU from the wall socket and wait at least 1 minute. Wear an ESD wrist strap on a grounded mat and safety glasses. A qualified supervisor must be present for any work near the PSU because it is connected to mains. NEVER open the PSU casing and NEVER work on live mains. Only measure low-voltage DC on the PSU's output connectors using a PSU tester, under supervision. Do not connect or disconnect the Thunderbolt/USB4 cable while the adapter is powered (3 green LEDs) or while software is running. Let the GPU heatsink cool before touching it. Keep fingers, cables and cable ties away from the blower fan when powered. Stop immediately if you smell burning, see smoke, or hear arcing.",
+    "bm": "KESELAMATAN DAHULU: Sebelum menyentuh apa-apa, matikan komputer hos dan PSU ATX luaran, kemudian cabut palam PSU dari soket dinding dan tunggu sekurang-kurangnya 1 minit. Pakai tali pergelangan ESD di atas tikar yang dibumikan dan cermin mata keselamatan. Penyelia berkelayakan mesti hadir untuk sebarang kerja berhampiran PSU kerana ia disambungkan ke bekalan utama (mains). JANGAN SEKALI-KALI membuka casing PSU dan JANGAN SEKALI-KALI bekerja pada mains yang hidup. Ukur hanya DC voltan rendah pada penyambung output PSU menggunakan penguji PSU, di bawah penyeliaan. Jangan pasang atau cabut kabel Thunderbolt/USB4 semasa penyesuai dihidupkan (3 LED hijau) atau semasa perisian sedang berjalan. Biarkan sink haba GPU sejuk sebelum menyentuhnya. Jauhkan jari, kabel dan pengikat kabel dari kipas blower semasa berkuasa. Hentikan kerja serta-merta jika terhidu bau terbakar, nampak asap atau terdengar percikan (arcing)."
+  },
+  "steps": {
+    "en": [
+      "1. Isolate power: shut down the host, switch off the ATX PSU rocker switch, unplug the PSU from the wall, wait 1 minute. Put on the ESD strap and safety glasses. Confirm the supervisor is present.",
+      "2. Define the symptom: ask the user and record exactly what happens (GPU not detected, no display, fan not spinning, crashes under load, overheating, error codes). The photo shows no visible fault, so do not assume one.",
+      "3. Verify identification: read the label on the back of the card and the silkscreen part number on the adapter. Record them. The readings 'GV100' and 'UT3G' are probable but not certain; ADT-Link makes similar boards (e.g. R43SG-TB3, UT4G) with different settings.",
+      "4. Visual inspection (de-energised): check the card is fully and squarely seated in the adapter's PCIe slot, the bracket thumbscrews are tight, and the card is supported so it does not lever the slot. Look for bent/burnt slot pins, damaged cable insulation, melted connectors or debris in the cooler.",
+      "5. Mechanical/thermal check: spin the blower fan gently by hand (unpowered) and confirm it turns freely and quietly. Make sure the fan intake and the exhaust at the bracket end are not blocked by cables or the desk edge.",
+      "6. Card power check: confirm the GPU's auxiliary power socket (not clearly visible in the photo) is connected with a genuine PCIe 8-pin (6+2) cable from the PSU, fully latched. Do NOT use an EPS/CPU 8-pin cable. Per NVIDIA's quick start guide, a single 6-pin is not recommended; use an 8-pin, or the 8-pin-to-dual-6-pin adapter if needed.",
+      "7. Adapter power check: confirm the ATX 24-pin connector to the ADT-Link board is fully seated and latched.",
+      "8. PSU suitability: read the PSU label. GV100 max board power is 250 W (NVIDIA datasheet). A 220 W brick such as the Dell DA-2 is not sufficient. Choose a quality ATX PSU with adequate 12 V capacity and margin (suggested 550 W or more; this is an engineering estimate).",
+      "9. Optional PSU output check (supervised): with the GPU and adapter disconnected, plug the PSU tester into the 24-pin and PCIe 8-pin output connectors, then power the PSU from the wall. Record the 12 V, 5 V and 3.3 V readings. Switch off and unplug again before reconnecting anything.",
+      "10. Adapter settings: check the board's switches and jumper against the ADT-Link manual for your exact model. Record their positions. Do not change settings by guessing.",
+      "11. Host check: confirm the host port is genuine Thunderbolt 3/4 or USB4 (lightning or USB4 logo, or the laptop specification). A normal USB-C port will not work. Confirm the OS is Windows or Linux; macOS does not support NVIDIA cards on this adapter according to ADT-Link. Update host BIOS and Thunderbolt firmware/driver if available.",
+      "12. Connect the certified TB/USB4 cable between the adapter and the host while everything is off. Connect the monitor to one of the card's DisplayPort outputs.",
+      "13. Power-on sequence (user-reported method, not a manufacturer instruction): plug in and switch on the PSU, switch on the adapter board, wait for 3 solid green LEDs, then power on the host.",
+      "14. If not all 3 LEDs are solid green: record which LEDs are lit, power down and isolate, reseat the cable, then try another certified cable and another TB/USB4 port. Repeat step 13. Record each result.",
+      "15. Check enumeration: in Windows Device Manager (Display adapters) or with 'lspci | grep -i nvidia' in Linux, confirm the Quadro is listed. Authorise the device in the Thunderbolt control software if prompted.",
+      "16. Install or clean-reinstall the official NVIDIA RTX/Quadro enterprise driver for this card and OS. Reboot (keeping the eGPU connected) and recheck the device status for errors.",
+      "17. Run nvidia-smi and record the card name, temperature, power draw, fan speed and PCIe link (generation/width). Expect a narrower link than a desktop x16 slot. This is an inference from the specifications; record the measured value.",
+      "18. Thermal and stability load test: run a GPU benchmark or stress test for 15–30 minutes while monitoring temperature, clocks, power and fan speed. Watch for crashes, artefacts or throttling.",
+      "19. Isolate the fault if the problem persists: with power isolated, test the card in a known-good desktop PCIe x16 slot (with correct 8-pin power), and/or test a known-good GPU on the adapter. This separates a card fault from an adapter, cable, PSU or host fault. Record which combination fails.",
+      "20. Document the findings: record the symptom, measurements, LED states, the likely cause and the verified cause separately, then report to the supervisor. Refer suspected PSU faults to a qualified person or replace the unit; do not open it."
+    ],
+    "bm": [
+      "1. Asingkan kuasa: matikan hos, tutup suis rocker PSU ATX, cabut palam PSU dari dinding, tunggu 1 minit. Pakai tali ESD dan cermin mata keselamatan. Pastikan penyelia hadir.",
+      "2. Tentukan simptom: tanya pengguna dan rekod dengan tepat apa yang berlaku (GPU tidak dikesan, tiada paparan, kipas tidak berputar, crash semasa beban, terlalu panas, kod ralat). Foto tidak menunjukkan kerosakan yang jelas, jadi jangan andaikan ada kerosakan.",
+      "3. Sahkan pengenalan: baca label di belakang kad dan nombor bahagian silkscreen pada penyesuai. Rekodkan. Bacaan 'GV100' dan 'UT3G' berkemungkinan tetapi belum pasti; ADT-Link mengeluarkan papan serupa (cth. R43SG-TB3, UT4G) dengan tetapan berbeza.",
+      "4. Pemeriksaan visual (tanpa tenaga): pastikan kad duduk sepenuhnya dan lurus dalam slot PCIe penyesuai, skru ibu jari braket ketat, dan kad disokong supaya tidak menuas slot. Cari pin slot yang bengkok atau terbakar, penebat kabel rosak, penyambung cair atau serpihan dalam penyejuk.",
+      "5. Semakan mekanikal/terma: putar kipas blower perlahan dengan tangan (tanpa kuasa) dan pastikan ia berputar bebas dan senyap. Pastikan saluran masuk kipas dan saluran keluar di hujung braket tidak dihalang oleh kabel atau tepi meja.",
+      "6. Semakan kuasa kad: pastikan soket kuasa tambahan GPU (tidak jelas dalam foto) disambung dengan kabel PCIe 8-pin (6+2) tulen dari PSU dan terkunci sepenuhnya. JANGAN guna kabel EPS/CPU 8-pin. Menurut panduan permulaan pantas NVIDIA, satu 6-pin sahaja tidak disyorkan; guna 8-pin, atau penyesuai 8-pin ke dwi 6-pin jika perlu.",
+      "7. Semakan kuasa penyesuai: pastikan penyambung ATX 24-pin ke papan ADT-Link duduk sepenuhnya dan terkunci.",
+      "8. Kesesuaian PSU: baca label PSU. Kuasa maksimum GV100 ialah 250 W (datasheet NVIDIA). Bekalan 220 W seperti Dell DA-2 tidak mencukupi. Pilih PSU ATX berkualiti dengan kapasiti 12 V dan margin yang mencukupi (cadangan 550 W atau lebih; ini ialah anggaran kejuruteraan).",
+      "9. Semakan output PSU pilihan (diselia): dengan GPU dan penyesuai dicabut, pasang penguji PSU pada penyambung output 24-pin dan PCIe 8-pin, kemudian hidupkan PSU dari dinding. Rekod bacaan 12 V, 5 V dan 3.3 V. Matikan dan cabut palam semula sebelum menyambung apa-apa.",
+      "10. Tetapan penyesuai: semak suis dan jumper papan berdasarkan manual ADT-Link untuk model anda yang tepat. Rekod kedudukannya. Jangan ubah tetapan secara meneka.",
+      "11. Semakan hos: pastikan port hos ialah Thunderbolt 3/4 atau USB4 tulen (logo kilat atau USB4, atau spesifikasi komputer riba). Port USB-C biasa tidak akan berfungsi. Pastikan OS ialah Windows atau Linux; macOS tidak menyokong kad NVIDIA pada penyesuai ini menurut ADT-Link. Kemas kini BIOS hos dan firmware/pemacu Thunderbolt jika ada.",
+      "12. Sambungkan kabel TB/USB4 yang diperakui antara penyesuai dan hos semasa semuanya dimatikan. Sambungkan monitor ke salah satu output DisplayPort pada kad.",
+      "13. Urutan menghidupkan kuasa (kaedah laporan pengguna, bukan arahan pengeluar): pasang palam dan hidupkan PSU, hidupkan papan penyesuai, tunggu 3 LED hijau menyala tetap, kemudian hidupkan hos.",
+      "14. Jika tidak semua 3 LED hijau menyala tetap: rekod LED mana yang menyala, matikan dan asingkan kuasa, pasang semula kabel, kemudian cuba kabel lain yang diperakui dan port TB/USB4 lain. Ulang langkah 13. Rekod setiap keputusan.",
+      "15. Semak enumerasi: dalam Windows Device Manager (Display adapters) atau dengan 'lspci | grep -i nvidia' di Linux, pastikan Quadro disenaraikan. Benarkan peranti dalam perisian kawalan Thunderbolt jika diminta.",
+      "16. Pasang atau pasang semula secara bersih pemacu rasmi NVIDIA RTX/Quadro enterprise untuk kad dan OS ini. But semula (dengan eGPU kekal disambung) dan semak semula status peranti untuk ralat.",
+      "17. Jalankan nvidia-smi dan rekod nama kad, suhu, penggunaan kuasa, kelajuan kipas dan pautan PCIe (generasi/lebar). Jangkakan pautan yang lebih sempit berbanding slot desktop x16. Ini ialah inferens daripada spesifikasi; rekod nilai yang diukur.",
+      "18. Ujian beban terma dan kestabilan: jalankan benchmark atau ujian tekanan GPU selama 15–30 minit sambil memantau suhu, kelajuan jam, kuasa dan kelajuan kipas. Perhatikan crash, artifak atau throttling.",
+      "19. Asingkan kerosakan jika masalah berterusan: dengan kuasa diasingkan, uji kad dalam slot PCIe x16 desktop yang diketahui baik (dengan kuasa 8-pin yang betul), dan/atau uji GPU yang diketahui baik pada penyesuai. Ini memisahkan kerosakan kad daripada kerosakan penyesuai, kabel, PSU atau hos. Rekod gabungan mana yang gagal.",
+      "20. Dokumentasikan dapatan: rekod simptom, ukuran, keadaan LED, punca berkemungkinan dan punca yang disahkan secara berasingan, kemudian laporkan kepada penyelia. Rujuk kerosakan PSU yang disyaki kepada orang berkelayakan atau gantikan unit; jangan buka PSU."
+    ]
+  },
+  "tests": {
+    "en": [
+      "The ADT-Link board shows 3 solid green LEDs after the correct power-on sequence, repeated over at least 3 power cycles.",
+      "The GPU appears in Device Manager or lspci with the correct name (matching the card label) and no error status (e.g. no Code 43 in Windows).",
+      "nvidia-smi reports the card correctly, and the PCIe link generation/width is recorded and compared against the expected adapter limit.",
+      "PSU tester readings (if taken) are within ATX tolerance: +12 V 11.4–12.6 V, +5 V 4.75–5.25 V, +3.3 V 3.14–3.47 V.",
+      "A 15–30 minute stress test completes with no crash, no visual artefacts, no driver reset, and no Xid errors in the Linux kernel log or Windows Event Viewer.",
+      "The GPU temperature stabilises below the throttle point during load, the fan speed rises with load, and hot air exits freely at the bracket end.",
+      "The DisplayPort output gives a stable image at native resolution with no dropouts.",
+      "The cable connectors show no heat, discolouration or burning smell after the load test (check only after full power isolation).",
+      "If a swap test was done, results show clearly whether the card or the adapter, cable, PSU or host was the faulty element, and this is recorded as a verified result."
+    ],
+    "bm": [
+      "Papan ADT-Link menunjukkan 3 LED hijau menyala tetap selepas urutan menghidupkan kuasa yang betul, berulang sekurang-kurangnya 3 kitaran kuasa.",
+      "GPU muncul dalam Device Manager atau lspci dengan nama yang betul (sepadan dengan label kad) dan tiada status ralat (cth. tiada Code 43 dalam Windows).",
+      "nvidia-smi melaporkan kad dengan betul, dan generasi/lebar pautan PCIe direkod serta dibandingkan dengan had penyesuai yang dijangka.",
+      "Bacaan penguji PSU (jika diambil) berada dalam toleransi ATX: +12 V 11.4–12.6 V, +5 V 4.75–5.25 V, +3.3 V 3.14–3.47 V.",
+      "Ujian tekanan 15–30 minit selesai tanpa crash, tanpa artifak visual, tanpa reset pemacu, dan tanpa ralat Xid dalam log kernel Linux atau Windows Event Viewer.",
+      "Suhu GPU stabil di bawah titik throttling semasa beban, kelajuan kipas meningkat mengikut beban, dan udara panas keluar dengan bebas di hujung braket.",
+      "Output DisplayPort memberikan imej stabil pada resolusi asal tanpa gangguan.",
+      "Penyambung kabel tidak panas, tidak berubah warna dan tiada bau terbakar selepas ujian beban (semak hanya selepas pengasingan kuasa sepenuhnya).",
+      "Jika ujian tukar ganti dilakukan, keputusan menunjukkan dengan jelas sama ada kad atau penyesuai, kabel, PSU atau hos yang rosak, dan ini direkod sebagai keputusan yang disahkan."
+    ]
+  }
+}

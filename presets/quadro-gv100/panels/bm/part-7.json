@@ -1,0 +1,96 @@
+{
+  "role": {
+    "en": "Carries +12 V DC power from the external ATX PSU to the GPU's auxiliary power socket, supplying the load that the PCIe slot alone cannot. Yellow wires are +12 V and black wires are ground (return).",
+    "bm": "Membawa kuasa +12 V DC daripada PSU ATX luaran ke soket kuasa tambahan GPU, untuk membekalkan beban yang tidak dapat ditampung oleh slot PCIe sahaja. Wayar kuning ialah +12 V dan wayar hitam ialah bumi (laluan balik)."
+  },
+  "specs": [
+    [
+      "Wire colour code",
+      "Kod warna wayar",
+      "Yellow = +12 V, Black = COM/ground (ATX convention)"
+    ],
+    [
+      "Voltage",
+      "Voltan",
+      "+12 V DC nominal (ATX tolerance ±5%, about 11.4–12.6 V)"
+    ],
+    [
+      "Connector type (GV100 requirement)",
+      "Jenis penyambung (keperluan GV100)",
+      "1× PCIe 8-pin (6+2) auxiliary power, per NVIDIA quick start guide"
+    ],
+    [
+      "PCIe 8-pin rated power",
+      "Kuasa berkadar PCIe 8-pin",
+      "150 W (PCIe CEM specification)"
+    ],
+    [
+      "PCIe 6-pin rated power",
+      "Kuasa berkadar PCIe 6-pin",
+      "75 W. NVIDIA does not recommend a single 6-pin for GV100."
+    ],
+    [
+      "PCIe slot power",
+      "Kuasa slot PCIe",
+      "Up to 75 W, supplied here through the adapter board via the ATX 24-pin"
+    ],
+    [
+      "Card maximum power",
+      "Kuasa maksimum kad",
+      "250 W (GV100 datasheet; assumed model)"
+    ],
+    [
+      "8-pin PCIe pinout",
+      "Susunan pin PCIe 8-pin",
+      "3× +12 V, 5× ground (2 of these are sense grounds)"
+    ],
+    [
+      "Typical wire gauge",
+      "Saiz wayar tipikal",
+      "18 AWG (some PSUs use 16 AWG). Check the PSU markings."
+    ],
+    [
+      "Connector family",
+      "Keluarga penyambung",
+      "Mini-Fit Jr style, 4.2 mm pitch, keyed"
+    ],
+    [
+      "Adapter fallback",
+      "Pilihan adapter",
+      "Use an 8-pin to dual 6-pin adapter only if the PSU has no native 8-pin (NVIDIA QSG)"
+    ],
+    [
+      "Not interchangeable with",
+      "Tidak boleh ditukar dengan",
+      "CPU EPS 8-pin: different keying and +12 V on the opposite side"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Connector not fully latched. This causes high contact resistance, heating, and GPU shutdowns or crashes under load.",
+      "Melted or browned pins or housing from overcurrent or poor contact. Replace the cable and inspect the card socket.",
+      "Only a 6-pin, or a Molex-to-PCIe adapter, is used. This gives insufficient current capacity for a 250 W card.",
+      "One daisy-chained or split cable is overloaded when it feeds several devices.",
+      "A modular PSU cable is used from a different brand or model. Pinouts differ and can apply 12 V to the wrong pins and damage the hardware.",
+      "A CPU EPS 8-pin is forced into the GPU socket, which risks a short circuit.",
+      "Insulation is damaged or pinched on sharp edges of the open-frame setup.",
+      "Terminals are backed out of the housing (pushed back), causing an intermittent connection.",
+      "The PSU is underrated. An external brick below about 300 W cannot handle the card plus the adapter, so the PSU trips or the voltage sags. This is a likely cause and must be verified by measurement."
+    ],
+    "bm": [
+      "Penyambung tidak dikunci sepenuhnya. Ini menyebabkan rintangan sentuhan tinggi, panas, dan GPU mati atau crash semasa beban.",
+      "Pin atau housing cair atau berwarna perang akibat arus lebih atau sentuhan lemah. Ganti kabel dan periksa soket kad.",
+      "Hanya 6-pin, atau adapter Molex-ke-PCIe, digunakan. Kapasiti arus tidak mencukupi untuk kad 250 W.",
+      "Satu kabel daisy-chain atau splitter terlebih beban apabila membekalkan beberapa peranti.",
+      "Kabel PSU modular daripada jenama atau model lain digunakan. Susunan pin berbeza dan boleh membekalkan 12 V ke pin yang salah serta merosakkan perkakasan.",
+      "EPS 8-pin CPU dipaksa masuk ke soket GPU, yang berisiko litar pintas.",
+      "Penebat rosak atau tersepit pada bucu tajam susunan bingkai terbuka.",
+      "Terminal tertolak keluar dari housing (back-out), menyebabkan sambungan terputus-putus.",
+      "PSU berkadar rendah. Brick luaran di bawah kira-kira 300 W tidak mampu menampung kad dan adapter, jadi PSU trip atau voltan jatuh. Ini punca berkemungkinan dan mesti disahkan dengan pengukuran."
+    ]
+  },
+  "tip": {
+    "en": "Start every session with the PSU and host switched off and unplugged at the wall, with ESD protection worn and a qualified supervisor present. Never open the PSU. With everything de-energised, have trainees identify the yellow (+12 V) and black (ground) wires. They should compare the PCIe 8-pin and EPS 8-pin keying side by side and inspect the pins for discolouration. Then do a power budget exercise: 75 W (slot) + 150 W (8-pin) ≥ 250 W card, and then size the PSU with a 20–30% margin. Any 12 V reading under load must be taken by a qualified person using proper back-probing, never on mains-side parts. Record it as a verified measurement, separate from suspected causes.",
+    "bm": "Mulakan setiap sesi dengan PSU dan hos dimatikan serta dicabut di soket dinding, perlindungan ESD dipakai dan penyelia berkelayakan hadir. Jangan sekali-kali membuka PSU. Dalam keadaan semua peralatan dinyahtenagakan, minta pelatih mengenal pasti wayar kuning (+12 V) dan hitam (bumi). Mereka perlu membandingkan kekunci PCIe 8-pin dan EPS 8-pin secara bersebelahan, dan memeriksa pin untuk perubahan warna. Kemudian buat latihan bajet kuasa: 75 W (slot) + 150 W (8-pin) ≥ 250 W kad, dan seterusnya pilih saiz PSU dengan margin 20–30%. Sebarang bacaan 12 V semasa beban mesti diambil oleh orang berkelayakan menggunakan kaedah back-probing yang betul, bukan pada bahagian sisi mains. Catat sebagai pengukuran disahkan, berasingan daripada punca yang disyaki."
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "role": {
+    "en": "These yellow (+12 V) and black (ground) leads carry auxiliary 12 V power from the external ATX power supply to the GPU's PCIe power connector. They supply the extra current that the PCIe slot alone cannot provide.",
+    "bm": "Wayar kuning (+12 V) dan hitam (bumi) ini membawa kuasa tambahan 12 V daripada bekalan kuasa ATX luaran ke penyambung kuasa PCIe pada GPU. Ia membekalkan arus tambahan yang tidak dapat diberikan oleh slot PCIe sahaja."
+  },
+  "specs": [
+    [
+      "Nominal voltage",
+      "Voltan nominal",
+      "+12 V DC (ATX standard tolerance about ±5%, roughly 11.4–12.6 V)"
+    ],
+    [
+      "Wire colour code",
+      "Kod warna wayar",
+      "Yellow = +12 V, Black = Ground (COM)"
+    ],
+    [
+      "Connector type (expected)",
+      "Jenis penyambung (dijangka)",
+      "PCIe 8-pin (often 6+2) auxiliary power connector; the connector type is not clearly visible in the photo"
+    ],
+    [
+      "PCIe 8-pin rated power",
+      "Kuasa kadaran PCIe 8-pin",
+      "150 W per connector (PCIe specification)"
+    ],
+    [
+      "PCIe x16 slot power",
+      "Kuasa slot PCIe x16",
+      "Up to 75 W, supplied here through the adapter board's ATX feed"
+    ],
+    [
+      "GPU maximum power (assumed GV100)",
+      "Kuasa maksimum GPU (andaian GV100)",
+      "250 W"
+    ],
+    [
+      "Approx. 12 V current at 150 W",
+      "Anggaran arus 12 V pada 150 W",
+      "About 12.5 A, shared across three +12 V conductors (about 4.2 A each)"
+    ],
+    [
+      "Typical wire gauge",
+      "Saiz wayar lazim",
+      "Typically 18 AWG, sometimes 16 AWG; check the cable marking"
+    ],
+    [
+      "Unsuitable supply example",
+      "Contoh bekalan tidak sesuai",
+      "Dell DA-2 12 V/18 A (220 W) is below the 250 W card maximum"
+    ],
+    [
+      "Manufacturer guidance (GV100)",
+      "Panduan pengeluar (GV100)",
+      "Use a genuine 8-pin lead or an 8-pin to dual 6-pin adapter; do not use a single 6-pin"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Loose or partly seated 8-pin plug: the card may not be detected, the fan may not spin, or the system may crash under load.",
+      "Overheated, melted or discoloured connector pins caused by high contact resistance from poor seating or worn terminals.",
+      "Using a CPU/EPS 8-pin lead instead of a PCIe 8-pin lead: the pinouts differ and can cause a short or damage. Never force the plug.",
+      "Undersized PSU or adapter (for example, 220 W): shutdowns, resets or throttling when the GPU is under load.",
+      "Daisy-chained pigtail leads or cheap splitters overloading a single cable run, causing heat and voltage drop.",
+      "Damaged insulation from sharp edges or crushing in a messy bench layout, creating a risk of a short to ground.",
+      "Single 6-pin lead fitted to an 8-pin socket (where it fits mechanically), which is not recommended by NVIDIA and gives an insufficient power rating.",
+      "Voltage sag on the 12 V rail under load. This is a likely cause only and must be confirmed by measurement."
+    ],
+    "bm": [
+      "Palam 8-pin longgar atau tidak dimasukkan sepenuhnya: kad mungkin tidak dikesan, kipas mungkin tidak berputar, atau sistem mungkin tergendala semasa beban.",
+      "Pin penyambung terlalu panas, cair atau berubah warna akibat rintangan sentuhan tinggi daripada pemasangan yang tidak kemas atau terminal yang haus.",
+      "Menggunakan kabel CPU/EPS 8-pin dan bukan PCIe 8-pin: susunan pin berbeza dan boleh menyebabkan litar pintas atau kerosakan. Jangan sekali-kali memaksa palam.",
+      "PSU atau penyesuai terlalu kecil (contohnya 220 W): sistem padam, set semula atau kadar berkurang (throttling) apabila GPU dibebankan.",
+      "Kabel pigtail bersiri atau pemisah murah membebankan satu laluan kabel, menyebabkan haba dan susutan voltan.",
+      "Penebat rosak akibat bucu tajam atau tersepit di meja kerja yang bersepah, berisiko litar pintas ke bumi.",
+      "Kabel 6-pin tunggal dipasang pada soket 8-pin (jika muat secara mekanikal), yang tidak disyorkan oleh NVIDIA dan memberikan kadaran kuasa yang tidak mencukupi.",
+      "Voltan rel 12 V menurun semasa beban. Ini hanya punca yang mungkin dan mesti disahkan melalui pengukuran."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: switch off and unplug the ATX PSU and the host at the wall, wear an ESD strap, and work under qualified supervision near the mains-fed PSU. Never open the PSU. With everything de-energised, have students identify the PCIe 8-pin versus EPS 8-pin keying and pinout, inspect the pins for discolouration, and calculate the power budget (75 W slot + 150 W 8-pin compared with the 250 W card maximum, plus margin). Any 12 V measurement under load should be taken only by a qualified person at the PSU's designated test points, following lab procedure. Record the reading as a verified measurement, separate from the suspected causes.",
+    "bm": "Keselamatan dahulu: matikan dan cabut PSU ATX serta komputer hos dari soket dinding, pakai tali ESD, dan bekerja di bawah penyeliaan orang yang berkelayakan berhampiran PSU yang disambung ke sesalur utama. Jangan sekali-kali membuka PSU. Semasa semua peralatan tidak bertenaga, minta pelajar mengenal pasti perbezaan kunci dan susunan pin PCIe 8-pin berbanding EPS 8-pin, memeriksa pin untuk perubahan warna, dan mengira bajet kuasa (slot 75 W + 8-pin 150 W berbanding maksimum kad 250 W, serta margin). Sebarang pengukuran 12 V semasa beban hanya boleh dibuat oleh orang yang berkelayakan di titik ujian PSU yang ditetapkan, mengikut prosedur makmal. Rekodkan bacaan sebagai pengukuran yang disahkan, berasingan daripada punca yang disyaki."
+  }
+}

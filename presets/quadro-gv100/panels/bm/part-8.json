@@ -1,0 +1,67 @@
+{
+  "role": {
+    "en": "Carries the high-speed PCIe data link, tunnelled over Thunderbolt/USB4, between the host computer and the ADT-Link adapter. This lets the external GPU work as if it were in a PCIe slot.",
+    "bm": "Membawa pautan data PCIe berkelajuan tinggi, yang di-tunnel melalui Thunderbolt/USB4, antara komputer hos dan papan penyesuai ADT-Link. Ini membolehkan GPU luaran berfungsi seolah-olah dipasang dalam slot PCIe."
+  },
+  "specs": [
+    [
+      "Host interface",
+      "Antara muka hos",
+      "USB-C: Thunderbolt 3 / Thunderbolt 4 / USB4, if the board is a UT3G. Plain USB ports are not supported."
+    ],
+    [
+      "Maximum link bandwidth",
+      "Lebar jalur pautan maksimum",
+      "Up to 40 Gbps (manufacturer claim; not measured on this setup)"
+    ],
+    [
+      "Adapter-side PCIe link",
+      "Pautan PCIe di sisi penyesuai",
+      "PCIe 4.0 x4. The card itself supports PCIe 3.0 x16, so it runs narrower here."
+    ],
+    [
+      "Cable outer sleeve",
+      "Sarung luar kabel",
+      "Braided (black/red) for abrasion protection. It does not add electrical shielding."
+    ],
+    [
+      "Cable length / rating",
+      "Panjang / kadar kabel",
+      "Not readable from photo. Check the cable marking for a 40 Gbps or Thunderbolt rating."
+    ],
+    [
+      "Hot-plug rule",
+      "Peraturan hot-plug",
+      "Do not plug or unplug while programs are running, or while the dock is powered with 3 green LEDs lit (manufacturer guidance)."
+    ],
+    [
+      "Supported host OS for NVIDIA card",
+      "OS hos disokong untuk kad NVIDIA",
+      "Windows 10/11 or Linux. macOS supports AMD GPUs only on this adapter."
+    ]
+  ],
+  "faults": {
+    "en": [
+      "SAFETY FIRST: before inspecting or reseating anything, shut down the host. Switch off the external ATX PSU and unplug it at the wall. Wear an ESD wrist strap. Work under qualified supervision because the PSU is mains-connected. Never open the PSU.",
+      "GPU not detected: the host port may not be TB3/TB4/USB4, or may not be fully USB4-compliant. Verify the port rating in the host manual before blaming the cable.",
+      "Link drops, crashes or GPU disappearing under load: possible damaged conductors or a loose or worn USB-C plug. Verify by swapping in a known-good certified 40 Gbps cable.",
+      "Reduced bandwidth or link speed: a non-certified or long passive cable may negotiate a lower speed. Compare the link reading in nvidia-smi or the host Thunderbolt utility.",
+      "Kinks or a tight bend radius near the connector strain the internal wires. Look for visible sleeve deformation or plug wobble.",
+      "Crash or data loss caused by hot-plugging while running, or while the board shows 3 green LEDs. This is a procedural fault, not hardware.",
+      "Wrong power-on sequence, making the cable link appear dead. Users report this working order: connect the cable, power the PSU, switch on the board, then boot the host. This is user experience, not a manufacturer instruction."
+    ],
+    "bm": [
+      "KESELAMATAN DAHULU: sebelum memeriksa atau memasang semula apa-apa, matikan hos. Matikan PSU ATX luaran dan cabut palamnya di soket dinding. Pakai tali pergelangan ESD. Bekerja di bawah penyeliaan orang berkelayakan kerana PSU disambung ke bekalan utama (mains). Jangan buka PSU.",
+      "GPU tidak dikesan: port hos mungkin bukan TB3/TB4/USB4, atau tidak patuh sepenuhnya piawaian USB4. Sahkan kadar port dalam manual hos sebelum menyalahkan kabel.",
+      "Pautan terputus, sistem crash atau GPU hilang semasa beban: mungkin konduktor rosak atau palam USB-C longgar/haus. Sahkan dengan menukar kepada kabel 40 Gbps bertauliah yang diketahui baik.",
+      "Lebar jalur atau kelajuan pautan menurun: kabel tidak bertauliah atau kabel pasif yang panjang mungkin berunding pada kelajuan lebih rendah. Bandingkan bacaan pautan dalam nvidia-smi atau utiliti Thunderbolt hos.",
+      "Kabel terlipat atau jejari lentur terlalu ketat berhampiran penyambung boleh menegangkan wayar dalaman. Periksa ubah bentuk sarung atau palam yang bergoyang.",
+      "Crash atau kehilangan data akibat hot-plug semasa program berjalan, atau semasa papan menunjukkan 3 LED hijau. Ini kesalahan prosedur, bukan perkakasan.",
+      "Urutan menghidupkan kuasa yang salah menyebabkan pautan kabel kelihatan mati. Pengguna melaporkan urutan ini berjaya: sambung kabel, hidupkan PSU, hidupkan papan, kemudian hidupkan hos. Ini laporan pengguna, bukan arahan pengeluar."
+    ]
+  },
+  "tip": {
+    "en": "With all equipment isolated and supervised, let students swap the braided cable for a short certified 40 Gbps Thunderbolt/USB4 cable. They then record the negotiated link speed and a simple benchmark for each cable. This shows that the cable is part of the PCIe path, and that conclusions must come from measured readings, not from how the cable looks.",
+    "bm": "Dengan semua peralatan diasingkan kuasanya dan diselia, minta pelajar menukar kabel bertocang kepada kabel Thunderbolt/USB4 40 Gbps bertauliah yang pendek. Kemudian catat kelajuan pautan yang dirundingkan dan satu benchmark ringkas bagi setiap kabel. Ini menunjukkan kabel ialah sebahagian daripada laluan PCIe, dan kesimpulan mesti dibuat berdasarkan bacaan yang diukur, bukan berdasarkan rupa kabel."
+  }
+}

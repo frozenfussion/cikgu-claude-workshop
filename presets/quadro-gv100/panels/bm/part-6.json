@@ -1,0 +1,60 @@
+{
+  "role": {
+    "en": "A small passive finned heatsink that draws heat away from the main controller chip on the adapter board (likely the USB4/Thunderbolt-to-PCIe bridge). This keeps the PCIe link stable during long GPU workloads.",
+    "bm": "Sink haba pasif bersirip kecil yang menyerap dan membuang haba daripada cip pengawal utama pada papan penyesuai (berkemungkinan cip jambatan USB4/Thunderbolt ke PCIe). Ini memastikan pautan PCIe kekal stabil semasa beban GPU yang lama."
+  },
+  "specs": [
+    [
+      "Cooling type",
+      "Jenis penyejukan",
+      "Passive (no fan); relies on natural convection and nearby airflow"
+    ],
+    [
+      "Construction",
+      "Binaan",
+      "Black finned metal block, likely anodised aluminium (material not verified)"
+    ],
+    [
+      "Chip cooled (if UT3G)",
+      "Cip yang disejukkan (jika UT3G)",
+      "Likely ASMedia ASM2464PD USB4/TB to PCIe controller; not visible under heatsink"
+    ],
+    [
+      "Thermal interface",
+      "Antara muka terma",
+      "Not visible; usually a thermal pad or thermal adhesive"
+    ],
+    [
+      "Link handled by chip",
+      "Pautan yang dikendalikan cip",
+      "Up to PCIe 4.0 x4 slot, tunnelled at up to 40 Gbps (per UT3G specs)"
+    ],
+    [
+      "Mounting",
+      "Cara pemasangan",
+      "Not visible; likely adhesive pad or clips, so check before removal"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Controller overheating causes random eGPU disconnects, link drops or the GPU disappearing under load (likely cause; confirm with logs and temperature checks).",
+      "Heatsink loosened or detached because the adhesive or thermal pad has aged or because of knocks to the open-frame board.",
+      "Dried or poorly seated thermal pad giving poor contact, so the chip runs hot even though the heatsink looks fine.",
+      "Fins blocked by dust or covered by cables, reducing natural convection.",
+      "Board placed in a hot, enclosed spot or touching other hot parts, raising ambient temperature around the heatsink.",
+      "Physical damage to nearby SMD parts when someone tries to pry the heatsink off."
+    ],
+    "bm": [
+      "Cip pengawal terlalu panas boleh menyebabkan eGPU terputus secara rawak, pautan jatuh atau GPU hilang semasa beban (punca berkemungkinan; sahkan dengan log dan semakan suhu).",
+      "Sink haba longgar atau tertanggal kerana pelekat atau pad terma sudah lama, atau kerana papan berbingkai terbuka terhentak.",
+      "Pad terma kering atau tidak duduk dengan baik menyebabkan sentuhan lemah, jadi cip tetap panas walaupun sink haba kelihatan elok.",
+      "Sirip tersumbat oleh habuk atau ditutup kabel, lalu mengurangkan perolakan semula jadi.",
+      "Papan diletakkan di tempat panas atau tertutup, atau bersentuhan dengan komponen panas lain, menyebabkan suhu sekeliling sink haba meningkat.",
+      "Komponen SMD berhampiran rosak apabila sink haba cuba diumpil keluar."
+    ]
+  },
+  "tip": {
+    "en": "Safety first: switch off and unplug the external ATX PSU and the host at the wall, wait for parts to cool, wear an ESD wrist strap, and have a qualified supervisor present because the PSU is mains-connected. Never open the PSU. Then run a GPU load test with the power cycle done correctly, and have students touch-check (powered off) or measure with an IR thermometer from a safe distance during the run. Ask them to record heatsink temperature over time together with any disconnects. Compare a run with a small desk fan blowing across the board against a run without it. This turns 'it might be overheating' into a verified measurement and teaches the difference between a likely cause and evidence.",
+    "bm": "Keselamatan dahulu: matikan dan cabut palam PSU ATX luaran dan komputer hos di soket dinding, tunggu komponen sejuk, pakai tali pergelangan ESD, dan pastikan penyelia berkelayakan hadir kerana PSU disambungkan ke bekalan utama. Jangan sekali-kali membuka PSU. Kemudian jalankan ujian beban GPU dengan urutan kuasa yang betul. Minta pelajar mengukur suhu sink haba menggunakan termometer IR dari jarak selamat dan merekodkannya mengikut masa, bersama sebarang kejadian terputus. Bandingkan larian dengan kipas meja kecil yang meniup merentasi papan berbanding larian tanpa kipas. Ini mengubah 'mungkin terlalu panas' kepada ukuran yang disahkan, dan mengajar beza antara punca berkemungkinan dengan bukti."
+  }
+}

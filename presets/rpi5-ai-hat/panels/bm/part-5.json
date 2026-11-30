@@ -1,0 +1,72 @@
+{
+  "role": {
+    "en": "Provides high-speed USB 3.0 (SuperSpeed) connection for fast devices such as SSDs, flash drives and USB cameras. The blue insert marks it as a USB 3.0 port, separate from the black USB 2.0 ports.",
+    "bm": "Menyediakan sambungan USB 3.0 (SuperSpeed) berkelajuan tinggi untuk peranti pantas seperti SSD, pemacu kilat dan kamera USB. Sisipan biru menandakan ia port USB 3.0, berbeza daripada port USB 2.0 berwarna hitam."
+  },
+  "specs": [
+    [
+      "Standard",
+      "Piawai",
+      "USB 3.0 (USB 3.2 Gen 1), Type-A"
+    ],
+    [
+      "Maximum signalling rate",
+      "Kadar isyarat maksimum",
+      "5 Gbps (USB 2.0 port: 480 Mbps)"
+    ],
+    [
+      "Number of USB 3.0 ports on board",
+      "Bilangan port USB 3.0 pada papan",
+      "2 (blue), plus 2 USB 2.0 (black)"
+    ],
+    [
+      "Port voltage",
+      "Voltan port",
+      "5 V DC"
+    ],
+    [
+      "Total USB current (Pi 5, typical)",
+      "Jumlah arus USB (Pi 5, biasa)",
+      "About 600 mA shared with a 3 A supply; up to about 1.6 A with the official 5 V 5 A supply"
+    ],
+    [
+      "Backward compatibility",
+      "Keserasian ke belakang",
+      "Accepts USB 2.0/1.1 devices at their lower speed"
+    ],
+    [
+      "Identification",
+      "Pengenalan",
+      "Blue plastic tongue inside the socket; extra SuperSpeed contacts at the rear"
+    ],
+    [
+      "Software check",
+      "Semakan perisian",
+      "lsusb -t shows 5000M for a USB 3.0 link, 480M for USB 2.0"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Safety first: switch off and unplug the USB-C power supply from the wall socket before inspecting the port; use an ESD strap. The supply is mains-connected, so never open it; mains faults need a qualified person under supervision.",
+      "Device runs only at USB 2.0 speed (likely cause: USB 2.0 cable, worn rear SuperSpeed contacts, or device plugged into black port). Verify with lsusb -t.",
+      "Drive disconnects or under-voltage warning under load (likely cause: insufficient power supply or high-current SSD exceeding the USB current limit). Use the official 5 A supply or a powered USB hub.",
+      "Loose or wobbly socket from cable strain or side force; may cause intermittent connection. Inspect solder joints visually with power removed.",
+      "Bent, dirty or corroded contacts inside the socket, or debris lodged in the port.",
+      "Interference with 2.4 GHz Wi-Fi/Bluetooth near active USB 3.0 devices and poorly shielded cables.",
+      "Physical clearance problems when a thick plug touches neighbouring ports or the HAT stack."
+    ],
+    "bm": [
+      "Keselamatan dahulu: matikan suis dan cabut bekalan kuasa USB-C dari soket dinding sebelum memeriksa port; gunakan tali pergelangan ESD. Bekalan kuasa disambung ke sesalur utama, jadi jangan sekali-kali membukanya; kerosakan sesalur utama perlu dikendalikan oleh individu bertauliah di bawah penyeliaan.",
+      "Peranti hanya berjalan pada kelajuan USB 2.0 (punca mungkin: kabel USB 2.0, sesentuh SuperSpeed belakang haus, atau peranti dipasang pada port hitam). Sahkan dengan lsusb -t.",
+      "Pemacu terputus atau amaran under-voltage ketika beban tinggi (punca mungkin: bekalan kuasa tidak mencukupi atau SSD berarus tinggi melebihi had arus USB). Gunakan bekalan rasmi 5 A atau hab USB berkuasa.",
+      "Soket longgar akibat tegangan kabel atau daya sisi; boleh menyebabkan sambungan putus-putus. Periksa sambungan pateri secara visual selepas kuasa diputuskan.",
+      "Sesentuh dalam soket bengkok, kotor atau berkarat, atau ada serpihan tersekat dalam port.",
+      "Gangguan kepada Wi-Fi/Bluetooth 2.4 GHz berhampiran peranti USB 3.0 aktif dan kabel kurang berperisai.",
+      "Masalah ruang fizikal apabila palam tebal menyentuh port bersebelahan atau susunan HAT."
+    ]
+  },
+  "tip": {
+    "en": "Have students plug the same USB 3.0 flash drive first into a black port, then a blue port, and record the link speed from lsusb -t (480M vs 5000M) and a measured file-transfer rate. Then repeat with a USB 2.0 cable. This separates expected speed from verified measurement and shows that cable, port and device must all support USB 3.0. Always remove power before swapping hardware on the HAT stack.",
+    "bm": "Minta pelajar pasang pemacu kilat USB 3.0 yang sama pada port hitam dahulu, kemudian port biru, dan catat kelajuan pautan daripada lsusb -t (480M berbanding 5000M) serta kadar pemindahan fail yang diukur. Kemudian ulang dengan kabel USB 2.0. Ini memisahkan kelajuan jangkaan daripada ukuran yang disahkan, dan menunjukkan bahawa kabel, port dan peranti mesti semuanya menyokong USB 3.0. Sentiasa putuskan kuasa sebelum menukar perkakasan pada susunan HAT."
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "en": {
+    "is_equipment": true,
+    "not_equipment_reason": "",
+    "mode": "circuit",
+    "object_name": "Raspberry Pi single-board computer with a PCIe HAT add-on board and heatsink fitted on top",
+    "model_guess": "Likely a Raspberry Pi 5 with an official Raspberry Pi PCIe HAT+ board, possibly the AI HAT+ 2 with its supplied heatsink. This is a guess because the HAT model text is not readable.",
+    "confidence": "medium",
+    "summary": "This is a Raspberry Pi computer, most likely a Pi 5, viewed from above. An add-on HAT board is stacked on spacers and linked to the Pi by an orange PCIe flat flex cable. A black finned heatsink with the Raspberry Pi logo covers the main chip, while the Pi's USB and Ethernet ports are visible on the right.",
+    "parts": [
+      {
+        "id": 1,
+        "name": "40-pin GPIO stacking header",
+        "short_role": "Passes the Pi GPIO pins through the HAT for extra connections",
+        "point": {
+          "x": 0.46078431372549017,
+          "y": 0.2734375
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 2,
+        "name": "Finned aluminium heatsink",
+        "short_role": "Passively cools the main chip on the HAT",
+        "point": {
+          "x": 0.47058823529411764,
+          "y": 0.4947916666666667
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 3,
+        "name": "PCIe flat flex (FPC) ribbon cable",
+        "short_role": "Carries the PCIe signal from the Pi to the HAT",
+        "point": {
+          "x": 0.2568627450980392,
+          "y": 0.46875
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 4,
+        "name": "USB 2.0 ports",
+        "short_role": "Connect keyboard, mouse and low-speed USB devices",
+        "point": {
+          "x": 0.7598039215686274,
+          "y": 0.3411458333333333
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 5,
+        "name": "USB 3.0 ports (blue)",
+        "short_role": "Provide high-speed USB connections for storage and cameras",
+        "point": {
+          "x": 0.7598039215686274,
+          "y": 0.4921875
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 6,
+        "name": "Gigabit Ethernet RJ45 jack",
+        "short_role": "Provides a wired network connection",
+        "point": {
+          "x": 0.75,
+          "y": 0.6510416666666666
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 7,
+        "name": "Spacer/standoff with mounting screw",
+        "short_role": "Holds the HAT securely above the Pi board",
+        "point": {
+          "x": 0.24509803921568626,
+          "y": 0.6575520833333334
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 8,
+        "name": "Fan/cooler wiring",
+        "short_role": "Likely feeds an active cooler fan underneath; the fan itself is not visible",
+        "point": {
+          "x": 0.6833333333333333,
+          "y": 0.3125
+        },
+        "label_side": "r"
+      }
+    ],
+    "search_queries": [
+      "Raspberry Pi AI HAT+ 2 heatsink installation Raspberry Pi 5",
+      "Raspberry Pi 5 PCIe HAT+ FPC cable connection guide",
+      "Raspberry Pi 5 M.2 HAT+ stacking header spacers assembly"
+    ]
+  },
+  "bm": {
+    "is_equipment": true,
+    "not_equipment_reason": "",
+    "mode": "circuit",
+    "object_name": "Komputer papan tunggal Raspberry Pi dengan papan tambahan PCIe HAT dan heatsink dipasang di atasnya",
+    "model_guess": "Kemungkinan Raspberry Pi 5 dengan papan rasmi Raspberry Pi PCIe HAT+, mungkin AI HAT+ 2 bersama heatsink yang dibekalkan. Ini hanya tekaan kerana teks model pada HAT tidak dapat dibaca.",
+    "confidence": "medium",
+    "summary": "Ini ialah komputer Raspberry Pi, berkemungkinan besar Pi 5, dilihat dari atas. Sebuah papan tambahan HAT disusun di atas spacer dan disambungkan ke Pi melalui kabel flat flex PCIe berwarna oren. Sebuah heatsink bersirip hitam dengan logo Raspberry Pi menutupi cip utama, manakala port USB dan Ethernet Pi kelihatan di sebelah kanan.",
+    "parts": [
+      {
+        "id": 1,
+        "name": "Header susun GPIO 40-pin",
+        "short_role": "Menyalurkan pin GPIO Pi melalui HAT untuk sambungan tambahan",
+        "point": {
+          "x": 0.46078431372549017,
+          "y": 0.2734375
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 2,
+        "name": "Heatsink aluminium bersirip",
+        "short_role": "Menyejukkan cip utama pada HAT secara pasif",
+        "point": {
+          "x": 0.47058823529411764,
+          "y": 0.4947916666666667
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 3,
+        "name": "Kabel reben flat flex (FPC) PCIe",
+        "short_role": "Membawa isyarat PCIe dari Pi ke HAT",
+        "point": {
+          "x": 0.2568627450980392,
+          "y": 0.46875
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 4,
+        "name": "Port USB 2.0",
+        "short_role": "Menyambung papan kekunci, tetikus dan peranti USB berkelajuan rendah",
+        "point": {
+          "x": 0.7598039215686274,
+          "y": 0.3411458333333333
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 5,
+        "name": "Port USB 3.0 (biru)",
+        "short_role": "Menyediakan sambungan USB berkelajuan tinggi untuk storan dan kamera",
+        "point": {
+          "x": 0.7598039215686274,
+          "y": 0.4921875
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 6,
+        "name": "Soket RJ45 Gigabit Ethernet",
+        "short_role": "Menyediakan sambungan rangkaian berwayar",
+        "point": {
+          "x": 0.75,
+          "y": 0.6510416666666666
+        },
+        "label_side": "r"
+      },
+      {
+        "id": 7,
+        "name": "Spacer/standoff dengan skru pemasangan",
+        "short_role": "Memegang HAT dengan kukuh di atas papan Pi",
+        "point": {
+          "x": 0.24509803921568626,
+          "y": 0.6575520833333334
+        },
+        "label_side": "l"
+      },
+      {
+        "id": 8,
+        "name": "Pendawaian kipas/penyejuk",
+        "short_role": "Kemungkinan membekalkan kuasa kepada kipas active cooler di bawah; kipas itu sendiri tidak kelihatan",
+        "point": {
+          "x": 0.6833333333333333,
+          "y": 0.3125
+        },
+        "label_side": "r"
+      }
+    ],
+    "search_queries": [
+      "Pemasangan heatsink Raspberry Pi AI HAT+ 2 pada Raspberry Pi 5",
+      "Panduan sambungan kabel FPC Raspberry Pi 5 PCIe HAT+",
+      "Pemasangan header susun dan spacer Raspberry Pi 5 M.2 HAT+"
+    ]
+  }
+}

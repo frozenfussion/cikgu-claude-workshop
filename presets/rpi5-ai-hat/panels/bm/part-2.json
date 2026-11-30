@@ -1,0 +1,70 @@
+{
+  "role": {
+    "en": "Passive finned heatsink that draws heat away from the HAT's main chips and releases it to the air, reducing thermal throttling under heavy loads such as AI inference.",
+    "bm": "Heatsink bersirip pasif yang menyerap haba daripada cip utama HAT dan melepaskannya ke udara, bagi mengurangkan thermal throttling semasa beban berat seperti pemprosesan AI."
+  },
+  "specs": [
+    [
+      "Cooling type",
+      "Jenis penyejukan",
+      "Pasif (passive), tiada kipas sendiri"
+    ],
+    [
+      "Material / finish",
+      "Bahan / kemasan",
+      "Kelihatan seperti aluminium bersalut hitam (anodised); bahan tepat tidak disahkan"
+    ],
+    [
+      "Fin design",
+      "Reka bentuk sirip",
+      "Sirip pin/blok segi empat tersusun untuk menambah luas permukaan"
+    ],
+    [
+      "Mounting method",
+      "Kaedah pemasangan",
+      "2 push pin pada lubang sudut bertentangan secara pepenjuru (jika AI HAT+ 2)"
+    ],
+    [
+      "Thermal interface",
+      "Antara muka terma",
+      "Thermal pad di atas pengatur kuasa, NPU Hailo dan SDRAM (jika AI HAT+ 2)"
+    ],
+    [
+      "Status",
+      "Status",
+      "Pilihan (optional), tetapi disyorkan untuk benchmark dan beban AI berat"
+    ],
+    [
+      "Removability",
+      "Boleh ditanggal",
+      "Tidak; menanggalkannya merosakkan push pin dan thermal pad"
+    ],
+    [
+      "Airflow",
+      "Aliran udara",
+      "Bergantung pada udara sekeliling; perlukan ruang terbuka di atas sirip"
+    ]
+  ],
+  "faults": {
+    "en": [
+      "Thermal throttling: performance drops during long AI or benchmark runs (likely cause: poor contact, blocked airflow or high room temperature; verify by monitoring temperature and clock speed).",
+      "Push pin broken or loose after an attempted removal, so the heatsink tilts and loses contact with the chips.",
+      "Thermal pad torn, displaced or dried out, leaving an air gap between chip and heatsink.",
+      "Dust or debris clogging the fins, reducing heat transfer.",
+      "Enclosure lid or nearby objects blocking airflow over the fins.",
+      "Physical damage to underlying components from pressing or prying on the heatsink."
+    ],
+    "bm": [
+      "Thermal throttling: prestasi menurun semasa larian AI atau benchmark yang lama (punca mungkin: sentuhan lemah, aliran udara tersekat atau suhu bilik tinggi; sahkan dengan memantau suhu dan kelajuan jam).",
+      "Push pin patah atau longgar selepas cubaan menanggalkan, menyebabkan heatsink senget dan hilang sentuhan dengan cip.",
+      "Thermal pad koyak, teralih atau kering, meninggalkan ruang udara antara cip dan heatsink.",
+      "Habuk atau kotoran menyumbat sirip, mengurangkan pemindahan haba.",
+      "Penutup casing atau objek berdekatan menyekat aliran udara ke atas sirip.",
+      "Kerosakan fizikal pada komponen di bawah akibat menekan atau mengumpil heatsink."
+    ]
+  },
+  "tip": {
+    "en": "Before any handling, switch off and unplug the USB-C power supply from the wall socket and wear an ESD wrist strap; the supply connects to mains, so never open it. Treat the heatsink as a permanent part: students must not remove it. As a practical, have students run the same workload with good airflow versus a partly blocked enclosure, logging temperature (e.g. vcgencmd measure_temp) and clock speed, then distinguish what they measured from what they only suspected.",
+    "bm": "Sebelum mengendalikan papan, matikan suis dan cabut bekalan kuasa USB-C dari soket dinding serta pakai tali pergelangan ESD; bekalan kuasa disambung ke sesalur utama, jadi jangan sekali-kali membukanya. Anggap heatsink sebagai bahagian kekal: pelajar tidak boleh menanggalkannya. Sebagai amali, minta pelajar menjalankan beban kerja yang sama dengan aliran udara baik berbanding casing yang separa tersekat, rekod suhu (contoh: vcgencmd measure_temp) dan kelajuan jam, kemudian bezakan apa yang diukur dengan apa yang hanya disyaki."
+  }
+}
