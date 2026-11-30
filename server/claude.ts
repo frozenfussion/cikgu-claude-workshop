@@ -41,23 +41,31 @@ export function createGenerator(openStream:(request:any)=>GenerationStream=messa
   if(options.research)request.tools=[{type:'web_search_20260209',name:'web_search',max_uses:3}];
   const stream=openStream(request);
   let searchError:WebSearchError|undefined;
+  let hasSearchResults=false;
+  const emittedSourceUrls=new Set<string>();
   const loggedSearchErrors=new Set<WebSearchErrorCode>();
-  const checkSearchError=(block:any)=>{
-    if(block.type!=='web_search_tool_result'||Array.isArray(block.content))return;
+  const checkSearchResult=(block:any)=>{
+    if(block.type!=='web_search_tool_result')return;
+    if(Array.isArray(block.content)){
+      for(const source of block.content)if(source.type==='web_search_result'){
+        hasSearchResults=true;
+        if(!emittedSourceUrls.has(source.url)){emittedSourceUrls.add(source.url);emit('source',{title:source.title,url:source.url,site:new URL(source.url).hostname});}
+      }
+      return;
+    }
     const code=searchErrorCode(block.content?.error_code);
     if(!loggedSearchErrors.has(code)){loggedSearchErrors.add(code);logSearchError(code);}
     searchError ||= new WebSearchError(code);
   };
   stream.on('text',text=>emit('text',{text}));
   stream.on('contentBlock',(block:any)=>{
-    checkSearchError(block);
+    checkSearchResult(block);
     if(block.type==='server_tool_use'&&block.name==='web_search')emit('search',{query:block.input?.query||''});
-    if(block.type==='web_search_tool_result'&&Array.isArray(block.content))for(const source of block.content)if(source.type==='web_search_result')emit('source',{title:source.title,url:source.url,site:new URL(source.url).hostname});
   });
   let final:Awaited<ReturnType<GenerationStream['finalMessage']>>;
   try{final=await stream.finalMessage();}catch(error){throw searchError||error;}
-  for(const block of final.content)checkSearchError(block);
-  if(searchError)throw searchError;
+  for(const block of final.content)checkSearchResult(block);
+  if(searchError&&!hasSearchResults)throw searchError;
   if(final.stop_reason==='refusal')throw new AIUnavailable('Model declined. Use a saved preset.');
   if(final.stop_reason==='max_tokens')throw new AIUnavailable('Response incomplete. Please retry.');
   return final.content.filter((b:any)=>b.type==='text').map((b:any)=>b.text).join('');

@@ -11,5 +11,10 @@ export function researchSources(sources:Source[],findings=''):Source[]{
 
 // A model may describe a search failure in prose even without a usable tool error.
 export function researchClaimsFailure(findings:string){
- return /(?:web\s+)?search(?:es)?\s+(?:(?:could|can|did|was|is)\s+not|(?:has\s+|have\s+)?failed|unavailable)|(?:unable\s+to|could\s+not|cannot)\s+(?:(?:perform|run|use|conduct|execute)\s+)?(?:a\s+)?(?:web\s+)?search|carian(?:\s+web)?\s+(?:tidak\s+(?:dapat|boleh|berjaya)|gagal)/i.test(findings);
+ const patterns=[
+  /\b(?:web\s+)?search(?:es)?\s+(?:(?:has\s+|have\s+)?failed\b(?!\s+to\s+(?:confirm|verify|identify|establish|determine)\b)|(?:could|can|did)\s+not\s+(?:be\s+)?(?:run|execute|start|performed|executed|conducted|completed)\b|(?:(?:is|was)\s+)?unavailable\b)/i,
+  /\b(?:unable\s+to|could\s+not|cannot)\s+(?:(?:perform|run|use|conduct|execute)\s+)?(?:a\s+)?(?:web\s+)?search\b/i,
+  /\bcarian(?:\s+web)?\s+(?:tidak\s+(?:dapat|boleh)\s+(?:dijalankan|dilakukan|dilaksanakan|digunakan)\b|gagal\b(?!\s+(?:mengesahkan|mengenal)))/i,
+ ];
+ return patterns.some(pattern=>pattern.test(findings));
 }
