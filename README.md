@@ -33,24 +33,25 @@ Two modes: **Circuit (Litar)** and **Car (Kereta)**.
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Laptop or phone browser"]
-        UI["Cikgu Claude web app<br/>camera, labels, panels, chat, mic"]
+    subgraph client["Laptop or phone browser"]
+        ui["Cikgu Claude web app<br/>camera, labels, panels, chat, mic"]
     end
-    subgraph Server["Small Ubuntu server"]
-        Caddy["Caddy<br/>HTTPS"]
-        App["Node.js app<br/>login, daily limits, AI calls"]
-        DB[("SQLite<br/>users and usage")]
-        Presets["Saved presets<br/>offline fallback"]
+    subgraph server["Small Ubuntu server"]
+        caddy["Caddy<br/>HTTPS"]
+        app["Node.js app<br/>login, daily limits, AI calls"]
+        db[("SQLite<br/>users and usage")]
+        presets["Saved presets<br/>offline fallback"]
     end
-    subgraph AI["AI services"]
-        Claude["Anthropic API<br/>Claude Opus 5.5<br/>vision, web search, chat"]
-        STT["OpenAI<br/>speech to text"]
+    subgraph ai["AI services"]
+        claude["Anthropic API<br/>Claude Opus 5.5<br/>vision, web search, chat"]
+        stt["OpenAI<br/>speech to text"]
     end
-    UI -- HTTPS --> Caddy --> App
-    App --> DB
-    App --> Presets
-    App --> Claude
-    App --> STT
+    ui -->|HTTPS| caddy
+    caddy --> app
+    app --> db
+    app --> presets
+    app --> claude
+    app --> stt
 ```
 
 API keys stay on the server. The browser never sees them.
