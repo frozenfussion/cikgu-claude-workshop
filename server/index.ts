@@ -125,7 +125,7 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
   });
   app.get('/api/presets',async(req)=>{requireUser(db,req);return presetIds.map(id=>({id,name:preset(id,'en')!.scan.object_name,illustrated:!preset(id,'en')!.photo}));});
   app.get('/api/presets/:id',async(req)=>{requireUser(db,req);const id=(req.params as any).id;const saved=preset(id,'en');if(!saved)throw new HttpError(404,'Preset not found');return {id,...saved,translations:{en:saved.scan,bm:preset(id,'bm')!.scan}};});
-  app.get('/api/presets/:id/photo',async(req,reply)=>{requireUser(db,req);const id=z.enum(presetIds).parse((req.params as any).id);const folder=id==='pi'?'rpi5-ai-hat':id==='gpu'?'quadro-gv100':'engine';try{return reply.type('image/jpeg').send(readFileSync(resolve('presets',folder,'photo.jpg')));}catch{throw new HttpError(404,'Photo not supplied');}});
+  app.get('/api/presets/:id/photo',async(req,reply)=>{requireUser(db,req);const id=z.enum(presetIds).parse((req.params as any).id);const folder=id==='pi'?'rpi5-ai-hat':id==='gpu'?'quadro-gv100':'engine';const file=preset(id,'en')!.photoFile;if(!file)throw new HttpError(404,'Photo not supplied');try{return reply.type(file.endsWith('.png')?'image/png':file.endsWith('.webp')?'image/webp':'image/jpeg').send(readFileSync(resolve('presets',folder,file)));}catch{throw new HttpError(404,'Photo not supplied');}});
   app.get('/api/health',async()=>({ok:true}));
   // Register literal public build paths only; never translate arbitrary request paths into filesystem paths.
   const root=options.staticRoot||resolve('dist');

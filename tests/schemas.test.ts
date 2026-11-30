@@ -13,3 +13,21 @@ test('API schemas omit unsupported keywords recursively and close every object',
 test('every illustrated preset has valid scans and scalar names in both languages',()=>{
  for(const id of presetIds)for(const lang of ['en','bm'] as const){const saved=preset(id,lang)!;scanSchema.parse(saved.scan);assert.equal(typeof saved.scan.object_name,'string');assert.ok(saved.scan.object_name.length);}
 });
+
+test('saved bilingual scans, panels, research and drawers override illustrated samples',async()=>{
+ const {mkdtempSync,mkdirSync,writeFileSync,rmSync}=await import('node:fs');
+ const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=mkdtempSync(join(tmpdir(),'cikgu-preset-')),cwd=process.cwd();
+ const scan=preset('pi','en')!.scan;
+ try{
+  const folder=join(root,'presets','rpi5-ai-hat');mkdirSync(join(folder,'panels','en'),{recursive:true});
+  writeFileSync(join(folder,'scan.json'),JSON.stringify({en:{...scan,object_name:'Hand-checked board'},bm:{...scan,object_name:'Papan disemak'}}));
+  const learn={lv:[{en:'Saved basic',bm:'Asas tersimpan'},{en:'Intermediate',bm:'Pertengahan'},{en:'Expert',bm:'Pakar'}],keys:{en:['Saved key'],bm:['Idea']}};
+  const part={role:{en:'Saved role',bm:'Fungsi'},specs:[['Voltage','Voltan','5 V']],faults:{en:['Saved fault'],bm:['Rosak']},tip:{en:'Saved tip',bm:'Tip'}};
+  writeFileSync(join(folder,'panels','en','learn.json'),JSON.stringify(learn));writeFileSync(join(folder,'panels','en','part-1.json'),JSON.stringify(part));
+  writeFileSync(join(folder,'research.en.json'),JSON.stringify({findings:'Saved findings',sources:[{site:'example.com',title:'Checked source',url:'https://example.com'}]}));
+  process.chdir(root);const saved=preset('pi','en')!;
+  assert.equal(saved.scan.object_name,'Hand-checked board');assert.equal(preset('pi','bm')!.scan.object_name,'Papan disemak');
+  assert.deepEqual(saved.panels.learn,learn);assert.deepEqual(saved.parts[1],part);assert.equal(saved.research.findings,'Saved findings');
+ }finally{process.chdir(cwd);rmSync(root,{recursive:true,force:true});}
+});

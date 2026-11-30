@@ -17,7 +17,7 @@ export const config = {
   database: process.env.DATABASE_PATH || './data/cikgu.sqlite',
   secure: process.env.COOKIE_SECURE !== 'false',
   anthropicKey: process.env.ANTHROPIC_API_KEY, openaiKey: process.env.OPENAI_API_KEY,
-  model: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
+  model: 'claude-opus-5-5',
   transcriptionModel: process.env.TRANSCRIBE_MODEL || 'gpt-transcribe',
   globalLimit: Number(process.env.GLOBAL_DAILY_AI_LIMIT || 0),
 };

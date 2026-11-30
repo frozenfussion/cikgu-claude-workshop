@@ -18,5 +18,6 @@ export function preset(id:string,lang:'en'|'bm') {
   const parts:Record<number,any>={};
   for(const part of scan.parts){const content=load(`panels/${lang}/part-${part.id}.json`);parts[part.id]=content?panelSchemas.part.parse(content):sample.parts[part.id-1];}
   const research=load(`research.${lang}.json`)||{findings:'',sources:sample.sources.map(([site,title,url]:string[])=>({site,title,url:url||`https://${site}`}))};
-  return {sample,scan,panels,parts,research,saved:true,illustrated:!saved,photo:existsSync(resolve(directory,'photo.jpg'))?`/api/presets/${id}/photo`:null};
+  const photoFile=['photo.jpg','photo.png','photo.webp'].find(name=>existsSync(resolve(directory,name)));
+  return {sample,scan,panels,parts,research,saved:true,illustrated:!saved,photoFile:photoFile||null,photo:photoFile?`/api/presets/${id}/photo`:null};
 }
