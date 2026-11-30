@@ -1,3 +1,4 @@
+import { renderMarkdown,renderMarkdownInline } from './markdown.js';
 import { createBusyState } from './busy.js';
 import type { Account,UIState,UISample,Language,Usage,ScanEvent,Localized,ChatMessage,Action } from './types.js';
 import type { Scan } from '../../server/schemas/scan.js';
@@ -203,10 +204,10 @@ async function openAction(k:Action,opts:{ask?:{q:Localized}}={}){
 }
 function t2(k:string,lang:Language){const s=cur();return U[k][lang].split("{thing}").join(s.thing[lang])}
 function head(k:any){const path=ACTIONS.find(a=>a[0]===k)![1];return `<div class="panel-head"><span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><h2>${esc(t(k))}</h2><button class="iconbtn" data-act="closePanel" aria-label="${esc(t("close"))}">${ico("close")}</button></div>`}
-const bot=(txt:any)=>`<div class="bub bot"><span class="who">Cikgu Claude</span>${txt==null?`<span class="dots"><i></i><i></i><i></i></span>`:`<span class="bt">${esc(txt)}</span>`}</div>`;
+const bot=(txt:any)=>`<div class="bub bot"><span class="who">Cikgu Claude</span>${txt==null?`<span class="dots"><i></i><i></i><i></i></span>`:`<div class="bt markdown">${renderMarkdown(txt)}</div>`}</div>`;
 const me=(txt:any)=>`<div class="bub me">${esc(txt)}</div>`;
 
-const renderPanel=createPanelRenderer({state,cur,head,esc,t,L,ico,bot,me,reduce,$,safeMarkup,chatPending:()=>chatBusy||transcribing});
+const renderPanel=createPanelRenderer({state,cur,head,esc,t,L,ico,bot,me,reduce,$,markdown:renderMarkdown,markdownInline:renderMarkdownInline,chatPending:()=>chatBusy||transcribing});
 
 /* chat */
 async function sendChat(q:any){
@@ -262,10 +263,10 @@ function closePart(){
 function renderDrawer(){
   const s=cur(),i=state.part!,p=s.parts[i];
   $("#drawer").innerHTML=`<div class="dr-head"><span class="n">${i+1}</span><div style="min-width:0"><h3>${esc(L(p.name))}</h3><small>${esc(t("part_of",{n:i+1,m:s.parts.length}))} · ${esc(L(s.chip))}</small></div><button class="iconbtn" data-act="closePart" aria-label="${esc(t("close"))}">${ico("close")}</button></div>
-    <div class="sub">${esc(t("part_role"))}</div><p class="prose" style="margin:0">${esc(L(p.role))}</p>
+    <div class="sub">${esc(t("part_role"))}</div><div class="prose markdown" style="margin:0">${renderMarkdown(L(p.role))}</div>
     <div class="sub">${esc(t("part_specs"))}</div><table class="specs">${p.specs.map(([ke,kb,v]:any[])=>`<tr><th>${esc(state.lang==="bm"?kb:ke)}</th><td>${esc(L(v))}</td></tr>`).join("")}</table>
-    <div class="sub">${esc(t("part_faults"))}</div><ul class="faults">${L(p.faults).map((x:any)=>`<li>${esc(x)}</li>`).join("")}</ul>
-    <div class="callout tip">${ico("bulb")}<span><b>${esc(t("part_tip"))}</b> ${esc(L(p.tip))}</span></div>
+    <div class="sub">${esc(t("part_faults"))}</div><ul class="faults">${L(p.faults).map((x:any)=>`<li class="markdown">${renderMarkdown(x)}</li>`).join("")}</ul>
+    <div class="callout tip">${ico("bulb")}<div class="markdown">${renderMarkdown('**'+t("part_tip")+'** '+L(p.tip))}</div></div>
     <div class="panel-foot"><button class="btn btn-primary" data-act="askPart">${ico("mic")}${esc(t("ask_part"))}</button><button class="btn" data-act="closePart">${esc(t("close"))}</button></div>`;
 }
 
@@ -354,7 +355,6 @@ async function login(){
  catch(error:any){$('#loginError').textContent=error.message;$('#loginError').hidden=false;}finally{button.disabled=false;}
 }
 function safeURL(value:any){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)?url.href:'#';}catch{return '#';}}
-function safeMarkup(value:any){return esc(value).replace(/&lt;code&gt;(.*?)&lt;\/code&gt;/g,'<code>$1</code>');}
 function savedBadge(saved:boolean){state.saved=saved;$('.hud-r').textContent=t(saved?'saved_result':'your_photo');}
 function addSearch(query:string){const li=document.createElement('li');li.innerHTML=ico('check','done-tick')+'<span>'+esc(query)+'</span>';$('#q')?.append(li);}
 function addSource(source:any){const entry=[source.site,source.title,source.url];if(state.sample==='live')cur().sources.push(entry);$('#src')?.insertAdjacentHTML('beforeend',srcHTML(entry));}
