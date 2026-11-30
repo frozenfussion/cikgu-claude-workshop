@@ -73,7 +73,15 @@ export const U:Record<string,{en:string;bm:string}> = {
   ask_part:{en:"Ask about this part",bm:"Tanya tentang bahagian ini"},
   close:{en:"Close",bm:"Tutup"},
   part_of:{en:"PART {n} OF {m}",bm:"BAHAGIAN {n} DARIPADA {m}"},
-  toast_fs:{en:"Full screen is not available in this preview. Press F11 instead.",bm:"Skrin penuh tidak tersedia dalam pratonton ini. Tekan F11."},
+  offline_saved:{en:"Offline · saved result",bm:"Luar talian · hasil tersimpan"},
+  offline_answer:{en:"Offline. Saved example answer: ",bm:"Luar talian. Jawapan contoh tersimpan: "},
+  saved_result:{en:"Saved result",bm:"Hasil tersimpan"},
+  your_photo:{en:"Your photo",bm:"Foto anda"},
+  verification_tests:{en:"Verification tests",bm:"Ujian pengesahan"},
+  quiz_needs_internet:{en:"New questions require internet",bm:"Soalan baharu memerlukan internet"},
+  quiz_needs_live_scan:{en:"Use a live scan to generate new questions",bm:"Gunakan imbasan langsung untuk soalan baharu"},
+  part_question:{en:"Tell me more about the {part}. What should my students know?",bm:"Terangkan lebih lanjut tentang {part}. Apa yang pelajar saya perlu tahu?"},
+  toast_fs:{en:"Full screen is unavailable. Press F11 instead.",bm:"Skrin penuh tidak tersedia. Tekan F11."},
   toast_export:{en:"Coming soon",bm:"Akan datang"},
 };
 

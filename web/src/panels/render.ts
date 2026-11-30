@@ -32,7 +32,7 @@ return function renderPanel(scroll=false){
       <div class="sub">${esc(t("tools"))}</div><div class="keys">${L(R.tools).map((x:any)=>`<span class="key">${esc(x)}</span>`).join("")}</div>
       <div class="sub">${esc(t("steps_done",{a:dn,b:n}))}</div><div class="progress"><i style="width:${dn/n*100}%"></i></div>
       <ol class="steps">${st.map((x:any,i:number)=>`<li><button data-act="step" data-v="${i}" class="${state.steps.has(i)?"done":""}"><span class="box">${state.steps.has(i)?"✓":i+1}</span><span class="txt">${safeMarkup(x)}</span></button></li>`).join("")}</ol>`;
-    if(R.tests)h+=`<div class="sub">${state.lang==="bm"?"Ujian pengesahan":"Verification tests"}</div><ol class="obj">${L(R.tests).map((x:any)=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+    if(R.tests)h+=`<div class="sub">${esc(t("verification_tests"))}</div><ol class="obj">${L(R.tests).map((x:any)=>`<li>${esc(x)}</li>`).join("")}</ol>`;
   }
   if(k==="lesson"){
     const Ls=s.lesson;

@@ -40,6 +40,10 @@ try {
  // The camera opens on the first click and captures on the second.
  await page.locator('#snapBtn').click();await page.locator('#img video').waitFor();await page.waitForFunction(()=>document.querySelector('video')?.videoWidth>0);await page.locator('#snapBtn').click();await page.locator('#img img').waitFor();
  await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();assert.equal(await page.locator('.lbl').count(),1);assert.match(await page.locator('#summary').textContent(),/test board/);
+ const pointBefore=await page.locator('#ov .core').first().getAttribute('cx');
+ await page.locator('.top [data-lang=en]').click();await page.waitForFunction(()=>document.querySelector('#summary').textContent==='Translated summary');
+ await page.locator('.top [data-lang=bm]').click();await page.waitForFunction(()=>document.querySelector('.lbl .t').textContent==='Pemproses');
+ assert.equal(await page.locator('#ov .core').first().getAttribute('cx'),pointBefore);
  await page.locator('[data-action=repair]').click();await page.locator('[data-act=step]').first().waitFor();
  await page.locator('#photoInput').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:readFileSync('docs/logo-mark.png')});await page.locator('#img img').waitFor();
  // Phone layout and number-only labels, bilingual panels, drawer.

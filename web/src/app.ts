@@ -1,3 +1,5 @@
+import type { Account,UIState,UISample,Language,Usage,ScanEvent,Localized,ChatMessage,Action } from './types.js';
+import type { Scan } from '../../server/schemas/scan.js';
 import { createPanelRenderer } from './panels/render.js';
 import { drawPart as drawStagePart } from './stage.js';
 import { U } from './i18n.js';
@@ -9,7 +11,7 @@ import { record, stopVoice } from "./voice.js";
 
 /* ======================= UI TEXT (BM / EN) ======================= */
 /* ======================= SAMPLE ILLUSTRATIONS ======================= */
-const S:Record<string,any>=bundledSamples;
+const S:Record<string,UISample>=bundledSamples as unknown as Record<string,UISample>;
 const MODES:Record<string,string[]>={circuit:["pi","gpu"],car:["engine"]};
 const ACTIONS=[
  ["learn",'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M8 7h8M8 11h6"/>'],
@@ -22,8 +24,8 @@ const ICO:Record<string,string>={close:'<path d="M6 6l12 12M18 6L6 18"/>',check:
 const ico=(k:string,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24">${ICO[k]||k}</svg>`;
 
 /* ======================= STATE & HELPERS ======================= */
-let account:any=null, scanId:string|null=null, photo:string|null=null, offline=false, chatBusy=false;
-const state:any={lang:"bm",mode:"circuit",sample:"pi",scanned:false,scanning:false,action:null,part:null,used:0,lvl:0,diag:null,quiz:{},steps:new Set(),chat:[],listening:false};
+let account:Account|null=null, scanId:string|null=null, photo:string|null=null, offline=false, chatBusy=false;
+const state:UIState={lang:"bm",mode:"circuit",sample:"pi",scanned:false,scanning:false,action:null,part:null,used:0,lvl:0,diag:null,quiz:{},steps:new Set<number>(),chat:[],listening:false};
 try{const l=localStorage.getItem("cc-lang");if(l==="en"||l==="bm")state.lang=l}catch(e){}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,40):ms));
@@ -33,7 +35,7 @@ const t=(k:string,vars?:Record<string,any>)=>{let s=U[k]?U[k][state.lang as "bm"
 const esc=(s:unknown)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]!));
 const cur=()=>S[state.sample];
 let scanSeq=0;let toastT:ReturnType<typeof setTimeout>;
-function toast(msg:any){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3200)}
+function toast(msg:string){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3200)}
 
 /* ======================= STATIC TEXT ======================= */
 function renderStatic(){
@@ -44,6 +46,7 @@ function renderStatic(){
   document.querySelectorAll<HTMLElement>("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode)));
   $("#scanTxt").textContent=state.scanned?t("rescan"):t("scan");
   $("#moreModes").title=t("more_tip");
+  if(state.scanned)savedBadge(Boolean(state.saved));
 }
 async function setLang(l:"bm"|"en"){
   state.lang=l;if(account&&!offline)api("/language",{language:l}).catch(()=>{});try{localStorage.setItem("cc-lang",l)}catch(e){}
@@ -68,7 +71,7 @@ function setStatus(){
   const s=$("#status");const n=cur().parts.length;
   s.textContent=state.scanning?(state.phase==="find"?t("status_finding"):t("status_scanning")):state.scanned?t("status_done",{n}):t("status_ready");
 }
-function setSample(id:any){
+function setSample(id:string){
   stopVoice();stopCamera();photo=null;scanId=null;offline=false;scanSeq++;state.sample=id;state.scanned=false;state.scanning=false;state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];state.listening=false;
   closePart();
   $("#img").innerHTML=cur().svg();$("#ov").innerHTML="";$("#ov").classList.remove("dim");$("#labels").innerHTML="";$("#legend").innerHTML="";
@@ -77,7 +80,7 @@ function setSample(id:any){
   renderSamples();setStatus();renderSummary();renderResearch();renderActions();renderStatic();
   $("#scanBtn").classList.add("pulse");$("#scanBtn").disabled=false;
 }
-function setMode(m:any){if(m===state.mode)return;state.mode=m;setSample(MODES[m][0])}
+function setMode(m:"circuit"|"car"){if(m===state.mode)return;state.mode=m;setSample(MODES[m][0])}
 
 function renderLabelsText(){document.querySelectorAll<HTMLElement>(".lbl").forEach(b=>{b.querySelector(".t")!.textContent=L(cur().parts[Number(b.dataset.part)].name)})}
 function renderLegend(){
@@ -95,19 +98,19 @@ async function runScan(){
   const st=$("#stage");st.classList.remove("scanning");void st.offsetWidth;st.classList.add("scanning");
   setStatus();renderSummary();renderResearch();renderActions();
   try {
-    let result:any=null;
+    const received:{result?:ScanEvent}={};
     await events('/scan',{...(photo?{image:photo}:{preset:state.sample}),mode:state.mode,language:state.lang},(event,data)=>{
-      if(event==='scan')result=data;
+      if(event==='scan')received.result=data;
     });
     if(id!==scanSeq)return;
-    if(!result)throw new Error('No scan result');
+    const result=received.result;if(!result)throw new Error('No scan result');
     scanId=result.scanId;offline=false;setUsage(result.usage);
     if(photo){ S.live=fromScan(result.scan);s=S.live;state.sample='live'; }
     else applyScanText(s,result.scan,state.lang);
     savedBadge(result.saved);
   } catch(error:any) {
     if(id!==scanSeq)return;
-    if(!photo && !(error instanceof ApiError)) { offline=true;scanId=null;savedBadge(true);toast(state.lang==='bm'?'Luar talian · hasil tersimpan':'Offline · saved result'); }
+    if(!photo && !(error instanceof ApiError)) { offline=true;scanId=null;savedBadge(true);toast(t('offline_saved')); }
     else {state.scanning=false;st.classList.remove('scanning');$('#scanBtn').disabled=false;renderActions();setStatus();handleError(error);return;}
   }
   await sleep(250);if(id!==scanSeq)return;
@@ -158,20 +161,20 @@ function renderActions(animate=false){
   $("#actions").innerHTML=ACTIONS.map(([k,path],i)=>`<button class="act ${k==="tanya"?"tanya":""} ${animate?"ready":""}" style="${animate?`animation-delay:${i*80}ms`:""}" data-action="${k}" ${on?"":"disabled"} aria-pressed="${state.action===k}">
     <span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><span style="min-width:0"><b>${esc(t(k))}</b><small>${esc(t(k+"_sub"))}</small></span></button>`).join("");
 }
-async function openAction(k:any,opts:any={}){
+async function openAction(k:Action,opts:{ask?:{q:Localized}}={}){
   if(!state.scanned)return;
   if(k!=='tanya'&&!offline){
-    const seq=scanSeq;$('#panel').hidden=false;$('#panel').innerHTML=head(k)+`<p class="prose">${esc(t('thinking'))}</p>`;
-    try {await events('/action/'+k,{scanId,language:state.lang},(event,data)=>{if(event==='result'&&seq===scanSeq){cur()[k==='diagnose'?'diag':k]=data.content;}});}
+    const seq=scanSeq,contentKey=k==='diagnose'?'diag':k;$('#panel').hidden=false;$('#panel').innerHTML=head(k)+`<p class="prose">${esc(t('thinking'))}</p>`;
+    try {await events('/action/'+k,{scanId,language:state.lang},(event,data)=>{if(event==='result'&&seq===scanSeq){cur()[contentKey]=data.content;}});}
     catch(error:any){handleError(error);$('#panel').hidden=true;return;}
     if(seq!==scanSeq)return;
   }
   if(state.action!==k){state.action=k;if(k==="diagnose")state.diag={a1:null,a2:null,done:false};}
   if(k==="tanya"&&!state.chat.length)state.chat=[{who:"bot",text:{en:t2("chat_hello","en"),bm:t2("chat_hello","bm")}}];
   renderActions();renderPanel(true);
-  if(opts.ask)setTimeout(()=>sendChat(opts.ask.q),400);
+  if(opts.ask){const question=opts.ask.q;setTimeout(()=>sendChat(question),400);}
 }
-function t2(k:any,lang:any){const s=cur();return U[k][lang as "bm"|"en"].split("{thing}").join(s.thing[lang])}
+function t2(k:string,lang:Language){const s=cur();return U[k][lang].split("{thing}").join(s.thing[lang])}
 function head(k:any){const path=ACTIONS.find(a=>a[0]===k)![1];return `<div class="panel-head"><span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><h2>${esc(t(k))}</h2><button class="iconbtn" data-act="closePanel" aria-label="${esc(t("close"))}">${ico("close")}</button></div>`}
 const bot=(txt:any)=>`<div class="bub bot"><span class="who">Cikgu Claude</span>${txt==null?`<span class="dots"><i></i><i></i><i></i></span>`:`<span class="bt">${esc(txt)}</span>`}</div>`;
 const me=(txt:any)=>`<div class="bub me">${esc(txt)}</div>`;
@@ -182,9 +185,9 @@ const renderPanel=createPanelRenderer({state,cur,head,esc,t,L,ico,bot,me,reduce,
 async function sendChat(q:any){
   if(chatBusy)return;
   const question=L(q),seq=scanSeq,history=state.chat.filter((m:any)=>!m.typing).slice(-18).map((m:any)=>({role:m.who==='me'?'user':'assistant',content:L(m.text)}));
-  chatBusy=true;state.chat.push({who:'me',text:question});const answer={who:'bot',text:'',typing:true};state.chat.push(answer);renderPanel(false);
+  chatBusy=true;state.chat.push({who:'me',text:question});const answer:ChatMessage={who:'bot',text:'',typing:true};state.chat.push(answer);renderPanel(false);
   try{
-    if(offline){answer.text=state.lang==='bm'?'Luar talian. Jawapan contoh tersimpan: ':'Offline. Saved example answer: ';answer.text+=L(cur().tanya.a);answer.typing=false;}
+    if(offline){answer.text=t('offline_answer');answer.text+=L(cur().tanya.a);answer.typing=false;}
     else await events('/chat',{scanId,language:state.lang,message:question,history},(event,data)=>{
       if(seq!==scanSeq)return;
       if(event==='text'){answer.text+=data.text;answer.typing=false;}
@@ -209,7 +212,7 @@ async function micFlow(){
 }
 
 /* ======================= PART DRAWER ======================= */
-async function openPart(i:any){
+async function openPart(i:number){
   if(!offline){
     const seq=scanSeq;
     try{await events('/part',{scanId,language:state.lang,partId:cur().parts[i].id||i+1},(event,data)=>{if(event==='result'&&seq===scanSeq)Object.assign(cur().parts[i],data.content);});}
@@ -225,7 +228,7 @@ function closePart(){
   document.querySelectorAll<HTMLElement>(".lbl.active").forEach(b=>b.classList.remove("active"));$("#ov").classList.remove("dim");
 }
 function renderDrawer(){
-  const s=cur(),i=state.part,p=s.parts[i];
+  const s=cur(),i=state.part!,p=s.parts[i];
   $("#drawer").innerHTML=`<div class="dr-head"><span class="n">${i+1}</span><div style="min-width:0"><h3>${esc(L(p.name))}</h3><small>${esc(t("part_of",{n:i+1,m:s.parts.length}))} · ${esc(L(s.chip))}</small></div><button class="iconbtn" data-act="closePart" aria-label="${esc(t("close"))}">${ico("close")}</button></div>
     <div class="sub">${esc(t("part_role"))}</div><p class="prose" style="margin:0">${esc(L(p.role))}</p>
     <div class="sub">${esc(t("part_specs"))}</div><table class="specs">${p.specs.map(([ke,kb,v]:any[])=>`<tr><th>${esc(state.lang==="bm"?kb:ke)}</th><td>${esc(L(v))}</td></tr>`).join("")}</table>
@@ -237,28 +240,28 @@ function renderDrawer(){
 /* ======================= EVENTS ======================= */
 document.addEventListener("click",e=>{
   const lb=(e.target as HTMLElement).closest<HTMLElement>("[data-lang]");if(lb){setLang(lb.dataset.lang as "bm"|"en");return}
-  const md=(e.target as HTMLElement).closest<HTMLElement>("[data-mode]");if(md){setMode(md.dataset.mode);return}
-  const sm=(e.target as HTMLElement).closest<HTMLElement>("[data-sample]");if(sm){if(sm.dataset.sample!==state.sample)setSample(sm.dataset.sample);return}
+  const md=(e.target as HTMLElement).closest<HTMLElement>("[data-mode]");if(md){setMode(md.dataset.mode as "circuit"|"car");return}
+  const sm=(e.target as HTMLElement).closest<HTMLElement>("[data-sample]");if(sm){if(sm.dataset.sample!==state.sample)setSample(sm.dataset.sample!);return}
   const pb=(e.target as HTMLElement).closest<HTMLElement>("[data-part]");if(pb&&state.scanned){openPart(Number(pb.dataset.part));return}
-  const ab=(e.target as HTMLElement).closest<HTMLElement>("[data-action]");if(ab&&!(ab as HTMLButtonElement).disabled){openAction(ab.dataset.action);return}
+  const ab=(e.target as HTMLElement).closest<HTMLElement>("[data-action]");if(ab&&!(ab as HTMLButtonElement).disabled){openAction(ab.dataset.action as Action);return}
   const a=(e.target as HTMLElement).closest<HTMLElement>("[data-act]");if(!a)return;
-  const v=a.dataset.v!=null?+a.dataset.v:null,act=a.dataset.act;
+  const v=a.dataset.v!=null?+a.dataset.v:0,act=a.dataset.act;
   if(act==="closePanel"){state.action=null;renderActions();$("#panel").hidden=true}
   if(act==="lvl"){state.lvl=v;renderPanel(false)}
-  if(act==="d1"){state.diag.a1=v;renderPanel(false)}
-  if(act==="d2"){state.diag.a2=v;renderPanel(false);const id=scanSeq;setTimeout(()=>{if(id!==scanSeq||state.action!=="diagnose"||!state.diag)return;state.diag.done=true;renderPanel(false)},reduce?50:1300)}
+  if(act==="d1"&&state.diag){state.diag.a1=v;renderPanel(false)}
+  if(act==="d2"&&state.diag){state.diag.a2=v;renderPanel(false);const id=scanSeq;setTimeout(()=>{if(id!==scanSeq||state.action!=="diagnose"||!state.diag)return;state.diag.done=true;renderPanel(false)},reduce?50:1300)}
   if(act==="d0"){state.diag={a1:null,a2:null,done:false};renderPanel(false)}
-  if(act==="go"){openAction(a.dataset.v)}
+  if(act==="go"){openAction(a.dataset.v as Action)}
   if(act==="step"){state.steps.has(v)?state.steps.delete(v):state.steps.add(v);renderPanel(false)}
   if(act==="quiz"){const q=Number(a.dataset.q);if(state.quiz[q]==null){state.quiz[q]=v;renderPanel(false)}}
   if(act==="moreQuiz"){moreQuiz();return;}
   if(act==="export")toast(t("toast_export"));
   if(act==="mic")micFlow();
   if(act==="closePart")closePart();
-  if(act==="askPart"){const p=cur().parts[state.part];closePart();
-    const q={en:`Tell me more about the ${p.name.en}. What should my students know?`,bm:`Terangkan lebih lanjut tentang ${p.name.bm}. Apa yang pelajar saya perlu tahu?`};
-    const ans={en:`${p.role.en} ${p.tip.en}`,bm:`${p.role.bm} ${p.tip.bm}`};
-    openAction("tanya",{ask:{q,a:ans}})}
+  if(act==="askPart"){const p=cur().parts[state.part!];closePart();
+    const q={en:U.part_question.en.replace("{part}",p.name.en),bm:U.part_question.bm.replace("{part}",p.name.bm)};
+
+    openAction("tanya",{ask:{q}})}
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
@@ -295,29 +298,29 @@ function enterApp(){$("#login").hidden=true;$("#app").hidden=false;window.scroll
 /* ======================= BOOT ======================= */
 renderStatic();updateUsage();setSample('pi');
 loadPresets(S,true).then(()=>{if(!state.scanned&&!state.scanning&&!photo)setSample(state.sample);});
-api('/me').then(data=>{account=data;setUsage(data.usage);awaitPresets();enterApp();rememberSession();}).catch((error:any)=>{
-  if(!(error instanceof ApiError)){try{const cached=JSON.parse(sessionStorage.getItem('cc-session')||'null');if(cached&&Date.now()-cached.at<86400000){account=cached.account;setUsage(account.usage);offline=true;enterApp();}}catch{}}
+api<Account>('/me').then(data=>{account=data;setUsage(data.usage);awaitPresets();enterApp();rememberSession();}).catch((error:any)=>{
+  if(!(error instanceof ApiError)){try{const cached=JSON.parse(sessionStorage.getItem('cc-session')||'null');if(cached&&Date.now()-cached.at<86400000){account=cached.account;setUsage(cached.account.usage);offline=true;enterApp();}}catch{}}
 });
 if('serviceWorker' in navigator&&!(import.meta as any).env.DEV)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
 function handleError(error:any){toast(error.message||'Request failed');if(error instanceof ApiError&&error.status===401){$('#app').hidden=true;$('#login').hidden=false;}}
-function setUsage(value:any){if(account)account.usage=value;state.used=value.scans;updateUsage();}
+function setUsage(value:Usage){if(account)account.usage=value;state.used=value.scans;updateUsage();}
 function rememberSession(){try{sessionStorage.setItem('cc-session',JSON.stringify({account,at:Date.now()}));}catch{}}
 async function login(){
  const button=$('#loginForm button[type="submit"]');button.disabled=true;$('#loginError').hidden=true;
- try{account=await api('/login',{username:$('#u').value.trim(),password:$('#p').value});setUsage(account.usage);$('#p').value='';rememberSession();await awaitPresets();enterApp();}
+ try{account=await api<Account>('/login',{username:$('#u').value.trim(),password:$('#p').value});setUsage(account.usage);$('#p').value='';rememberSession();await awaitPresets();enterApp();}
  catch(error:any){$('#loginError').textContent=error.message;$('#loginError').hidden=false;}finally{button.disabled=false;}
 }
 function safeURL(value:any){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)?url.href:'#';}catch{return '#';}}
 function safeMarkup(value:any){return esc(value).replace(/&lt;code&gt;(.*?)&lt;\/code&gt;/g,'<code>$1</code>');}
-function savedBadge(saved:any){$('.hud-r').textContent=saved?(state.lang==='bm'?'Hasil tersimpan':'Saved result'):(state.lang==='bm'?'Foto anda':'Your photo');}
-function addSearch(query:any){const li=document.createElement('li');li.innerHTML=ico('check','done-tick')+'<span>'+esc(query)+'</span>';$('#q')?.append(li);}
+function savedBadge(saved:boolean){state.saved=saved;$('.hud-r').textContent=t(saved?'saved_result':'your_photo');}
+function addSearch(query:string){const li=document.createElement('li');li.innerHTML=ico('check','done-tick')+'<span>'+esc(query)+'</span>';$('#q')?.append(li);}
 function addSource(source:any){const entry=[source.site,source.title,source.url];if(state.sample==='live')cur().sources.push(entry);$('#src')?.insertAdjacentHTML('beforeend',srcHTML(entry));}
-function applyScanText(sample:any,scan:any,lang:any){
+function applyScanText(sample:UISample,scan:Scan,lang:Language){
  sample.thing[lang]=scan.object_name;sample.summary[lang]=scan.summary;
  for(const part of scan.parts){const p=sample.parts.find((p:any)=>p.id===part.id);if(p){p.name[lang]=part.name;p.role[lang]=part.short_role;}}
 }
-function fromScan(scan:any){
+function fromScan(scan:Scan):UISample{
  const bi=(text:string)=>({bm:text,en:text}),counts:Record<string,number>={l:0,r:0},image=$('#img img');
  const scale=image?Math.min(800/image.naturalWidth,500/image.naturalHeight):1,w=image?image.naturalWidth*scale:800,h=image?image.naturalHeight*scale:500;
  const totals:Record<string,number>={l:scan.parts.filter((p:any)=>p.label_side==='l').length,r:scan.parts.filter((p:any)=>p.label_side==='r').length};
@@ -325,8 +328,9 @@ function fromScan(scan:any){
  return {chip:scan.object_name,thing:bi(scan.object_name),summary:bi(scan.summary),parts,queries:scan.search_queries,sources:[],mode:scan.mode,svg:()=>'',tanya:{q:bi(''),a:bi('')},learn:null,diag:null,repair:null,lesson:null};
 }
 async function moreQuiz(){
- if(offline){toast(state.lang==='bm'?'Soalan baharu memerlukan internet':'New questions require internet');return;}
- try{await events('/action/lesson',{scanId,language:state.lang,moreQuiz:true},(event,data)=>{if(event==='result'){if(data.saved){toast(state.lang==='bm'?'Gunakan imbasan langsung untuk soalan baharu':'Use a live scan to generate new questions');return;}cur().lesson.quiz.push(...data.content.quiz);renderPanel(false);}});}catch(error:any){handleError(error);}
+ const lesson=cur().lesson;if(!lesson)return;
+ if(offline){toast(t('quiz_needs_internet'));return;}
+ try{await events('/action/lesson',{scanId,language:state.lang,moreQuiz:true},(event,data)=>{if(event==='result'){if(data.saved){toast(t('quiz_needs_live_scan'));return;}lesson.quiz.push(...data.content.quiz);renderPanel(false);}});}catch(error:any){handleError(error);}
 }
 
 async function awaitPresets(){

@@ -1,8 +1,9 @@
+import type {StagePart} from './types.js';
 const $=(selector:string):any=>document.querySelector(selector);
-function elbow(p:any){const[x,y]=p.pt,[ex,ey]=p.end;const k=26;
+function elbow(p:StagePart){const[x,y]=p.pt,[ex,ey]=p.end;const k=26;
   if(p.side==="l")return[ex+k,ey];if(p.side==="r")return[ex-k,ey];if(p.side==="t")return[ex,ey+k];return[ex,ey-k]}
 const TF:Record<string,string>={l:"translate(-100%,-50%)",r:"translate(0,-50%)",t:"translate(-50%,-100%)",b:"translate(-50%,0)"};
-export function drawPart(p:any,i:number,animate:boolean,reduce:boolean,label:string){
+export function drawPart(p:StagePart,i:number,animate:boolean,reduce:boolean,label:string){
   const ns="http://www.w3.org/2000/svg",ov=$("#ov");
   const g=document.createElementNS(ns,"g");g.dataset.i=String(i);
   const e=elbow(p);
