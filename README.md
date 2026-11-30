@@ -6,7 +6,7 @@ Point a camera at a circuit board or a car engine. Cikgu Claude labels the parts
 
 Built for TVET instructors. First shown at the ACE UniKL workshop *"AI and Its Implications for TVET and Future Workforce Development"*, 1 December 2026.
 
-> **Status:** being built. The screenshots below are from the approved design mockup and will be replaced with screenshots of the real app.
+> **Status:** live at [cikgu.faysalaziz.com](https://cikgu.faysalaziz.com) for the workshop. The screenshots below are from the approved design mockup and will be replaced with screenshots of the real app.
 
 ![Cikgu Claude scanning a Raspberry Pi 5 with an AI HAT+](docs/images/scan.jpg)
 <!-- SCREENSHOT: replace with the real app once live at https://cikgu.faysalaziz.com -->
@@ -97,8 +97,6 @@ sequenceDiagram
 
 ## Quick start (on your own computer)
 
-> The commands in this and the next sections follow the build plan. They will be checked against the finished code.
-
 You need:
 
 - [Node.js 22](https://nodejs.org/) or newer
@@ -109,46 +107,57 @@ You need:
 git clone https://github.com/frozenfussion/cikgu-claude-workshop.git
 cd cikgu-claude-workshop
 npm install
-cp .env.example .env        # then put your own keys in .env
+export ANTHROPIC_API_KEY=your-key
+export OPENAI_API_KEY=your-key
+export COOKIE_SECURE=false     # allows sign-in over plain http://localhost
+npm run accounts -- aziz       # asks for a password (12+ characters)
 npm run dev
 ```
 
 Open http://localhost:5173 in Chrome. The camera and microphone need `localhost` or HTTPS.
 
-## Settings (`.env`)
+## Settings
+
+The server reads its settings from environment variables, and on a server from the file `/etc/cikgu/env`. See [`.env.example`](.env.example) for the full list.
 
 | Setting | What it is |
 |---|---|
 | `ANTHROPIC_API_KEY` | Your Anthropic key. |
 | `OPENAI_API_KEY` | Your OpenAI key, used only to turn speech into text. |
-| `SESSION_SECRET` | Any long random text, used to sign login cookies. |
-| `DAILY_SCAN_LIMIT` | Scans per user per day. |
-| `DAILY_CHAT_LIMIT` | Chat and voice messages per user per day. |
+| `TRANSCRIBE_MODEL` | `gpt-transcribe` (default) or `whisper-1`. |
+| `GLOBAL_DAILY_AI_LIMIT` | Optional cap on paid AI requests per day across all users. Empty means no cap. |
+| `DATABASE_PATH` | Where the SQLite file lives. Default `./data/cikgu.sqlite`. |
+| `HOST`, `PORT` | Where the server listens. Default `127.0.0.1:3000`. |
+| `COOKIE_SECURE` | `true` (default) for HTTPS. Set `false` only for local http testing. |
 
-Never commit your `.env` file. It is listed in `.gitignore`.
+Never put real keys in the repo.
 
 ## Accounts and daily limits
 
-There is no public sign-up. Accounts are created on the server:
+There is no public sign-up. There are two accounts, created on the server:
 
 ```bash
-npm run add-user -- <username>          # asks for a password
-npm run add-user -- <username> --unlimited
+npm run accounts -- demo             # shared account for the audience
+npm run accounts -- aziz             # admin account, no limit
+npm run accounts -- demo --reset     # change a password
 ```
 
-Limits reset every day at midnight, Malaysia time.
+On the server, run these from the app folder as the user the service runs as, and point them at the live database, for example `sudo -u cikgu DATABASE_PATH=/var/lib/cikgu/cikgu.sqlite npm run accounts -- demo`. Without `DATABASE_PATH` the script writes to the local `./data/cikgu.sqlite` instead.
+
+The password is typed in hidden. The `demo` account gets **60 scans and 300 chat or voice messages a day**. Limits reset at midnight, Malaysia time.
 
 ## Presets (works with no internet)
 
-A preset is a photo that has been scanned once, checked by hand, and saved with all its answers. If the internet or the AI is down, the app plays the saved result instead, with a small "saved result" tag. Included: **Raspberry Pi 5 + AI HAT+** and **NVIDIA Quadro GV100**.
+The app comes with two circuit presets, **Raspberry Pi 5 + AI HAT+** and **NVIDIA Quadro GV100**, plus a car sample. If the internet or the AI is down, the app plays the saved result instead.
 
-To make your own:
+To scan your own photo into a preset:
 
 ```bash
-npm run make-preset -- path/to/photo.jpg
+npm run make-preset -- rpi5-ai-hat path/to/photo.jpg
+npm run make-preset -- quadro-gv100 path/to/photo.jpg
 ```
 
-Then check and correct the saved file in `presets/<name>/` before using it.
+The photo can be JPEG, PNG or WebP. This saves the scan, research and every panel in English and BM under `presets/<name>/`. Check the part positions and the text by hand before you use it.
 
 ## Putting it online
 
@@ -160,10 +169,13 @@ flowchart LR
 ```
 
 1. Create a small Ubuntu 24.04 server and point a DNS A record at it.
-2. Install Node.js 22 and Caddy.
-3. Clone this repo, run `npm install && npm run build`.
-4. Put your keys in `/etc/cikgu/env` (readable only by the app user).
-5. Copy `deploy/Caddyfile` and `deploy/cikgu.service` into place and start them.
+2. Install Node.js 22 and Caddy, and create a `cikgu` user.
+3. Clone this repo to `/opt/cikgu-claude`, then run `npm install && npm run build`.
+4. Put your keys in `/etc/cikgu/env` (`ANTHROPIC_API_KEY=...` and `OPENAI_API_KEY=...`), owned by root with mode `600`. systemd reads it for the service through `EnvironmentFile`.
+5. Copy [`deploy/Caddyfile`](deploy/Caddyfile) (change the domain) to `/etc/caddy/Caddyfile` and [`deploy/cikgu.service`](deploy/cikgu.service) to `/etc/systemd/system/`, then run `sudo systemctl daemon-reload && sudo systemctl enable --now cikgu && sudo systemctl reload caddy`. The service keeps its database in `/var/lib/cikgu/cikgu.sqlite`.
+6. Create the accounts against that database: `sudo -u cikgu DATABASE_PATH=/var/lib/cikgu/cikgu.sqlite npm run accounts -- demo`, then the same with `aziz`.
+
+If you run the service as a different user or from a different folder, change `User`, `Group` and `WorkingDirectory` in `cikgu.service` to match.
 
 ## Costs
 
