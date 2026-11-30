@@ -5,6 +5,7 @@ import { openDatabase } from '../server/db.js';
 import { consume,malaysiaDay,usage } from '../server/limits.js';
 import { buildApp } from '../server/index.js';
 import type { AI } from '../server/claude.js';
+import type { Scan } from '../server/schemas/scan.js';
 const demo={id:1,username:'demo',language:'bm'} as const,aziz={id:2,username:'aziz',language:'en'} as const;
 function database(){const db=openDatabase(':memory:');const hash=bcrypt.hashSync('test-password-123',4);db.prepare('INSERT INTO users(id,username,password_hash) VALUES (1,?,?),(2,?,?)').run('demo',hash,'aziz',hash);return db;}
 test('Malaysia day rolls over at UTC 16:00',()=>{
@@ -35,8 +36,8 @@ test('auth, CSRF, server scan quotas, private context, and logout invalidation',
  await app.close();db.close();
 });
 test('live scan, research, panel and chat stream through provider; error responses redact upstream secrets',async()=>{
- const db=database();const scan={mode:'circuit',object_name:'Test board',model_guess:'Uncertain',confidence:'low',summary:'A visible board.',parts:[{id:1,name:'Chip',short_role:'Processor',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']} as const;
- const fake={scan:async(_image,_mode,_lang,emit)=>{emit('text',{text:'partial JSON'});return scan;},research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Source',url:'https://example.com/board'});return {sources:[]};},panel:async()=>({title:{en:'Repair',bm:'Baiki'}}),chat:async(_ctx,message,_history,emit)=>{if(message==='fail')throw new Error('secret-upstream-key');emit('text',{text:'Answer'});return 'Answer';}} as unknown as AI;
+ const db=database();const scan:Scan={mode:'circuit',object_name:'Test board',model_guess:'Uncertain',confidence:'low',summary:'A visible board.',parts:[{id:1,name:'Chip',short_role:'Processor',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']} as const;
+ const fake:AI={translateScan:async(scan)=>scan,scan:async(_image,_mode,_lang,emit)=>{emit('text',{text:'partial JSON'});return scan;},research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Source',url:'https://example.com/board'});return {findings:"Verified findings",sources:[]};},panel:async()=>({title:{en:'Repair',bm:'Baiki'}} as any),chat:async(_ctx,message,_history,emit)=>{if(message==='fail')throw new Error('secret-upstream-key');emit('text',{text:'Answer'});return 'Answer';}};
  const app=await buildApp({db,ai:fake}),login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
  const response=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{image:'data:image/jpeg;base64,YWJj',mode:'circuit',language:'en'}});assert.match(response.body,/Test board/);const scanId=response.body.match(/"scanId":"([^"]+)"/)![1];
  for(const route of ['research','action/learn']){const res=await app.inject({method:'POST',url:'/api/'+route,cookies,payload:{scanId,language:'en'}});assert.match(res.body,/event: result/);}
