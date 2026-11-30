@@ -5,6 +5,7 @@ import { openDatabase } from '../server/db.js';
 import { consume,malaysiaDay,usage,refundScan,completeScan,recoverPendingScans } from '../server/limits.js';
 import { buildApp } from '../server/index.js';
 import type { AI } from '../server/claude.js';
+import {preset} from '../server/presets.js';
 import type { Scan } from '../server/schemas/scan.js';
 const demo={id:1,username:'demo',language:'bm'} as const,aziz={id:2,username:'aziz',language:'en'} as const;
 function database(){const db=openDatabase(':memory:');const hash=bcrypt.hashSync('test-password-123',4);db.prepare('INSERT INTO users(id,username,password_hash) VALUES (1,?,?),(2,?,?)').run('demo',hash,'aziz',hash);return db;}
@@ -55,7 +56,7 @@ test('voice uses the owned scan part names and consumes the combined message quo
  const scanId=response.body.match(/"scanId":"([^"]+)"/)![1];
  const payload=Buffer.from(`--voice-boundary\r\nContent-Disposition: form-data; name="scanId"\r\n\r\n${scanId}\r\n--voice-boundary\r\nContent-Disposition: form-data; name="audio"; filename="voice.webm"\r\nContent-Type: audio/webm\r\n\r\n${'a'.repeat(32)}\r\n--voice-boundary--\r\n`);
  const res=await app.inject({method:'POST',url:'/api/transcribe',cookies,headers:{'content-type':'multipart/form-data; boundary=voice-boundary'},payload});
- assert.equal(res.statusCode,200);assert.ok(keywords.includes('40-pin GPIO header'));assert.equal(res.json().usage.messages,1);assert.equal(usage(db,demo).messages,1);
+ assert.equal(res.statusCode,200);assert.deepEqual(keywords,preset('pi','en')!.scan.parts.map(part=>part.name));assert.equal(res.json().usage.messages,1);assert.equal(usage(db,demo).messages,1);
  await app.close();db.close();
 });
 

@@ -1,18 +1,24 @@
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {buildApp} from '../server/index.ts';
 import {openDatabase} from '../server/db.ts';
 import {config} from '../server/config.ts';
 config.secure=false;
 const db=openDatabase(':memory:');db.prepare('INSERT INTO users(username,password_hash) VALUES (?,?)').run('demo',bcrypt.hashSync('visual-test-password',4));
-const app=await buildApp({db});
-app.get('/reference',(_,reply)=>reply.header('Content-Security-Policy',"default-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com").type('text/html; charset=utf-8').send(readFileSync('docs/mockup.html')));
+// Compare the approved illustrations, independently of the committed real-photo presets.
+const cwd=process.cwd(),fixture=mkdtempSync(join(tmpdir(),'cikgu-visual-')),mockup=readFileSync(resolve(cwd,'docs/mockup.html'));
+process.chdir(fixture);
+const app=await buildApp({db,staticRoot:resolve(cwd,'dist')});
+app.get('/reference',(_,reply)=>reply.header('Content-Security-Policy',"default-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com").type('text/html; charset=utf-8').send(mockup));
 await app.listen({host:'127.0.0.1',port:0});
 const browser=await chromium.launch({args:['--no-sandbox']});
 try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+ await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
  const actual=await context.newPage(),reference=await context.newPage();
  await reference.goto(app.listeningOrigin+'/reference');await reference.evaluate(async()=>{await document.fonts.ready;setLang('bm');enterApp();await runScan();});
  await actual.goto(app.listeningOrigin);await actual.locator('#u').fill('demo');await actual.locator('#p').fill('visual-test-password');await actual.locator('#loginForm button[type=submit]').click();await actual.locator('#app:not([hidden])').waitFor();await actual.locator('#scanBtn').click();await actual.locator('.act:not([disabled])').first().waitFor();await actual.evaluate(()=>document.fonts.ready);
@@ -21,7 +27,7 @@ try{
   await actual.mouse.move(0,0);await reference.mouse.move(0,0);
   await actual.evaluate(()=>document.fonts.ready);await reference.evaluate(()=>document.fonts.ready);
   const options={animations:'disabled'};
-  const a=await actual.locator(selector).screenshot({...options,path:`logs/actual-${name}.png`}),b=await reference.locator(selector).screenshot({...options,path:`logs/reference-${name}.png`});
+  const a=await actual.locator(selector).screenshot({...options,path:resolve(cwd,`logs/actual-${name}.png`)}),b=await reference.locator(selector).screenshot({...options,path:resolve(cwd,`logs/reference-${name}.png`)});
   const result=await actual.evaluate(async([first,second])=>{
    const images=await Promise.all([first,second].map(async data=>{const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();return img;}));
    if(images[0].width!==images[1].width||images[0].height!==images[1].height)return {dimensions:images.map(i=>[i.width,i.height])};
@@ -36,4 +42,4 @@ try{
  await compare('#stage','stage-desktop');
  for(const action of ['learn','repair','lesson']){for(const page of [actual,reference])await page.locator(`[data-action=${action}]`).click();await actual.locator('#panel:not([hidden])').waitFor();await compare('#panel',action+'-desktop');}
  await context.close();
-}catch(error){console.error(error);process.exitCode=1;}finally{await browser.close();app.server.closeAllConnections();await app.close();db.close();}
+}catch(error){console.error(error);process.exitCode=1;}finally{await browser.close();app.server.closeAllConnections();await app.close();db.close();process.chdir(cwd);rmSync(fixture,{recursive:true,force:true});}

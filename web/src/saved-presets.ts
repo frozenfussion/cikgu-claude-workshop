@@ -20,7 +20,7 @@ export async function loadPresets(samples:Record<string,any>,offline:boolean){
   let width=800,height=500;
   if(saved.photo){const image=new Image();image.src=saved.photo;await image.decode();const scale=Math.min(800/image.naturalWidth,500/image.naturalHeight);width=image.naturalWidth*scale;height=image.naturalHeight*scale;}
   const original=samples[id],en=saved.translations.en,bm=saved.translations.bm;
-  const sample={...original,chip:en.object_name,thing:{en:en.object_name,bm:bm.object_name},summary:{en:en.summary,bm:bm.summary},queries:en.search_queries,sources:saved.research.sources.map((s:any)=>[s.site,s.title,s.url]),...saved.panels,diag:saved.panels.diagnose};
+  const sample={...original,chip:original.chip,thing:{en:en.object_name,bm:bm.object_name},summary:{en:en.summary,bm:bm.summary},queries:en.search_queries,sources:saved.research.sources.map((s:any)=>[s.site,s.title,s.url]),...saved.panels,diag:saved.panels.diagnose};
   sample.parts=en.parts.map((p:any,i:number)=>{
    const translated=bm.parts.find((b:any)=>b.id===p.id)||p;
    return {...p,...saved.parts[p.id],name:{en:p.name,bm:translated.name},role:saved.parts[p.id]?.role||{en:p.short_role,bm:translated.short_role},side:p.label_side,pt:[(800-width)/2+p.point.x*width,(500-height)/2+p.point.y*height],end:[p.label_side==='l'?170:630,60+i*380/Math.max(1,en.parts.length-1)]};

@@ -307,6 +307,16 @@ $("#fsBtn").addEventListener("click",()=>{const d=document.documentElement;
 function enterApp(){$("#login").hidden=true;$("#app").hidden=false;window.scrollTo(0,0)}
 
 /* ======================= BOOT ======================= */
+// Keep one live status badge above the photo on phones; preserve its desktop home.
+const narrowStage=matchMedia('(max-width:640px)');
+function positionStageStatus(){
+ const stage=$('#stage'),badge=$('#status').parentElement;
+ if(narrowStage.matches)stage.before(badge);
+ else if(badge.parentElement!==stage)stage.insertBefore(badge,stage.querySelector('.hud-r'));
+}
+narrowStage.addEventListener('change',positionStageStatus);
+positionStageStatus();
+
 renderStatic();updateUsage();setSample('pi');
 loadPresets(S,true).then(()=>{if(!state.scanned&&!state.scanning&&!photo)setSample(state.sample);});
 api<Account>('/me').then(data=>{account=data;setUsage(data.usage);awaitPresets();enterApp();rememberSession();}).catch((error:any)=>{

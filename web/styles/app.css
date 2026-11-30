@@ -309,7 +309,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--scan);outline-o
   .actions{grid-template-columns:1fr}
   .controls .btn{flex:1 1 auto}
   .controls .btn-primary{margin-left:0;width:100%}
-  .hud{left:40px}.hud-r{display:none}
+  .stage-col > .hud{position:static;justify-self:start}
+  .hud-r{display:none}
   #drawer{top:auto;width:100%;height:84%;border-left:0;border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;transform:translateY(105%);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
   .flow div{grid-template-columns:4.4rem minmax(0,1fr)}
   .card{padding:15px}

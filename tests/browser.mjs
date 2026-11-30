@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { buildApp } from '../server/index.ts';
 import { config } from '../server/config.ts';
 import { openDatabase } from '../server/db.ts';
+import {preset} from '../server/presets.ts';
 import { S } from '../web/src/presets.js';
 config.secure=false;
 const db=openDatabase(':memory:');db.prepare('INSERT INTO users(username,password_hash) VALUES (?,?)').run('demo',bcrypt.hashSync('browser-test-password',4));
@@ -29,7 +30,8 @@ try {
  await page.locator('#u').fill('demo');await page.locator('#p').fill('wrong');await page.locator('#loginForm button[type=submit]').click();await page.locator('#loginError:not([hidden])').waitFor();
  await page.locator('#p').fill('browser-test-password');await page.locator('#loginForm button[type=submit]').click();await page.locator('#app:not([hidden])').waitFor();
  assert.equal(await page.locator('#skipLogin').count(),0);assert.equal(await page.locator('#usageNum').textContent(),'0/60');
- await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor({timeout:30000});assert.equal(await page.locator('.lbl').count(),7);assert.equal(await page.locator('#usageNum').textContent(),'1/60');await page.screenshot({path:'logs/scan-desktop.png',fullPage:true});
+ assert.equal(await page.locator('[data-sample=pi]').textContent(),S.pi.chip);assert.equal(await page.locator('[data-sample=gpu]').textContent(),S.gpu.chip);
+ await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor({timeout:30000});assert.equal(await page.locator('.lbl').count(),preset('pi','bm').scan.parts.length);assert.equal(await page.locator('#usageNum').textContent(),'1/60');await page.screenshot({path:'logs/scan-desktop.png',fullPage:true});
  await page.locator('[data-action=learn]').click();await page.locator('.seg').waitFor();for(const level of [1,2,0])await page.locator(`[data-act=lvl][data-v="${level}"]`).click();
  await page.locator('[data-action=diagnose]').click();await page.locator('[data-act=d1]').first().click();await page.locator('[data-act=d2]').nth(1).click();await page.locator('.cause').first().waitFor();
  await page.locator('[data-action=repair]').click();await page.locator('[data-act=step]').first().click();assert.equal(await page.locator('[data-act=step].done').count(),1);await page.screenshot({path:'logs/repair-desktop.png',fullPage:true});
@@ -57,9 +59,44 @@ try {
  await page.locator('.top [data-lang=en]').click();assert.match(await page.locator('#summary').textContent(),/This isn't a circuit or car part/);assert.equal(researchCalls,0);
  rejectPhoto=false;await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();assert.equal(await page.locator('.lbl').count(),1);assert.equal(researchCalls,1);page.off('request',trackResearch);
  await page.locator('#photoInput').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:readFileSync('docs/logo-mark.png')});await page.locator('#img img').waitFor();
- // Phone layout and number-only labels, bilingual panels, drawer.
- await page.setViewportSize({width:390,height:844});await page.locator('[data-sample=gpu]').click();await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();await page.locator('.top [data-lang=en]').click();
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);assert.equal(await page.locator('.lbl .t').first().isVisible(),false);await page.screenshot({path:'logs/scan-phone.png',fullPage:true});
+ // Phone status must remain outside every label, for both presets and languages.
+ await page.locator('[data-sample=gpu]').click();await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();
+ await page.locator('.top [data-lang=en]').click();await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ const desktopStage=await page.locator('#stage').screenshot({animations:'disabled',path:'logs/desktop-before-phone.png'});
+ const desktopBadge=await page.locator('.hud').evaluate(badge=>{const stage=document.querySelector('#stage').getBoundingClientRect(),box=badge.getBoundingClientRect();return {x:box.x-stage.x,y:box.y-stage.y,font:getComputedStyle(badge).font,padding:getComputedStyle(badge).padding};});
+ await page.setViewportSize({width:390,height:844});
+ for(const id of ['pi','gpu']){
+  await page.locator(`[data-sample=${id}]`).click();await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();
+  for(const language of ['bm','en']){
+   await page.locator(`.top [data-lang=${language}]`).click();
+   const layout=await page.evaluate(()=>{
+    const badge=document.querySelector('.hud').getBoundingClientRect(),stage=document.querySelector('#stage').getBoundingClientRect();
+    const overlaps=[...document.querySelectorAll('.lbl')].filter(label=>{const box=label.getBoundingClientRect();return box.left<badge.right&&box.right>badge.left&&box.top<badge.bottom&&box.bottom>badge.top;}).map(label=>label.textContent);
+    return {overlaps,above:badge.bottom<=stage.top,labels:document.querySelectorAll('.lbl').length};
+   });
+   assert.ok(layout.labels>0);assert.deepEqual(layout.overlaps,[],`${id}/${language}: label overlaps stage status`);assert.ok(layout.above);
+  }
+ }
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);assert.equal(await page.locator('.lbl .t').first().isVisible(),false);
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:'logs/phone-check.png',fullPage:false});
+ // Resizing back must restore the original desktop badge placement and sizing.
+ await page.setViewportSize({width:1440,height:1000});await page.waitForFunction(()=>document.querySelector('#stage > .hud'));
+ const restoredBadge=await page.locator('.hud').evaluate(badge=>{const stage=document.querySelector('#stage').getBoundingClientRect(),box=badge.getBoundingClientRect();return {x:box.x-stage.x,y:box.y-stage.y,font:getComputedStyle(badge).font,padding:getComputedStyle(badge).padding};});
+ assert.deepEqual(restoredBadge,desktopBadge);
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ const restoredStage=await page.locator('#stage').screenshot({animations:'disabled',path:'logs/desktop-after-phone.png'});
+ const desktopPixels=await page.evaluate(async data=>{
+  const images=await Promise.all(data.map(async bytes=>{const image=new Image();image.src='data:image/png;base64,'+bytes;await image.decode();return image;}));
+  const sameSize=images[0].width===images[1].width&&images[0].height===images[1].height;
+  if(!sameSize)return {sameSize,maxDelta:255};
+  const canvas=document.createElement('canvas');canvas.width=images[0].width;canvas.height=images[0].height;const ctx=canvas.getContext('2d');
+  const pixels=images.map(image=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);return ctx.getImageData(0,0,canvas.width,canvas.height).data;});
+  let maxDelta=0;for(let i=0;i<pixels[0].length;i++)maxDelta=Math.max(maxDelta,Math.abs(pixels[0][i]-pixels[1][i]));
+  return {sameSize,maxDelta};
+ },[desktopStage.toString('base64'),restoredStage.toString('base64')]);
+ // Chromium can round one antialiased pixel channel by 1/255 after a resize.
+ assert.ok(desktopPixels.sameSize&&desktopPixels.maxDelta<=1,'Desktop stage pixels changed after phone resize: '+JSON.stringify(desktopPixels));
+ await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.stage-col > .hud'));
  await page.locator('#legend [data-part]').first().click();await page.locator('#drawer.open').waitFor();await page.keyboard.press('Escape');
  console.log('PASS: desktop/phone flows; checking offline reload');
  // Offline reload must retain shell and saved preset content after an authenticated visit.
