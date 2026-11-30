@@ -1,0 +1,1148 @@
+<title>Cikgu Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky glowing top bar; left = camera stage (stays in view on desktop), right = AI result stack. Single deliberate dark look for projectors. */
+:root{
+  color-scheme: dark;
+  --bg:#060b16; --panel:#0c162d; --panel-2:#101d3a; --line:#1b2a4c; --line-2:#2b3f6e;
+  --fg:#eaf2ff; --muted:#93a6cc; --dim:#62759e;
+  --scan:#46d5ff; --scan-soft:rgba(70,213,255,.12); --scan-glow:rgba(70,213,255,.55);
+  --tag:#ffb547; --tag-soft:rgba(255,181,71,.13); --tag-glow:rgba(255,181,71,.5);
+  --ok:#3ee3a3; --ok-soft:rgba(62,227,163,.13); --warn:#ff7a62; --warn-soft:rgba(255,122,98,.12);
+  --ink:#04101f; --glass:rgba(6,11,22,.84);
+  --f-display:'Chakra Petch','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --r:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1100px 600px at 78% -10%, rgba(70,213,255,.10), transparent 60%),
+    radial-gradient(900px 520px at -10% 110%, rgba(255,181,71,.06), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--fg); font-family:var(--f-body); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--scan);outline-offset:2px}
+.wrap{max-width:1520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ico{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font:500 .72rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.5em}
+
+/* ---------- Logo ---------- */
+.logo{display:flex;align-items:center;gap:.7rem}
+.logo svg{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 8px var(--scan-glow))}
+.logo b{font:700 1.35rem/1 var(--f-display);letter-spacing:.02em;display:block}
+.logo b span{color:var(--scan)}
+.logo small{font:500 .72rem/1.2 var(--f-mono);color:var(--muted);letter-spacing:.08em;display:block;margin-top:3px}
+
+/* ---------- Language switch ---------- */
+.lang{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:rgba(255,255,255,.02)}
+.lang button{border:0;background:none;padding:.32rem .75rem;border-radius:999px;font:600 .8rem/1 var(--f-mono);color:var(--muted);letter-spacing:.06em}
+.lang button[aria-pressed="true"]{background:var(--scan);color:var(--ink);box-shadow:0 0 14px var(--scan-glow)}
+
+/* ---------- Login ---------- */
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;padding-block:24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:radial-gradient(800px 500px at 50% 30%, rgba(70,213,255,.12), transparent 65%), var(--bg)}
+#login::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(70,213,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(70,213,255,.07) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 70%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 70%)}
+#login .beam{position:absolute;left:0;right:0;height:2px;background:var(--scan);box-shadow:0 0 24px 6px var(--scan-glow);opacity:.35;animation:loginbeam 5s ease-in-out infinite}
+@keyframes loginbeam{0%{top:8%}50%{top:88%}100%{top:8%}}
+.login-card{position:relative;width:min(430px,100%);background:linear-gradient(180deg,rgba(16,29,58,.92),rgba(12,22,45,.92));border:1px solid var(--line-2);border-radius:20px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(70,213,255,.05) inset;display:grid;gap:18px}
+.login-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.login-card h1{font:700 1.6rem/1.15 var(--f-display);margin:0;text-wrap:balance}
+.login-card p{margin:0;color:var(--muted)}
+.field{display:grid;gap:6px}
+.field label{font:500 .75rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input{width:100%;padding:.8rem .9rem;border-radius:10px;border:1px solid var(--line-2);background:#071022;color:var(--fg);font:500 1rem var(--f-body)}
+.login-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--dim)}
+.linkbtn{background:none;border:0;padding:0;color:var(--scan);text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:.75rem 1.1rem;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);font:600 .98rem/1 var(--f-display);letter-spacing:.02em;transition:background .2s,border-color .2s,transform .1s}
+.btn:hover{border-color:var(--scan);background:var(--scan-soft)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--scan);color:var(--ink);border-color:var(--scan);box-shadow:0 0 22px var(--scan-glow)}
+.btn-primary:hover{background:#7fe2ff;border-color:#7fe2ff}
+.btn-primary.pulse{animation:btnpulse 2.2s ease-in-out infinite}
+@keyframes btnpulse{0%,100%{box-shadow:0 0 14px var(--scan-glow)}50%{box-shadow:0 0 34px 6px var(--scan-glow)}}
+.btn[disabled]{opacity:.45;cursor:not-allowed;animation:none}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.02)}
+.iconbtn:hover{border-color:var(--scan);color:var(--scan)}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(6,11,22,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px 20px;padding-block:12px;flex-wrap:wrap}
+.modes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.modes .lab{font:500 .7rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.mode{display:inline-flex;align-items:center;gap:.5em;padding:.55rem .95rem;border-radius:10px;border:1px solid var(--line-2);background:none;font:600 .95rem/1 var(--f-display)}
+.mode[aria-pressed="true"]{border-color:var(--scan);background:var(--scan-soft);color:#bff0ff;box-shadow:0 0 16px rgba(70,213,255,.25) inset}
+.mode.soon{border-style:dashed;color:var(--dim)}
+.top .right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.usage{display:flex;align-items:center;gap:8px;font:500 .78rem/1 var(--f-mono);color:var(--muted);padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px}
+.usage .meter{width:56px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.usage .meter i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .6s}
+.usage b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+.mockbadge{font:500 .7rem/1 var(--f-mono);letter-spacing:.1em;color:var(--tag);border:1px dashed rgba(255,181,71,.5);padding:.45rem .6rem;border-radius:8px}
+
+/* ---------- Main grid ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:22px;padding-block:22px 48px;align-items:start}
+.stage-col{position:sticky;top:calc(env(safe-area-inset-top,0px) + 86px);display:grid;gap:14px;min-width:0}
+.results{display:grid;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+
+/* sample chips */
+.samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line-2);background:none;border-radius:999px;padding:.42rem .85rem;font:500 .86rem/1.1 var(--f-body);color:var(--muted)}
+.chip[aria-pressed="true"]{color:var(--fg);border-color:var(--tag);background:var(--tag-soft)}
+
+/* ---------- Stage ---------- */
+.stage{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:12px;overflow:hidden;background:#04070d;border:1px solid var(--line-2);container-type:inline-size;box-shadow:0 0 0 1px rgba(70,213,255,.06),0 20px 60px rgba(0,0,0,.45)}
+.stage .img,.stage .ov{position:absolute;inset:0;width:100%;height:100%}
+.stage .img svg{width:100%;height:100%;display:block;transition:filter .6s}
+.stage.scanning .img svg{filter:saturate(.6) brightness(.85)}
+.stage .ov{pointer-events:none;overflow:visible}
+.ov path{fill:none;stroke:var(--tag);stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ov .pt{fill:var(--tag)}
+.ov .core{fill:var(--ink)}
+.ov .ring{fill:none;stroke:var(--tag);stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}
+.ov .pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.ov g{transition:opacity .3s}
+.ov.dim g:not(.active){opacity:.18}
+.ov{filter:drop-shadow(0 0 3px var(--tag-glow))}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.labels{position:absolute;inset:0}
+.lbl{position:absolute;display:flex;align-items:center;gap:.45em;font:600 clamp(10px,1.8cqw,15px)/1.15 var(--f-display);padding:.34em .65em .34em .34em;background:var(--glass);border:1px solid rgba(255,181,71,.6);border-radius:8px;color:var(--fg);max-width:21cqw;width:max-content;text-align:left;box-shadow:0 0 16px rgba(255,181,71,.16);opacity:0;transform:var(--tf) scale(.8);transition:opacity .35s,transform .35s cubic-bezier(.2,1.4,.4,1),background .2s,color .2s}
+.lbl.on{opacity:1;transform:var(--tf) scale(1)}
+.lbl[data-side="l"]{flex-direction:row-reverse;text-align:right;padding:.34em .34em .34em .65em}
+.lbl .n{flex:none;width:1.55em;height:1.55em;border-radius:50%;background:var(--tag);color:var(--ink);display:grid;place-items:center;font:600 .82em/1 var(--f-mono)}
+.lbl:hover,.lbl.active{background:var(--tag);color:var(--ink);border-color:var(--tag);z-index:3}
+.lbl:hover .n,.lbl.active .n{background:var(--ink);color:var(--tag)}
+.vf{position:absolute;width:26px;height:26px;border:2px solid var(--scan);opacity:.75;pointer-events:none}
+.vf.a{top:10px;left:10px;border-right:0;border-bottom:0;border-top-left-radius:6px}
+.vf.b{top:10px;right:10px;border-left:0;border-bottom:0;border-top-right-radius:6px}
+.vf.c{bottom:10px;left:10px;border-right:0;border-top:0;border-bottom-left-radius:6px}
+.vf.d{bottom:10px;right:10px;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.hud{position:absolute;top:14px;left:44px;display:flex;align-items:center;gap:8px;font:500 clamp(10px,1.5cqw,12.5px)/1 var(--f-mono);letter-spacing:.08em;background:var(--glass);padding:.45em .7em;border-radius:7px;border:1px solid var(--line-2);color:var(--fg);z-index:4}
+.hud .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.stage.scanning .hud .dot{background:var(--scan);box-shadow:0 0 8px var(--scan);animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.hud-r{position:absolute;top:14px;right:44px;font:500 clamp(9px,1.4cqw,11.5px)/1 var(--f-mono);letter-spacing:.12em;color:var(--tag);background:var(--glass);padding:.45em .6em;border-radius:7px;border:1px dashed rgba(255,181,71,.5);z-index:4}
+.scangrid{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;background-image:linear-gradient(rgba(70,213,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(70,213,255,.22) 1px,transparent 1px);background-size:5% 8%}
+.stage.scanning .scangrid{opacity:.55}
+.scanline{position:absolute;left:0;right:0;height:3px;top:-10%;background:var(--scan);box-shadow:0 0 22px 6px var(--scan-glow);opacity:0;pointer-events:none}
+.scanline::before{content:"";position:absolute;left:0;right:0;bottom:3px;height:90px;background:linear-gradient(to top,rgba(70,213,255,.28),transparent)}
+.stage.scanning .scanline{opacity:1;animation:sweep 1.7s cubic-bezier(.5,0,.5,1) 1 both}
+@keyframes sweep{0%{top:-4%}100%{top:101%}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+.flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.tap-hint{display:none;font:500 .82rem/1.3 var(--f-mono);color:#ffe0ad;background:var(--tag-soft);padding:.55em .8em;border-radius:9px;border:1px dashed rgba(255,181,71,.5);text-align:center}
+.tap-hint.on{display:block;animation:rise .4s ease both}
+
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls .btn-primary{margin-left:auto;padding:.85rem 1.6rem;font-size:1.05rem}
+.note{font-size:.82rem;color:var(--dim);margin:0}
+.legend{display:none;grid-template-columns:1fr 1fr;gap:6px}
+.legend button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:9px;padding:.45rem .55rem;font-size:.85rem;min-width:0}
+.legend .n{flex:none;width:1.5em;height:1.5em;border-radius:50%;background:var(--tag);color:var(--ink);display:grid;place-items:center;font:600 .75rem/1 var(--f-mono)}
+
+/* ---------- Results ---------- */
+.summary-text{font:500 1.22rem/1.45 var(--f-display);margin:.7rem 0 0;min-height:3.2em;text-wrap:pretty}
+.summary-text.wait{font:400 1rem/1.5 var(--f-body);color:var(--muted)}
+.caret::after{content:"";display:inline-block;width:.5em;height:1.05em;background:var(--scan);margin-left:2px;vertical-align:-.15em;animation:blink .8s steps(2) infinite}
+.queries{display:grid;gap:7px;margin:.8rem 0 0;padding:0;list-style:none}
+.queries li{display:flex;gap:10px;align-items:center;font:400 .86rem/1.3 var(--f-mono);color:var(--muted);min-width:0}
+.queries li span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--scan);animation:spin .7s linear infinite;flex:none}
+.done-tick{width:14px;height:14px;flex:none;color:var(--ok)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.src{display:flex;gap:10px;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);min-width:0;animation:rise .45s ease both}
+.src .fav{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 .8rem/1 var(--f-display);color:var(--ink);background:var(--scan)}
+.src .dm{font:400 .72rem/1.2 var(--f-mono);color:var(--dim);display:block}
+.src .tt{font-size:.86rem;line-height:1.3;display:block;overflow-wrap:anywhere}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.research-empty{color:var(--dim);font-size:.92rem;margin:.6rem 0 0}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.act{display:flex;gap:12px;align-items:center;text-align:left;padding:.9rem;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.025);transition:border-color .2s,background .2s,box-shadow .2s,opacity .3s;min-width:0}
+.act .ic{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:var(--scan-soft);color:var(--scan)}
+.act .ic .ico{width:22px;height:22px}
+.act b{display:block;font:600 1.02rem/1.2 var(--f-display)}
+.act small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;margin-top:2px}
+.act:hover:not([disabled]){border-color:var(--scan);background:var(--scan-soft)}
+.act[aria-pressed="true"]{border-color:var(--scan);background:var(--scan-soft);box-shadow:0 0 18px rgba(70,213,255,.18)}
+.act[disabled]{opacity:.38;cursor:not-allowed}
+.act.ready{animation:rise .45s ease both}
+.act.tanya{grid-column:1 / -1;border-color:rgba(255,181,71,.55);background:linear-gradient(90deg,rgba(255,181,71,.12),rgba(255,181,71,.02))}
+.act.tanya .ic{background:var(--tag);color:var(--ink)}
+.act.tanya:hover:not([disabled]),.act.tanya[aria-pressed="true"]{border-color:var(--tag);background:linear-gradient(90deg,rgba(255,181,71,.22),rgba(255,181,71,.05));box-shadow:0 0 22px rgba(255,181,71,.2)}
+
+/* panel */
+#panel{scroll-margin-top:96px;animation:rise .4s ease both}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.panel-head h2{font:700 1.3rem/1.2 var(--f-display);margin:0;text-wrap:balance}
+.panel-head .ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--scan-soft);color:var(--scan)}
+.panel-head .iconbtn{margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:.45rem .85rem;border-radius:8px;font:600 .88rem/1 var(--f-display);color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--scan);color:var(--ink)}
+.prose{font-size:1.02rem;line-height:1.65;margin:14px 0;max-width:65ch}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.key{border:1px solid rgba(255,181,71,.45);background:var(--tag-soft);color:#ffe0ad;padding:.4rem .7rem;border-radius:999px;font-size:.86rem}
+.sub{font:600 .78rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+
+/* chat-ish */
+.chat{display:grid;gap:10px}
+.bub{max-width:88%;padding:.7rem .9rem;border-radius:14px;line-height:1.5;font-size:.98rem;animation:rise .35s ease both;overflow-wrap:anywhere}
+.bub.bot{background:var(--panel);border:1px solid var(--line-2);border-top-left-radius:4px;justify-self:start}
+.bub.me{background:var(--scan);color:var(--ink);border-top-right-radius:4px;justify-self:end;font-weight:500}
+.bub .who{display:block;font:600 .7rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--scan);margin-bottom:5px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;animation:rise .4s ease both}
+.opt{border:1px solid var(--scan);background:var(--scan-soft);color:#c9f2ff;border-radius:999px;padding:.5rem .9rem;font:500 .92rem/1.2 var(--f-body)}
+.opt:hover{background:var(--scan);color:var(--ink)}
+.dots{display:inline-flex;gap:5px;padding:.2rem 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--scan);animation:dot 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.causes{display:grid;gap:10px;margin-top:4px}
+.cause{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.cause span{font-size:.95rem}
+.cause b{font:600 .95rem/1 var(--f-mono);color:var(--tag);font-variant-numeric:tabular-nums}
+.bar{grid-column:1 / -1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);border-radius:9px;background:linear-gradient(90deg,var(--tag),#ffd48a);animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+.callout{display:flex;gap:10px;padding:.8rem .9rem;border-radius:12px;border:1px solid rgba(62,227,163,.4);background:var(--ok-soft);margin-top:14px;font-size:.95rem;line-height:1.5}
+.callout .ico{color:var(--ok);margin-top:2px}
+.callout.warn{border-color:rgba(255,122,98,.45);background:var(--warn-soft)}
+.callout.warn .ico{color:var(--warn)}
+.callout.tip{border-color:rgba(255,181,71,.45);background:var(--tag-soft)}
+.callout.tip .ico{color:var(--tag)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:500 .82rem/1 var(--f-mono);padding:.45rem .65rem;border-radius:8px;border:1px solid var(--line-2);color:var(--muted)}
+.pill b{color:var(--fg);font-weight:500}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps button{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:.7rem .8rem;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-size:.96rem;line-height:1.45}
+.steps .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line-2);display:grid;place-items:center;margin-top:1px;font:600 .75rem/1 var(--f-mono);color:var(--muted)}
+.steps .done{border-color:rgba(62,227,163,.4);background:var(--ok-soft)}
+.steps .done .box{background:var(--ok);border-color:var(--ok);color:var(--ink)}
+.steps .done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(147,166,204,.5)}
+.steps code{font-family:var(--f-mono);font-size:.86em;background:#071022;border:1px solid var(--line);padding:.05em .35em;border-radius:5px;overflow-wrap:anywhere}
+.progress{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.progress i{display:block;height:100%;background:var(--ok);transition:width .4s;border-radius:9px}
+.meta{font:500 .85rem/1.4 var(--f-mono);color:var(--muted);margin:0 0 6px}
+.obj{margin:0;padding-left:1.2rem;display:grid;gap:5px}
+.flow{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.flow div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:12px;padding:.6rem .8rem;border-top:1px solid var(--line);font-size:.95rem}
+.flow div:first-child{border-top:0}
+.flow time{font:500 .85rem/1.5 var(--f-mono);color:var(--scan);font-variant-numeric:tabular-nums}
+.quiz{display:grid;gap:14px}
+.q p{margin:0 0 8px;font-weight:600}
+.q .qo{display:flex;gap:8px;flex-wrap:wrap}
+.q button{border:1px solid var(--line-2);background:rgba(255,255,255,.02);border-radius:10px;padding:.5rem .8rem;font-size:.92rem}
+.q button:hover{border-color:var(--scan)}
+.q button.right{background:var(--ok);color:var(--ink);border-color:var(--ok)}
+.q button.wrong{background:var(--warn-soft);border-color:var(--warn);color:#ffd0c6}
+.q .fb{font-size:.85rem;margin-top:6px;color:var(--muted)}
+.panel-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* tanya */
+.chatlog{display:grid;gap:10px;max-height:min(46vh,440px);overflow-y:auto;padding:4px 2px 4px 0}
+.composer{display:flex;gap:10px;align-items:center;margin-top:14px}
+.composer input{flex:1;min-width:0;padding:.85rem .95rem;border-radius:12px;border:1px solid var(--line-2);background:#071022;color:var(--fg);font:500 1rem var(--f-body)}
+.mic{position:relative;flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--tag);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 22px var(--tag-glow)}
+.mic .ico{width:26px;height:26px;stroke-width:2}
+.mic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tag);opacity:0;animation:micring 2s ease-out infinite}
+.mic.live{background:var(--warn);box-shadow:0 0 28px rgba(255,122,98,.6)}
+.mic.live::after{border-color:var(--warn)}
+@keyframes micring{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+.wave{flex:1;min-width:0;height:50px;display:flex;align-items:center;gap:4px;padding:0 .9rem;border-radius:12px;border:1px solid rgba(255,122,98,.5);background:var(--warn-soft);overflow:hidden}
+.wave span{font:500 .85rem/1 var(--f-mono);color:#ffd0c6;margin-right:10px;white-space:nowrap}
+.wave i{flex:none;width:4px;border-radius:3px;background:var(--warn);animation:wave .9s ease-in-out infinite}
+@keyframes wave{0%,100%{height:6px}50%{height:34px}}
+.voice-note{font-size:.8rem;color:var(--dim);margin:8px 0 0}
+.send{flex:none}
+
+/* ---------- Drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(2,5,12,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(450px,100%);z-index:31;background:linear-gradient(180deg,#0f1c39,#0a1428);border-left:1px solid var(--line-2);box-shadow:-30px 0 80px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1);overflow-y:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 22px) max(22px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 22px) 22px}
+#drawer.open{transform:none}
+.dr-head{display:flex;gap:12px;align-items:flex-start}
+.dr-head .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--tag);color:var(--ink);display:grid;place-items:center;font:700 1.05rem/1 var(--f-mono);box-shadow:0 0 18px var(--tag-glow)}
+.dr-head h3{margin:0;font:700 1.35rem/1.2 var(--f-display);text-wrap:balance}
+.dr-head small{display:block;color:var(--muted);font:500 .75rem/1.3 var(--f-mono);letter-spacing:.08em;margin-top:4px}
+.dr-head .iconbtn{margin-left:auto}
+.specs{width:100%;border-collapse:collapse;font-size:.93rem}
+.specs th,.specs td{padding:.5rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.specs th{color:var(--muted);font-weight:500;width:44%;padding-right:10px}
+.specs td{font-family:var(--f-mono);font-size:.86rem;font-variant-numeric:tabular-nums}
+.faults{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.faults li{display:flex;gap:9px;font-size:.95rem;line-height:1.45}
+.faults li::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--warn);margin-top:.5em;transform:rotate(45deg)}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,20px);z-index:60;background:#0f1c39;border:1px solid var(--scan);color:var(--fg);padding:.75rem 1rem;border-radius:12px;box-shadow:0 0 30px rgba(70,213,255,.25);font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:min(520px,calc(100% - 32px));text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1060px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .stage-col{position:static}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .top .wrap{gap:10px}
+  .logo small,.mockbadge,.usage .meter{display:none}
+  .top .right{margin-left:0;width:100%;justify-content:space-between}
+  .modes{width:100%}
+  .lbl .t{display:none}
+  .lbl,.lbl[data-side="l"]{padding:.18em;border-radius:50%}
+  .lbl .n{font-size:1.15em}
+  .legend{display:grid}
+  .sources{grid-template-columns:1fr}
+  .actions{grid-template-columns:1fr}
+  .controls .btn{flex:1 1 auto}
+  .controls .btn-primary{margin-left:0;width:100%}
+  .hud{left:40px}.hud-r{display:none}
+  #drawer{top:auto;width:100%;height:84%;border-left:0;border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;transform:translateY(105%);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+  .flow div{grid-template-columns:4.4rem minmax(0,1fr)}
+  .card{padding:15px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" aria-label="Login">
+  <div class="beam"></div>
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="login-head">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="#46d5ff" stroke-width="2.2"/><path d="M20 2v7M20 31v7M2 20h7M31 20h7" stroke="#46d5ff" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="5.5" fill="#ffb547"/></svg>
+        <div><b>Cikgu <span>Claude</span></b><small data-i18n="tag"></small></div>
+      </div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="bm">BM</button><button type="button" data-lang="en">EN</button></div>
+    </div>
+    <div>
+      <h1 data-i18n="login_title"></h1>
+      <p data-i18n="login_sub"></p>
+    </div>
+    <div class="field"><label for="u" data-i18n="username"></label><input id="u" value="cikgu.demo"></div>
+    <div class="field"><label for="p" data-i18n="password"></label><input id="p" type="password" value="demo1234"></div>
+    <button class="btn btn-primary" type="submit" style="width:100%;padding:.95rem"><span data-i18n="signin"></span></button>
+    <div class="login-foot"><span data-i18n="limit_note"></span><button type="button" class="linkbtn" id="skipLogin" data-i18n="skip"></button></div>
+    <p class="note" data-i18n="mock_login"></p>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap">
+      <div class="logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#46d5ff" stroke-width="2.2"/><path d="M20 2v7M20 31v7M2 20h7M31 20h7" stroke="#46d5ff" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="5.5" fill="#ffb547"/></svg>
+        <div><b>Cikgu <span>Claude</span></b><small data-i18n="tag"></small></div>
+      </div>
+      <nav class="modes" aria-label="Mode">
+        <span class="lab" data-i18n="mode"></span>
+        <button class="mode" data-mode="circuit"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-i18n="circuit"></span></button>
+        <button class="mode" data-mode="car"><svg class="ico" viewBox="0 0 24 24"><path d="M3 16v-4l2-5h14l2 5v4z"/><path d="M3 12h18"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg><span data-i18n="car"></span></button>
+        <button class="mode soon" id="moreModes"><span>+</span><span data-i18n="more"></span></button>
+      </nav>
+      <div class="right">
+        <span class="mockbadge" data-i18n="mockbadge"></span>
+        <span class="usage" title=""><span class="meter"><i id="usageBar"></i></span><b id="usageNum">3/20</b><span data-i18n="scans_today"></span></span>
+        <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="bm">BM</button><button type="button" data-lang="en">EN</button></div>
+        <button class="iconbtn" id="fsBtn" data-i18n-title="fullscreen" aria-label="Full screen"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+        <button class="iconbtn" id="logoutBtn" data-i18n-title="signout" aria-label="Sign out"><svg class="ico" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <!-- LEFT: camera stage -->
+    <section class="stage-col" aria-label="Camera">
+      <div class="samples" id="samples"></div>
+      <div class="stage" id="stage">
+        <div class="img" id="img"></div>
+        <div class="scangrid"></div>
+        <svg class="ov" id="ov" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="labels" id="labels"></div>
+        <div class="scanline"></div>
+        <span class="vf a"></span><span class="vf b"></span><span class="vf c"></span><span class="vf d"></span>
+        <div class="hud"><span class="dot"></span><span id="status"></span></div>
+        <div class="hud-r" data-i18n="sample_badge"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="tap-hint" id="tapHint" data-i18n="tap_label"></div>
+      <div class="legend" id="legend"></div>
+      <div class="controls">
+        <button class="btn" id="snapBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="snap"></span></button>
+        <button class="btn" id="uploadBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span data-i18n="upload"></span></button>
+        <button class="btn btn-primary pulse" id="scanBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg><span id="scanTxt" data-i18n="scan"></span></button>
+      </div>
+      <p class="note" data-i18n="samples_note"></p>
+    </section>
+
+    <!-- RIGHT: AI results -->
+    <section class="results" aria-label="Results">
+      <div class="card">
+        <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span data-i18n="summary"></span></div>
+        <p class="summary-text wait" id="summary"></p>
+      </div>
+      <div class="card">
+        <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="researchHead" data-i18n="research"></span></div>
+        <div id="research"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-i18n="actions"></span></div>
+        <div class="actions" id="actions"></div>
+      </div>
+      <div class="card" id="panel" hidden></div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside id="drawer" aria-label="Part details"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================= UI TEXT (BM / EN) ======================= */
+const U = {
+  tag:{en:"Scan. Understand. Teach.",bm:"Imbas. Faham. Ajar."},
+  login_title:{en:"Sign in",bm:"Log masuk"},
+  login_sub:{en:"Your AI workshop assistant for TVET classes.",bm:"Pembantu bengkel AI untuk kelas TVET anda."},
+  username:{en:"Username",bm:"Nama pengguna"},
+  password:{en:"Password",bm:"Kata laluan"},
+  signin:{en:"Sign in",bm:"Masuk"},
+  skip:{en:"Skip login",bm:"Langkau log masuk"},
+  limit_note:{en:"Each account gets 20 scans a day.",bm:"Setiap akaun mendapat 20 imbasan sehari."},
+  mock_login:{en:"Mockup: any password works.",bm:"Mockup: sebarang kata laluan diterima."},
+  mode:{en:"Mode",bm:"Mod"},
+  circuit:{en:"Circuit",bm:"Litar"},
+  car:{en:"Car",bm:"Kereta"},
+  more:{en:"More soon",bm:"Akan datang"},
+  more_tip:{en:"Coming next: Electrical wiring, Air-conditioning, Welding.",bm:"Seterusnya: Pendawaian elektrik, Penyaman udara, Kimpalan."},
+  mockbadge:{en:"MOCKUP · SAMPLE DATA",bm:"MOCKUP · DATA CONTOH"},
+  scans_today:{en:"scans today",bm:"imbasan hari ini"},
+  fullscreen:{en:"Full screen",bm:"Skrin penuh"},
+  signout:{en:"Sign out",bm:"Log keluar"},
+  snap:{en:"Snap",bm:"Ambil gambar"},
+  upload:{en:"Upload",bm:"Muat naik"},
+  scan:{en:"Scan",bm:"Imbas"},
+  rescan:{en:"Scan again",bm:"Imbas semula"},
+  sample_badge:{en:"SAMPLE PHOTO",bm:"GAMBAR CONTOH"},
+  samples_note:{en:"Mockup uses sample photos. The real app uses your laptop or phone camera.",bm:"Mockup menggunakan gambar contoh. Aplikasi sebenar menggunakan kamera komputer riba atau telefon anda."},
+  status_ready:{en:"READY TO SCAN",bm:"SEDIA DIIMBAS"},
+  status_scanning:{en:"SCANNING IMAGE",bm:"MENGIMBAS IMEJ"},
+  status_finding:{en:"IDENTIFYING PARTS",bm:"MENGENAL PASTI KOMPONEN"},
+  status_done:{en:"{n} PARTS FOUND",bm:"{n} KOMPONEN DIKENAL PASTI"},
+  tap_label:{en:"Tap any label to learn about that part",bm:"Tekan mana-mana label untuk maklumat bahagian itu"},
+  summary:{en:"AI summary",bm:"Ringkasan AI"},
+  summary_wait:{en:"Snap or scan a photo and Cikgu Claude will tell you what it sees.",bm:"Ambil atau imbas gambar dan Cikgu Claude akan menerangkan apa yang dilihatnya."},
+  research:{en:"Researching the web",bm:"Menyelidik di web"},
+  research_done:{en:"Checked {n} sources on the web",bm:"{n} sumber web telah disemak"},
+  research_wait:{en:"Web sources appear here after the scan.",bm:"Sumber web akan dipaparkan di sini selepas imbasan."},
+  actions:{en:"What do you want to do?",bm:"Apa yang anda mahu lakukan?"},
+  learn:{en:"Learn it",bm:"Belajar"},
+  diagnose:{en:"Diagnose it",bm:"Diagnos"},
+  repair:{en:"Repair it",bm:"Baiki"},
+  lesson:{en:"Make a lesson",bm:"Bina pelajaran"},
+  tanya:{en:"Tanya Cikgu Claude",bm:"Tanya Cikgu Claude"},
+  learn_sub:{en:"How it works, at your level",bm:"Cara ia berfungsi, ikut tahap anda"},
+  diagnose_sub:{en:"Find the fault step by step",bm:"Cari punca kerosakan langkah demi langkah"},
+  repair_sub:{en:"Guided fix with safety checks",bm:"Panduan membaiki dengan semakan keselamatan"},
+  lesson_sub:{en:"Lesson plan and quiz in seconds",bm:"Rancangan pelajaran dan kuiz dalam sekelip mata"},
+  tanya_sub:{en:"Ask anything, by voice or by typing",bm:"Tanya apa sahaja, dengan suara atau taip"},
+  lvl0:{en:"Beginner",bm:"Asas"}, lvl1:{en:"Intermediate",bm:"Pertengahan"}, lvl2:{en:"Expert",bm:"Pakar"},
+  key_ideas:{en:"Key ideas",bm:"Idea utama"},
+  diag_result:{en:"Most likely causes",bm:"Punca paling mungkin"},
+  check_first:{en:"Check this first:",bm:"Semak perkara ini dahulu:"},
+  restart:{en:"Start over",bm:"Mula semula"},
+  thinking:{en:"Cikgu Claude is thinking",bm:"Cikgu Claude sedang berfikir"},
+  r_time:{en:"Time",bm:"Masa"}, r_level:{en:"Difficulty",bm:"Kesukaran"},
+  tools:{en:"Tools you need",bm:"Peralatan diperlukan"},
+  safety:{en:"Safety first:",bm:"Keselamatan dahulu:"},
+  steps:{en:"Steps",bm:"Langkah"},
+  steps_done:{en:"{a} of {b} steps done",bm:"{a} daripada {b} langkah selesai"},
+  objectives:{en:"Learning objectives",bm:"Objektif pembelajaran"},
+  flow:{en:"Lesson flow",bm:"Aliran pelajaran"},
+  quiz:{en:"Quick quiz",bm:"Kuiz ringkas"},
+  correct:{en:"Correct!",bm:"Betul!"},
+  wrong:{en:"Not quite. The right answer is highlighted.",bm:"Belum tepat. Jawapan yang betul ditandakan."},
+  export:{en:"Export to slides",bm:"Eksport ke slaid"},
+  new_quiz:{en:"Make 10 more questions",bm:"Jana 10 soalan lagi"},
+  min:{en:"min",bm:"minit"},
+  you:{en:"You",bm:"Anda"},
+  chat_ph:{en:"Type a question, or tap the mic and speak",bm:"Taip soalan, atau tekan mikrofon dan bercakap"},
+  listening:{en:"Listening…",bm:"Sedang mendengar…"},
+  voice_note:{en:"Speak in BM, English or a mix of both.",bm:"Bercakap dalam BM, English atau campur kedua-duanya."},
+  send:{en:"Send",bm:"Hantar"},
+  chat_hello:{en:"Hi Cikgu! I've looked at your {thing}. Ask me anything about it. Tap the mic to talk to me.",bm:"Hai Cikgu! Saya sudah lihat {thing} anda. Tanyalah apa sahaja. Tekan mikrofon untuk bercakap dengan saya."},
+  mock_reply:{en:"(Mockup) In the real app I would answer this live, using the photo you scanned and fresh web sources.",bm:"(Mockup) Dalam aplikasi sebenar, saya akan menjawab soalan ini secara langsung berdasarkan gambar yang diimbas dan sumber web terkini."},
+  part_role:{en:"What it does",bm:"Fungsi"},
+  part_specs:{en:"Key specs",bm:"Spesifikasi utama"},
+  part_faults:{en:"Common faults",bm:"Kerosakan biasa"},
+  part_tip:{en:"Teaching tip:",bm:"Tip mengajar:"},
+  ask_part:{en:"Ask about this part",bm:"Tanya tentang bahagian ini"},
+  close:{en:"Close",bm:"Tutup"},
+  part_of:{en:"PART {n} OF {m}",bm:"BAHAGIAN {n} DARIPADA {m}"},
+  toast_snap:{en:"Photo captured (sample photo)",bm:"Gambar diambil (gambar contoh)"},
+  toast_upload:{en:"In the real app this opens your files or phone gallery. Using the sample photo.",bm:"Dalam aplikasi sebenar, ini membuka fail atau galeri telefon anda. Menggunakan gambar contoh."},
+  toast_fs:{en:"Full screen is not available in this preview. Press F11 instead.",bm:"Skrin penuh tidak tersedia dalam pratonton ini. Tekan F11."},
+  toast_export:{en:"Mockup: exporting comes in the real app.",bm:"Mockup: fungsi eksport ada dalam aplikasi sebenar."},
+  toast_limit:{en:"Daily limit reached (mockup resets it).",bm:"Had harian dicapai (mockup menetapkan semula)."},
+};
+
+/* ======================= SAMPLE ILLUSTRATIONS ======================= */
+function svgPi(){
+  let pins="";for(let i=0;i<20;i++)for(let r=0;r<2;r++)pins+=`<rect x="${212+i*13.6}" y="${129+r*9}" width="5" height="5" rx="1" fill="#e0bd5e"/>`;
+  let caps="";[[290,208],[290,300],[392,208],[392,300],[284,250],[398,250],[340,198],[340,310]].forEach(([x,y])=>caps+=`<rect x="${x-4}" y="${y-2.5}" width="8" height="5" rx="1" fill="#b7a07a"/><rect x="${x-1.5}" y="${y-2.5}" width="3" height="5" fill="#5b4a35"/>`);
+  let tr="";["M200 180 H270 V215","M200 196 H262 V232","M420 240 H480 V180 H500","M420 258 H470 V320 H500","M340 312 V360 H230","M352 312 V372 H420","M300 160 V205","M380 160 V205","M200 330 H260 V290 H288","M470 160 H505"].forEach(d=>tr+=`<path d="${d}" fill="none" stroke="#1f8a66" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>`);
+  return `<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Raspberry Pi 5 with AI HAT+">
+  <defs>
+    <radialGradient id="pb" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1b2535"/><stop offset="1" stop-color="#090d14"/></radialGradient>
+    <pattern id="pg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#26344d" stroke-width="1"/></pattern>
+    <linearGradient id="pm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset=".5" stop-color="#aeb5bf"/><stop offset="1" stop-color="#7c848f"/></linearGradient>
+    <linearGradient id="pc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8dde3"/><stop offset=".6" stop-color="#9aa2ac"/><stop offset="1" stop-color="#7e8690"/></linearGradient>
+    <linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11634a"/><stop offset="1" stop-color="#0b4434"/></linearGradient>
+    <filter id="ps" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#pb)"/><rect width="800" height="500" fill="url(#pg)" opacity=".55"/>
+  <rect x="184" y="130" width="450" height="292" rx="16" fill="#000" opacity=".6" filter="url(#ps)"/>
+  <rect x="170" y="110" width="440" height="290" rx="14" fill="#1d6e3c" stroke="#2c9050" stroke-width="2"/>
+  <path d="M520 130 H540 M520 380 H540" stroke="#3aa564" stroke-width="2"/>
+  <text x="528" y="300" font-family="JetBrains Mono,monospace" font-size="9" fill="#cfe9d6" transform="rotate(-90 528 300)">Raspberry Pi 5</text>
+  <rect x="546" y="126" width="94" height="80" rx="3" fill="url(#pm)"/><rect x="558" y="142" width="64" height="48" rx="2" fill="#121418"/><rect x="574" y="186" width="32" height="6" fill="#121418"/>
+  <rect x="552" y="222" width="88" height="68" rx="3" fill="url(#pm)"/><rect x="564" y="232" width="62" height="18" rx="2" fill="#101216"/><rect x="568" y="238" width="54" height="6" fill="#2f6fe0"/><rect x="564" y="262" width="62" height="18" rx="2" fill="#101216"/><rect x="568" y="268" width="54" height="6" fill="#2f6fe0"/>
+  <rect x="552" y="304" width="88" height="68" rx="3" fill="url(#pm)"/><rect x="564" y="314" width="62" height="18" rx="2" fill="#101216"/><rect x="568" y="320" width="54" height="6" fill="#20242b"/><rect x="564" y="344" width="62" height="18" rx="2" fill="#101216"/><rect x="568" y="350" width="54" height="6" fill="#20242b"/>
+  <rect x="214" y="392" width="38" height="18" rx="7" fill="url(#pm)"/><rect x="221" y="398" width="24" height="6" rx="3" fill="#15171b"/>
+  <rect x="300" y="394" width="32" height="14" rx="3" fill="url(#pm)"/><rect x="350" y="394" width="32" height="14" rx="3" fill="url(#pm)"/>
+  <path d="M184 288 H160 Q146 288 146 302 V346 Q146 360 160 360 H190" fill="none" stroke="#c98a2c" stroke-width="18"/>
+  <path d="M184 288 H160 Q146 288 146 302 V346 Q146 360 160 360 H190" fill="none" stroke="#e8b25a" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>
+  <rect x="180" y="349" width="16" height="22" rx="2" fill="#2a1d10"/>
+  <rect x="182" y="118" width="336" height="274" rx="10" fill="url(#ph)" stroke="#1c8a64" stroke-width="2"/>
+  ${tr}
+  <rect x="205" y="124" width="282" height="24" rx="3" fill="#111317"/>${pins}
+  <rect x="296" y="212" width="90" height="90" rx="5" fill="#0d1210" opacity=".5"/>
+  <rect x="298" y="212" width="86" height="86" rx="5" fill="url(#pc)" stroke="#e7ebef" stroke-width="1.2"/>
+  <text x="341" y="252" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="16" fill="#3a4048">HAILO</text>
+  <text x="341" y="272" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#4a515a">-8L</text>
+  ${caps}
+  <text x="204" y="372" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="17" fill="#e9f6ef">AI HAT+</text>
+  <text x="204" y="386" font-family="JetBrains Mono,monospace" font-size="9" fill="#a6d8c4">13 TOPS</text>
+  ${[[196,134],[504,134],[196,376],[504,376]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#cda93a"/><circle cx="${x}" cy="${y}" r="4" fill="#6f5610"/>`).join("")}
+  </svg>`;
+}
+function svgGpu(){
+  let fingers="";for(let x=232;x<=520;x+=6){if(x>258&&x<272)continue;fingers+=`<rect x="${x}" y="358" width="4" height="26" rx="1" fill="#e6bf55"/>`}
+  let blades="";for(let i=0;i<20;i++)blades+=`<path d="M0 -24 Q 20 -46 9 -70" stroke="#30323a" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(596 238) rotate(${i*18})"/>`;
+  let dp="";for(let i=0;i<4;i++)dp+=`<rect x="99" y="${158+i*48}" width="14" height="32" rx="2" fill="#15161a"/><rect x="102" y="${163+i*48}" width="8" height="22" rx="1" fill="#2e3036"/>`;
+  let nv=(x)=>{let s=`<rect x="${x}" y="134" width="78" height="16" rx="2" fill="#0f2c1c"/>`;for(let k=0;k<12;k++)s+=`<rect x="${x+5+k*6}" y="138" width="3" height="9" fill="#d8b04b"/>`;return s};
+  let holes="";for(let r=0;r<2;r++)for(let c=0;c<4;c++)holes+=`<rect x="${605+c*11}" y="${128+r*10}" width="7" height="7" rx="1" fill="#2b2d33"/>`;
+  return `<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NVIDIA Quadro GV100 graphics card">
+  <defs>
+    <radialGradient id="gb" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1c2434"/><stop offset="1" stop-color="#080b11"/></radialGradient>
+    <pattern id="gg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#26344d" stroke-width="1"/></pattern>
+    <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe1b4"/><stop offset=".45" stop-color="#b9a066"/><stop offset="1" stop-color="#6c5a31"/></linearGradient>
+    <linearGradient id="gm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d949e"/><stop offset=".5" stop-color="#e5e9ee"/><stop offset="1" stop-color="#8d949e"/></linearGradient>
+    <filter id="gsh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#gb)"/><rect width="800" height="500" fill="url(#gg)" opacity=".55"/>
+  <rect x="130" y="170" width="560" height="210" rx="16" fill="#000" opacity=".6" filter="url(#gsh)"/>
+  ${nv(250)}${nv(344)}
+  <rect x="598" y="122" width="56" height="30" rx="3" fill="#111216"/>${holes}
+  <rect x="122" y="316" width="556" height="44" rx="4" fill="#163224" stroke="#24563c"/>
+  ${fingers}
+  <rect x="120" y="148" width="560" height="176" rx="16" fill="url(#gs)" stroke="#f6e9c4" stroke-opacity=".45" stroke-width="1.5"/>
+  <path d="M140 170 H498 L520 192 V292 L498 308 H140 Z" fill="#111217"/>
+  <path d="M190 170 L240 308 M250 170 L300 308" stroke="#1b1d23" stroke-width="12"/>
+  <text x="160" y="204" font-family="Chakra Petch,sans-serif" font-weight="600" font-size="14" letter-spacing="5" fill="#c9b37a">NVIDIA</text>
+  <text x="160" y="288" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="30" letter-spacing="5" fill="#eadcb0">QUADRO GV100</text>
+  <circle cx="596" cy="238" r="76" fill="#0a0b0e" stroke="#3a3b42" stroke-width="4"/>
+  ${blades}
+  <circle cx="596" cy="238" r="25" fill="#1e1f25" stroke="#44454d" stroke-width="2"/><circle cx="596" cy="238" r="9" fill="#c9b37a"/>
+  <rect x="92" y="108" width="26" height="298" rx="3" fill="url(#gm)"/><rect x="86" y="100" width="38" height="14" rx="3" fill="url(#gm)"/>
+  ${dp}
+  </svg>`;
+}
+function svgEngine(){
+  let slots="";for(let i=0;i<30;i++)slots+=`<rect x="${46+i*24}" y="16" width="14" height="24" rx="3" fill="#16181c"/>`;
+  let fins="";for(let i=0;i<47;i++)fins+=`<line x1="${168+i*10}" y1="407" x2="${168+i*10}" y2="449" stroke="#2c2f35" stroke-width="2"/>`;
+  let coils="";for(let i=0;i<4;i++)coils+=`<rect x="${300+i*58}" y="228" width="38" height="84" rx="9" fill="#1c1f26" stroke="#3b404a" stroke-width="2"/><circle cx="${319+i*58}" cy="246" r="6" fill="#2f333c"/>`;
+  let rust=[[109,126,4.5],[114,141,5],[129,121,3.5],[134,142,4],[124,148,3],[105,136,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f1f3ea" opacity=".9"/>`).join("");
+  return `<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Car engine bay">
+  <defs>
+    <linearGradient id="eb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171a20"/><stop offset="1" stop-color="#0b0d11"/></linearGradient>
+    <linearGradient id="ec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d434d"/><stop offset="1" stop-color="#20242b"/></linearGradient>
+    <linearGradient id="ep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a0f14"/><stop offset="1" stop-color="#a52633"/></linearGradient>
+    <linearGradient id="ep2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#4a0f14"/><stop offset="1" stop-color="#a52633"/></linearGradient>
+    <linearGradient id="el" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcdad0"/><stop offset="1" stop-color="#a9a79d"/></linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#eb)"/>
+  <rect width="800" height="58" fill="#090a0d"/>${slots}
+  <path d="M0 58 H76 L66 500 H0Z" fill="#0e1014"/><path d="M64 58 h16 l-10 442 h-16z" fill="url(#ep)"/>
+  <path d="M800 58 H724 L734 500 H800Z" fill="#0e1014"/><path d="M720 58 h16 l10 442 h-16z" fill="url(#ep2)"/>
+  <path d="M540 232 C 568 232, 578 205, 600 196" stroke="#272a30" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="M430 350 C 430 392, 480 396, 540 412" stroke="#1d1f24" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M235 170 C 200 170, 205 120, 213 132" stroke="#2a2c31" stroke-width="7" fill="none"/>
+  <path d="M122 132 C 80 140, 90 230, 120 250" stroke="#a5232b" stroke-width="7" fill="none"/>
+  <rect x="268" y="140" width="272" height="210" rx="34" fill="url(#ec)" stroke="#4c525d" stroke-width="2"/>
+  ${coils}
+  <text x="404" y="338" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="3" fill="#7a8291">DOHC 16V</text>
+  <circle cx="404" cy="190" r="21" fill="#e8b51e" stroke="#8a6a08" stroke-width="3"/>
+  <path d="M394 194 h14 l4 -5 h4 M396 194 v-6 h8 v6" stroke="#3a2c05" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <line x1="250" y1="340" x2="262" y2="372" stroke="#c76a12" stroke-width="4"/><circle cx="247" cy="330" r="11" fill="none" stroke="#ff8a1e" stroke-width="5"/>
+  <rect x="95" y="112" width="145" height="105" rx="6" fill="#1a1c21" stroke="#32353c" stroke-width="2"/>
+  <rect x="108" y="158" width="119" height="48" rx="4" fill="#24272e"/>
+  <text x="167" y="187" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#808a9a">12V 45Ah</text>
+  <circle cx="122" cy="133" r="11" fill="#c3262f"/><circle cx="213" cy="133" r="11" fill="#2d3036" stroke="#5a5e66" stroke-width="2"/>
+  <text x="213" y="138" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#cfd3da">−</text>
+  ${rust}
+  <rect x="100" y="250" width="115" height="70" rx="8" fill="#202329" stroke="#353940"/><line x1="100" y1="268" x2="215" y2="268" stroke="#353940"/><text x="157" y="300" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#6c7484">FUSE</text>
+  <rect x="254" y="68" width="62" height="50" rx="10" fill="url(#el)" opacity=".92"/><rect x="257" y="92" width="56" height="23" rx="8" fill="#c99a3a" opacity=".75"/><circle cx="285" cy="74" r="12" fill="#e8c21c" stroke="#7d6808" stroke-width="2"/>
+  <rect x="575" y="125" width="138" height="112" rx="14" fill="#1b1e23" stroke="#33373e" stroke-width="2"/>
+  ${[150,170,190,210].map(y=>`<line x1="592" y1="${y}" x2="696" y2="${y}" stroke="#272a30" stroke-width="3"/>`).join("")}
+  <rect x="570" y="150" width="10" height="18" rx="2" fill="#3a3e46"/><rect x="570" y="196" width="10" height="18" rx="2" fill="#3a3e46"/>
+  <rect x="592" y="282" width="96" height="94" rx="18" fill="url(#el)" opacity=".9"/><rect x="595" y="318" width="90" height="55" rx="14" fill="#e0559a" opacity=".78"/>
+  <line x1="600" y1="312" x2="620" y2="312" stroke="#555" stroke-width="2"/><line x1="600" y1="356" x2="620" y2="356" stroke="#555" stroke-width="2"/>
+  <circle cx="640" cy="296" r="13" fill="#1b1d22" stroke="#e8c21c" stroke-width="3"/>
+  <rect x="160" y="402" width="480" height="52" rx="6" fill="#1b1d22" stroke="#30333a"/>${fins}
+  <circle cx="612" cy="416" r="9" fill="#a3aab4"/>
+  <rect y="462" width="800" height="38" fill="#08090b"/>
+  </svg>`;
+}
+
+/* ======================= SAMPLE DATA ======================= */
+const S = {
+ pi:{
+  mode:"circuit", chip:"Raspberry Pi 5 + AI HAT+", svg:svgPi,
+  thing:{en:"Raspberry Pi with AI HAT",bm:"Raspberry Pi dengan AI HAT"},
+  summary:{en:"Raspberry Pi 5 with an AI HAT+ (Hailo-8L, 13 TOPS): a credit-card sized computer that can run real-time vision AI, like spotting people and objects through a camera.",
+           bm:"Raspberry Pi 5 dengan AI HAT+ (Hailo-8L, 13 TOPS): komputer sebesar kad kredit yang mampu menjalankan AI penglihatan masa nyata, seperti mengesan orang dan objek melalui kamera."},
+  queries:["Raspberry Pi AI HAT+ Hailo-8L 13 TOPS specifications","AI HAT+ PCIe Gen 3 setup on Raspberry Pi 5"],
+  sources:[["raspberrypi.com","AI HAT+ product documentation"],["hailo.ai","Hailo-8L AI accelerator: product brief"],["github.com","hailo-ai / hailo-rpi5-examples"],["forums.raspberrypi.com","AI HAT+ not detected: PCIe troubleshooting"]],
+  parts:[
+   {pt:[240,136],end:[152,92],side:"l",name:{en:"40-pin GPIO header",bm:"Pengepala GPIO 40 pin"},
+    role:{en:"Connects the Pi to sensors, LEDs, motors and other add-on boards. The HAT passes the pins through so they can still be used.",bm:"Menyambungkan Pi kepada sensor, LED, motor dan papan tambahan lain. HAT ini menyalurkan pin ke atas supaya ia masih boleh digunakan."},
+    specs:[["Pins","Pin","40 (2 × 20)"],["Logic level","Aras logik","3.3 V"],["Power pins","Pin kuasa","5 V, 3.3 V, GND"]],
+    faults:{en:["Bent pins after pressing the HAT on at an angle","A 5 V sensor wired straight into a 3.3 V pin"],bm:["Pin bengkok kerana HAT ditekan secara senget","Sensor 5 V disambung terus ke pin 3.3 V"]},
+    tip:{en:"Let students trace one pin from the header to a blinking LED before they touch any AI.",bm:"Minta pelajar menjejak satu pin dari pengepala ke LED berkelip sebelum mereka menyentuh AI."}},
+   {pt:[341,256],end:[152,215],side:"l",name:{en:"Hailo-8L AI accelerator",bm:"Pemecut AI Hailo-8L"},
+    role:{en:"A chip built only for neural networks. It runs object detection and pose estimation so the Pi's main processor stays free.",bm:"Cip khas untuk rangkaian neural. Ia menjalankan pengesanan objek dan anggaran postur supaya pemproses utama Pi kekal lapang."},
+    specs:[["Performance","Prestasi","13 TOPS"],["Link","Sambungan","PCIe Gen 3 ×1"],["Typical use","Kegunaan biasa",{en:"Camera vision AI",bm:"AI penglihatan kamera"}]],
+    faults:{en:["Not detected because PCIe is not enabled","Runs hot in a closed case with no airflow"],bm:["Tidak dikesan kerana PCIe tidak diaktifkan","Menjadi panas dalam kotak tertutup tanpa aliran udara"]},
+    tip:{en:"Run the same detection demo on the Pi alone, then with the HAT. The speed difference sells itself.",bm:"Jalankan demo pengesanan yang sama pada Pi sahaja, kemudian dengan HAT. Perbezaan kelajuannya sangat jelas."}},
+   {pt:[147,326],end:[104,452],side:"b",name:{en:"PCIe ribbon cable",bm:"Kabel reben PCIe"},
+    role:{en:"A flat flexible cable that carries the high-speed PCIe link from the Pi to the AI chip.",bm:"Kabel rata dan lentur yang membawa sambungan PCIe berkelajuan tinggi dari Pi ke cip AI."},
+    specs:[["Type","Jenis","16-pin FPC"],["Speed","Kelajuan",{en:"Up to 8 GT/s (Gen 3)",bm:"Sehingga 8 GT/s (Gen 3)"}]],
+    faults:{en:["Not pushed fully into the latch","Creased from being folded too sharply"],bm:["Tidak dimasukkan sepenuhnya ke dalam selak","Berlipat tajam dan rosak"]},
+    tip:{en:"Use it to explain why high-speed signals need short, careful connections.",bm:"Gunakan bahagian ini untuk menerangkan kenapa isyarat berkelajuan tinggi memerlukan sambungan yang pendek dan kemas."}},
+   {pt:[233,401],end:[262,452],side:"b",name:{en:"USB-C power input",bm:"Input kuasa USB-C"},
+    role:{en:"Powers the whole stack. With the AI HAT fitted, use the official 27 W supply.",bm:"Membekalkan kuasa kepada keseluruhan susunan. Dengan AI HAT dipasang, gunakan bekalan rasmi 27 W."},
+    specs:[["Supply","Bekalan","5 V, 5 A (27 W)"]],
+    faults:{en:["Phone charger too weak, causing random restarts","Low-voltage warning on screen"],bm:["Pengecas telefon terlalu lemah sehingga Pi but semula secara rawak","Amaran voltan rendah pada skrin"]},
+    tip:{en:"A real-world lesson on volts, amps and watts.",bm:"Pelajaran dunia sebenar tentang volt, ampere dan watt."}},
+   {pt:[341,401],end:[420,452],side:"b",name:{en:"Micro HDMI ports",bm:"Port Micro HDMI"},
+    role:{en:"Two display outputs, so one Pi can drive two monitors.",bm:"Dua output paparan, jadi satu Pi boleh memacu dua monitor."},
+    specs:[["Outputs","Output","2 × micro HDMI"],["Maximum","Maksimum",{en:"Dual 4K at 60 Hz",bm:"Dua skrin 4K pada 60 Hz"}]],
+    faults:{en:["Loose micro HDMI plug","Cheap adapter gives no picture"],bm:["Palam micro HDMI longgar","Penyesuai murah tidak memaparkan gambar"]},
+    tip:{en:"Show students the size difference between HDMI, mini HDMI and micro HDMI.",bm:"Tunjukkan perbezaan saiz antara HDMI, mini HDMI dan micro HDMI."}},
+   {pt:[598,166],end:[652,106],side:"r",name:{en:"Gigabit Ethernet port",bm:"Port Ethernet Gigabit"},
+    role:{en:"Wired network connection. More reliable than Wi-Fi for streaming camera video in a workshop.",bm:"Sambungan rangkaian berwayar. Lebih stabil daripada Wi-Fi untuk menstrim video kamera di bengkel."},
+    specs:[["Speed","Kelajuan","1 Gbps"],["Connector","Penyambung","RJ45"]],
+    faults:{en:["Loose cable, link lights off","Broken clip on the RJ45 plug"],bm:["Kabel longgar, lampu pautan padam","Klip palam RJ45 patah"]},
+    tip:{en:"A good link to your networking module, such as Cat6 crimping.",bm:"Sesuai dikaitkan dengan modul rangkaian, contohnya krimp kabel Cat6."}},
+   {pt:[596,256],end:[652,256],side:"r",name:{en:"USB 3.0 ports",bm:"Port USB 3.0"},
+    role:{en:"The blue ports are for fast devices like a USB camera or an SSD.",bm:"Port biru untuk peranti laju seperti kamera USB atau SSD."},
+    specs:[["Ports","Port","2 × USB 3.0, 2 × USB 2.0"],["Speed","Kelajuan","5 Gbps"]],
+    faults:{en:["Camera plugged into a slower USB 2.0 port","Power-hungry drive without enough supply"],bm:["Kamera dipasang pada port USB 2.0 yang lebih perlahan","Pemacu yang memerlukan kuasa tinggi tanpa bekalan mencukupi"]},
+    tip:{en:"Ask the class why the fast ports are blue.",bm:"Tanya kelas kenapa port yang laju berwarna biru."}}
+  ],
+  learn:{
+   lv:[{en:"Think of the Raspberry Pi as a small computer, and the AI HAT as a helper brain that is very good at one job: recognising things in pictures. The camera sees, the HAT recognises, and the Pi decides what to do next.",bm:"Bayangkan Raspberry Pi sebagai komputer kecil, dan AI HAT sebagai otak pembantu yang sangat mahir dalam satu tugas: mengenal pasti objek dalam gambar. Kamera melihat, HAT mengenal pasti, dan Pi membuat keputusan seterusnya."},
+       {en:"The Pi 5 sends camera frames over a PCIe Gen 3 link to the Hailo-8L chip. The chip runs a trained neural network, for example YOLO, and sends back boxes and labels. Because the AI runs on dedicated hardware, the Pi's CPU stays free for your own program.",bm:"Pi 5 menghantar bingkai kamera melalui sambungan PCIe Gen 3 ke cip Hailo-8L. Cip ini menjalankan rangkaian neural yang telah dilatih, contohnya YOLO, lalu menghantar semula kotak dan label. Oleh sebab AI berjalan pada perkakasan khas, CPU Pi kekal bebas untuk program anda sendiri."},
+       {en:"The Hailo-8L delivers 13 TOPS with a dataflow architecture. Models are compiled to HEF files with the Hailo Dataflow Compiler, then run through HailoRT inside rpicam-apps or GStreamer pipelines. The bottleneck usually moves to the camera pipeline and post-processing, not the accelerator.",bm:"Hailo-8L memberikan 13 TOPS menggunakan seni bina aliran data. Model dikompil menjadi fail HEF dengan Hailo Dataflow Compiler, kemudian dijalankan melalui HailoRT dalam saluran rpicam-apps atau GStreamer. Kesesakan biasanya berpindah ke saluran kamera dan pemprosesan akhir, bukan pada pemecut."}],
+   keys:{en:["Edge AI: no internet needed","PCIe is a fast data highway","TOPS = trillions of operations per second"],bm:["AI di peranti: tidak perlu internet","PCIe ialah lebuh raya data yang pantas","TOPS = trilion operasi sesaat"]}
+  },
+  diag:{
+   q1:{en:"What problem are you seeing?",bm:"Apakah masalah yang anda lihat?"},
+   o1:{en:["AI HAT not detected","Pi keeps restarting","Detection is very slow"],bm:["AI HAT tidak dikesan","Pi asyik but semula","Pengesanan sangat perlahan"]},
+   q2:{en:"Has it worked on this Pi before?",bm:"Pernahkah ia berfungsi pada Pi ini sebelum ini?"},
+   o2:{en:["Yes, then it stopped","No, first time setup","Not sure"],bm:["Ya, kemudian berhenti","Tidak, pemasangan kali pertama","Tidak pasti"]},
+   res:[
+    {c:[[{en:"PCIe ribbon not seated in the latch",bm:"Kabel reben PCIe tidak dipasang kemas pada selak"},62],[{en:"PCIe not enabled in config.txt",bm:"PCIe tidak diaktifkan dalam config.txt"},28],[{en:"Outdated firmware",bm:"Perisian tegar lama"},10]],
+     check:{en:"Run lspci in the terminal. If no Hailo device shows, reseat the ribbon cable first.",bm:"Jalankan lspci di terminal. Jika tiada peranti Hailo dipaparkan, pasang semula kabel reben dahulu."}},
+    {c:[[{en:"Power supply too weak",bm:"Bekalan kuasa terlalu lemah"},71],[{en:"Overheating under load",bm:"Terlalu panas ketika beban tinggi"},19],[{en:"Corrupted SD card",bm:"Kad SD rosak"},10]],
+     check:{en:"Look for the low-voltage warning, then try the official 27 W supply.",bm:"Cari amaran voltan rendah, kemudian cuba bekalan kuasa rasmi 27 W."}},
+    {c:[[{en:"Model running on the CPU, not the HAT",bm:"Model berjalan pada CPU, bukan pada HAT"},58],[{en:"PCIe running at Gen 2 speed",bm:"PCIe berjalan pada kelajuan Gen 2"},30],[{en:"Camera resolution set too high",bm:"Resolusi kamera ditetapkan terlalu tinggi"},12]],
+     check:{en:"Confirm the Hailo device is in use and set PCIe to Gen 3.",bm:"Pastikan peranti Hailo digunakan dan tetapkan PCIe kepada Gen 3."}}
+   ]
+  },
+  repair:{title:{en:"Reseat the PCIe ribbon and enable Gen 3",bm:"Pasang semula kabel reben PCIe dan aktifkan Gen 3"},time:15,level:{en:"Easy",bm:"Mudah"},
+   tools:{en:["Plastic spudger","Anti-static wrist strap","Keyboard and monitor"],bm:["Spudger plastik","Tali pergelangan anti-statik","Papan kekunci dan monitor"]},
+   safety:{en:"Shut down and unplug the USB-C power before you touch the ribbon cable.",bm:"Matikan dan cabut kuasa USB-C sebelum menyentuh kabel reben."},
+   steps:{en:["Shut down the Pi and unplug the power.","Gently lift the latch on the Pi's PCIe connector.","Push the ribbon in fully and straight, then close the latch.","Check the latch on the HAT end the same way.","Add <code>dtparam=pciex1_gen=3</code> to <code>/boot/firmware/config.txt</code>.","Reboot and run <code>lspci</code> to confirm the Hailo device is there."],
+          bm:["Matikan Pi dan cabut kuasa.","Angkat selak pada penyambung PCIe Pi dengan perlahan.","Tolak reben masuk sepenuhnya dan lurus, kemudian tutup selak.","Semak selak di hujung HAT dengan cara yang sama.","Tambah <code>dtparam=pciex1_gen=3</code> dalam <code>/boot/firmware/config.txt</code>.","But semula dan jalankan <code>lspci</code> untuk memastikan peranti Hailo dikesan."]}},
+  lesson:{title:{en:"Edge AI with Raspberry Pi: build a smart camera",bm:"AI di Peranti dengan Raspberry Pi: bina kamera pintar"},
+   meta:{en:"Level 3 · 2 hours · 20 trainees",bm:"Tahap 3 · 2 jam · 20 pelatih"},
+   obj:{en:["Name the main parts of a Raspberry Pi 5 with AI HAT+","Explain how a camera image becomes a detection result","Run a ready-made object detection demo"],bm:["Menamakan bahagian utama Raspberry Pi 5 dengan AI HAT+","Menerangkan bagaimana imej kamera menjadi hasil pengesanan","Menjalankan demo pengesanan objek yang sedia ada"]},
+   flow:[[10,{en:"Hook: live demo that detects people in the room",bm:"Pencetus minat: demo langsung mengesan orang di dalam kelas"}],[25,{en:"Parts walkthrough with a Cikgu Claude scan",bm:"Penerangan bahagian menggunakan imbasan Cikgu Claude"}],[60,{en:"Hands-on: fit the HAT and run the demo in pairs",bm:"Amali: pasang HAT dan jalankan demo secara berpasangan"}],[25,{en:"Quiz and reflection",bm:"Kuiz dan refleksi"}]],
+   quiz:[{q:{en:"What does the Hailo-8L chip do?",bm:"Apakah fungsi cip Hailo-8L?"},o:{en:["Stores files","Runs AI models fast","Supplies power"],bm:["Menyimpan fail","Menjalankan model AI dengan pantas","Membekalkan kuasa"]},a:1},
+         {q:{en:"Which link connects the AI HAT+ to the Pi 5?",bm:"Sambungan manakah yang menghubungkan AI HAT+ kepada Pi 5?"},o:{en:["USB 2.0","HDMI","PCIe"],bm:["USB 2.0","HDMI","PCIe"]},a:2},
+         {q:{en:"What does 13 TOPS measure?",bm:"Apakah yang diukur oleh 13 TOPS?"},o:{en:["Operations per second","Screen brightness","Storage size"],bm:["Operasi sesaat","Kecerahan skrin","Saiz storan"]},a:0}]},
+  tanya:{q:{en:"Why does the AI HAT use PCIe? Can't it just use USB?",bm:"Cikgu, kenapa AI HAT ni guna PCIe? Tak boleh ke guna USB je?"},
+   a:{en:"Good question! PCIe connects almost directly to the processor, so camera frames reach the AI chip with very little delay. USB adds extra steps and shares its bandwidth with other devices. For real-time detection, every millisecond counts.",bm:"Soalan yang bagus! PCIe disambung hampir terus ke pemproses, jadi bingkai kamera sampai ke cip AI dengan kelewatan yang sangat rendah. USB menambah langkah tambahan dan berkongsi lebar jalur dengan peranti lain. Untuk pengesanan masa nyata, setiap milisaat amat penting."}}
+ },
+ gpu:{
+  mode:"circuit", chip:"NVIDIA Quadro GV100", svg:svgGpu,
+  thing:{en:"Quadro GV100 graphics card",bm:"kad grafik Quadro GV100"},
+  summary:{en:"NVIDIA Quadro GV100: a workstation graphics card with 32 GB of HBM2 memory and Tensor Cores, built for AI training, simulation and 3D design.",bm:"NVIDIA Quadro GV100: kad grafik stesen kerja dengan memori HBM2 32 GB dan Tensor Core, dibina untuk latihan AI, simulasi dan reka bentuk 3D."},
+  queries:["NVIDIA Quadro GV100 specifications","Quadro GV100 NVLink pairing two cards"],
+  sources:[["nvidia.com","Quadro GV100 data sheet"],["techpowerup.com","NVIDIA Quadro GV100 GPU database"],["docs.nvidia.com","NVLink bridge installation guide"],["forums.developer.nvidia.com","GV100 temperatures under full load"]],
+  parts:[
+   {pt:[106,240],end:[118,92],side:"t",name:{en:"DisplayPort outputs",bm:"Output DisplayPort"},
+    role:{en:"Four DisplayPort 1.4 outputs for several high-resolution monitors at once.",bm:"Empat output DisplayPort 1.4 untuk beberapa monitor beresolusi tinggi serentak."},
+    specs:[["Outputs","Output","4 × DisplayPort 1.4"],["Maximum","Maksimum",{en:"Four 5K monitors",bm:"Empat monitor 5K"}]],
+    faults:{en:["Cheap passive adapter to HDMI gives no 4K","Loose cable makes the screen flicker"],bm:["Penyesuai pasif murah ke HDMI tidak menyokong 4K","Kabel longgar menyebabkan skrin berkelip"]},
+    tip:{en:"Compare DisplayPort and HDMI connectors side by side.",bm:"Bandingkan penyambung DisplayPort dan HDMI secara bersebelahan."}},
+   {pt:[340,142],end:[330,92],side:"t",name:{en:"NVLink connectors",bm:"Penyambung NVLink"},
+    role:{en:"Link two GV100 cards so they share memory and work like one big GPU.",bm:"Menghubungkan dua kad GV100 supaya berkongsi memori dan berfungsi seperti satu GPU besar."},
+    specs:[["Bandwidth","Lebar jalur","200 GB/s"],["Combined memory","Memori gabungan","64 GB"]],
+    faults:{en:["Bridge fitted on only one connector","Bridge not pressed down evenly"],bm:["Jambatan dipasang pada satu penyambung sahaja","Jambatan tidak ditekan sama rata"]},
+    tip:{en:"Explain why big AI models need many GPUs talking to each other quickly.",bm:"Terangkan kenapa model AI yang besar memerlukan banyak GPU yang berhubung dengan pantas."}},
+   {pt:[626,137],end:[620,92],side:"t",name:{en:"Auxiliary power connector",bm:"Penyambung kuasa tambahan"},
+    role:{en:"Extra power straight from the power supply. The PCIe slot alone is not enough for this card.",bm:"Kuasa tambahan terus dari bekalan kuasa. Slot PCIe sahaja tidak mencukupi untuk kad ini."},
+    specs:[["Board power","Kuasa kad","250 W"],["From the slot","Dari slot",{en:"Up to 75 W",bm:"Sehingga 75 W"}]],
+    faults:{en:["Plug not clicked in fully","Power supply too small for the whole PC"],bm:["Palam tidak dimasukkan sehingga berbunyi klik","Bekalan kuasa terlalu kecil untuk keseluruhan PC"]},
+    tip:{en:"Work out the watt budget for the whole PC with your students.",bm:"Kira bajet watt untuk keseluruhan PC bersama pelajar."}},
+   {pt:[330,240],end:[196,452],side:"b",name:{en:"GV100 GPU with 32 GB HBM2",bm:"GPU GV100 dengan HBM2 32 GB"},
+    role:{en:"The Volta chip, with 5,120 CUDA cores and 640 Tensor Cores. Its memory sits right beside the chip for very high bandwidth.",bm:"Cip Volta dengan 5,120 teras CUDA dan 640 Tensor Core. Memorinya terletak betul-betul di sebelah cip untuk lebar jalur yang sangat tinggi."},
+    specs:[["CUDA cores","Teras CUDA","5,120"],["Tensor Cores","Tensor Core","640"],["Memory","Memori","32 GB HBM2"]],
+    faults:{en:["Dried thermal paste leads to throttling","Driver does not match the CUDA version"],bm:["Pes terma kering menyebabkan prestasi menurun","Pemacu tidak sepadan dengan versi CUDA"]},
+    tip:{en:"Tensor Cores are why this card trains AI so fast. Compare it with a gaming card.",bm:"Tensor Core ialah sebab kad ini melatih AI dengan begitu pantas. Bandingkan dengan kad permainan."}},
+   {pt:[400,371],end:[420,452],side:"b",name:{en:"PCIe x16 connector",bm:"Penyambung PCIe x16"},
+    role:{en:"The gold fingers that plug into the motherboard. They carry data and up to 75 W of power.",bm:"Jari emas yang dipasang pada papan induk. Ia membawa data dan kuasa sehingga 75 W."},
+    specs:[["Interface","Antara muka","PCIe 3.0 ×16"],["Bandwidth","Lebar jalur",{en:"About 16 GB/s each way",bm:"Kira-kira 16 GB/s setiap arah"}]],
+    faults:{en:["Card not fully seated or locked","Dirty contacts"],bm:["Kad tidak dipasang sepenuhnya atau tidak dikunci","Sesentuh kotor"]},
+    tip:{en:"Clean gold fingers with isopropyl alcohol, never with sandpaper.",bm:"Bersihkan jari emas dengan alkohol isopropil, jangan sekali-kali guna kertas pasir."}},
+   {pt:[596,238],end:[640,452],side:"b",name:{en:"Blower fan",bm:"Kipas peniup"},
+    role:{en:"Pulls air in and pushes hot air out through the rear bracket. Ideal for packed workstations.",bm:"Menarik udara masuk dan meniup udara panas keluar melalui pendakap belakang. Sesuai untuk stesen kerja yang padat."},
+    specs:[["Type","Jenis",{en:"Radial blower",bm:"Peniup jejari"}],["Exhaust","Ekzos",{en:"Out of the rear bracket",bm:"Keluar melalui pendakap belakang"}]],
+    faults:{en:["Dust build-up: loud fan and high temperature","Worn bearing makes a grinding noise"],bm:["Habuk terkumpul: kipas bising dan suhu tinggi","Galas haus menghasilkan bunyi mengisar"]},
+    tip:{en:"Let students feel the exhaust air during a stress test.",bm:"Biar pelajar merasa udara ekzos semasa ujian tekanan."}}
+  ],
+  learn:{
+   lv:[{en:"A graphics card is a computer inside your computer, with thousands of small cores that work at the same time. That is why it is so good at AI, which is mostly lots of simple maths done in parallel.",bm:"Kad grafik ialah komputer di dalam komputer anda, dengan beribu-ribu teras kecil yang bekerja serentak. Sebab itulah ia sangat hebat untuk AI, yang kebanyakannya ialah banyak pengiraan mudah yang dibuat serentak."},
+       {en:"The GV100 has 5,120 CUDA cores for general parallel work and 640 Tensor Cores that multiply matrices, the core operation of neural networks. Its 32 GB of HBM2 memory feeds them at very high speed, so large models fit on one card.",bm:"GV100 mempunyai 5,120 teras CUDA untuk kerja selari umum dan 640 Tensor Core yang mendarab matriks, iaitu operasi utama rangkaian neural. Memori HBM2 32 GB membekalkan data dengan sangat pantas, jadi model besar muat dalam satu kad."},
+       {en:"Volta introduced Tensor Cores that do 4×4 mixed-precision matrix multiply-accumulate. The GV100 reaches about 118 TFLOPS of Tensor performance and 870 GB/s of memory bandwidth. Two cards joined by NVLink can share memory, which matters once a model is bigger than 32 GB.",bm:"Seni bina Volta memperkenalkan Tensor Core yang melakukan darab-tambah matriks 4×4 dengan ketepatan campuran. GV100 mencapai kira-kira 118 TFLOPS prestasi Tensor dan lebar jalur memori 870 GB/s. Dua kad yang dihubungkan dengan NVLink boleh berkongsi memori, yang penting apabila model melebihi 32 GB."}],
+   keys:{en:["Parallel means many jobs at once","Tensor Cores are AI maths engines","Memory size limits model size"],bm:["Selari bermaksud banyak kerja serentak","Tensor Core ialah enjin matematik AI","Saiz memori menghadkan saiz model"]}
+  },
+  diag:{
+   q1:{en:"What problem are you seeing?",bm:"Apakah masalah yang anda lihat?"},
+   o1:{en:["Card not detected","Overheating or loud fan","Strange patterns on screen"],bm:["Kad tidak dikesan","Terlalu panas atau kipas bising","Corak pelik pada skrin"]},
+   q2:{en:"Did anything change recently?",bm:"Adakah apa-apa perubahan baru-baru ini?"},
+   o2:{en:["New driver or update","Moved or opened the PC","Nothing changed"],bm:["Pemacu baharu atau kemas kini","PC dialihkan atau dibuka","Tiada perubahan"]},
+   res:[
+    {c:[[{en:"Card not fully seated",bm:"Kad tidak dipasang sepenuhnya"},50],[{en:"Power connector loose",bm:"Penyambung kuasa longgar"},35],[{en:"Wrong BIOS slot setting",bm:"Tetapan slot BIOS salah"},15]],
+     check:{en:"Reseat the card, click the power plug in firmly, then check with nvidia-smi.",bm:"Pasang semula kad, tekan palam kuasa sehingga kemas, kemudian semak dengan nvidia-smi."}},
+    {c:[[{en:"Dust inside the blower",bm:"Habuk di dalam kipas peniup"},60],[{en:"Dried thermal paste",bm:"Pes terma kering"},30],[{en:"Poor airflow in the case",bm:"Aliran udara lemah dalam kotak PC"},10]],
+     check:{en:"Watch the temperature in nvidia-smi while you clear the fan with short bursts of compressed air.",bm:"Pantau suhu dalam nvidia-smi sambil membersihkan kipas dengan semburan udara termampat."}},
+    {c:[[{en:"Driver problem",bm:"Masalah pemacu"},45],[{en:"Memory overheating",bm:"Memori terlalu panas"},35],[{en:"Faulty display cable",bm:"Kabel paparan rosak"},20]],
+     check:{en:"Do a clean driver install, then try a different DisplayPort cable.",bm:"Pasang semula pemacu secara bersih, kemudian cuba kabel DisplayPort yang lain."}}
+   ]
+  },
+  repair:{title:{en:"Clean the blower fan and replace the thermal paste",bm:"Bersihkan kipas peniup dan gantikan pes terma"},time:60,level:{en:"Medium",bm:"Sederhana"},
+   tools:{en:["Phillips screwdriver set","Compressed air","99% isopropyl alcohol","Thermal paste","Anti-static wrist strap"],bm:["Set pemutar skru Phillips","Udara termampat","Alkohol isopropil 99%","Pes terma","Tali pergelangan anti-statik"]},
+   safety:{en:"Shut down, unplug the PC and ground yourself. Opening the cooler may void the warranty.",bm:"Matikan dan cabut palam PC, dan bumikan diri anda. Membuka penyejuk mungkin membatalkan waranti."},
+   steps:{en:["Remove the card and lay it on an anti-static mat.","Blow dust out of the fan and fins with short bursts of air.","Remove the shroud screws and lift the cooler off carefully.","Clean the old paste off the chip and cooler with isopropyl alcohol.","Apply a thin, even layer of new paste and refit the cooler.","Refit the card and run a stress test while watching <code>nvidia-smi</code>."],
+          bm:["Keluarkan kad dan letakkan di atas tikar anti-statik.","Tiup habuk dari kipas dan sirip dengan semburan udara pendek.","Buka skru pelindung dan angkat penyejuk dengan berhati-hati.","Bersihkan pes lama pada cip dan penyejuk dengan alkohol isopropil.","Sapukan lapisan nipis pes baharu dengan rata dan pasang semula penyejuk.","Pasang semula kad dan jalankan ujian tekanan sambil memantau <code>nvidia-smi</code>."]}},
+  lesson:{title:{en:"Inside an AI workstation: the GPU",bm:"Di dalam stesen kerja AI: GPU"},
+   meta:{en:"Level 4 · 2 hours · 20 trainees",bm:"Tahap 4 · 2 jam · 20 pelatih"},
+   obj:{en:["Explain why GPUs are used for AI","Identify the main parts of a workstation graphics card","Install a GPU safely and check it with nvidia-smi"],bm:["Menerangkan kenapa GPU digunakan untuk AI","Mengenal pasti bahagian utama kad grafik stesen kerja","Memasang GPU dengan selamat dan menyemaknya dengan nvidia-smi"]},
+   flow:[[10,{en:"Hook: CPU versus GPU speed race",bm:"Pencetus minat: perlumbaan kelajuan CPU lawan GPU"}],[25,{en:"Parts walkthrough with a Cikgu Claude scan",bm:"Penerangan bahagian menggunakan imbasan Cikgu Claude"}],[60,{en:"Hands-on: install, power up, driver and nvidia-smi check",bm:"Amali: pemasangan, kuasa, pemacu dan semakan nvidia-smi"}],[25,{en:"Quiz and reflection",bm:"Kuiz dan refleksi"}]],
+   quiz:[{q:{en:"Why are GPUs good for AI?",bm:"Kenapa GPU sesuai untuk AI?"},o:{en:["They have a bigger fan","They do many calculations at once","They use less electricity"],bm:["Kipasnya lebih besar","Ia membuat banyak pengiraan serentak","Ia menggunakan kurang elektrik"]},a:1},
+         {q:{en:"What do Tensor Cores speed up?",bm:"Apakah yang dipercepatkan oleh Tensor Core?"},o:{en:["Matrix maths for neural networks","Wi-Fi speed","Hard disk access"],bm:["Matematik matriks untuk rangkaian neural","Kelajuan Wi-Fi","Capaian cakera keras"]},a:0},
+         {q:{en:"How much power can the PCIe slot supply?",bm:"Berapakah kuasa yang boleh dibekalkan oleh slot PCIe?"},o:{en:["250 W","500 W","75 W"],bm:["250 W","500 W","75 W"]},a:2}]},
+  tanya:{q:{en:"If I want to train my own AI model, is one GV100 enough?",bm:"Cikgu, kalau saya nak train model AI sendiri, cukup ke satu GV100 ni?"},
+   a:{en:"For classroom projects, yes. 32 GB of memory comfortably fits image models like YOLO or ResNet, and fine-tuning small language models. For very large models you can join two cards with NVLink for 64 GB, or rent cloud GPUs for a few hours.",bm:"Untuk projek kelas, ya. Memori 32 GB cukup selesa untuk model imej seperti YOLO atau ResNet, dan penalaan halus model bahasa yang kecil. Untuk model yang sangat besar, anda boleh hubungkan dua kad dengan NVLink untuk 64 GB, atau sewa GPU awan selama beberapa jam."}}
+ },
+ engine:{
+  mode:"car", chip:{en:"Engine bay (petrol car)",bm:"Ruang enjin (kereta petrol)"}, svg:svgEngine,
+  thing:{en:"engine bay",bm:"ruang enjin"},
+  summary:{en:"Engine bay of a front-wheel-drive petrol car with a 4-cylinder engine. Fluid levels look normal, but the battery's positive terminal shows white corrosion.",bm:"Ruang enjin kereta petrol pacuan roda hadapan dengan enjin 4 silinder. Paras cecair kelihatan normal, tetapi terminal positif bateri menunjukkan karat putih."},
+  queries:["white corrosion on car battery terminal causes","4-cylinder petrol engine bay layout basics"],
+  sources:[["batteryuniversity.com","Battery terminal corrosion: causes and cleaning"],["howacarworks.com","Engine cooling system explained"],["en.wikipedia.org","Brake fluid: DOT 3 and DOT 4"],["youtube.com","Engine bay walkthrough for beginners"]],
+  parts:[
+   {pt:[122,133],end:[150,80],side:"t",name:{en:"12 V battery",bm:"Bateri 12 V"},
+    role:{en:"Starts the engine and powers the electronics when the engine is off.",bm:"Menghidupkan enjin dan membekalkan kuasa kepada elektronik ketika enjin dimatikan."},
+    specs:[["At rest","Ketika rehat","12.6 V"],["While charging","Ketika mengecas","13.8 to 14.4 V"]],
+    faults:{en:["White corrosion on the positive terminal (seen in this photo)","Battery weakens after 2 to 3 years in hot weather"],bm:["Karat putih pada terminal positif (kelihatan dalam gambar ini)","Bateri menjadi lemah selepas 2 hingga 3 tahun dalam cuaca panas"]},
+    tip:{en:"Have students measure the voltage with the engine off, then with it running.",bm:"Minta pelajar mengukur voltan ketika enjin mati, kemudian ketika enjin hidup."}},
+   {pt:[285,74],end:[336,98],side:"r",name:{en:"Brake fluid reservoir",bm:"Takungan minyak brek"},
+    role:{en:"Feeds hydraulic fluid to the brakes.",bm:"Membekalkan cecair hidraulik kepada sistem brek."},
+    specs:[["Type","Jenis","DOT 3 / DOT 4"],["Change","Tukar",{en:"About every 2 years",bm:"Kira-kira setiap 2 tahun"}]],
+    faults:{en:["Low level can mean worn pads or a leak","Dark fluid has absorbed water"],bm:["Paras rendah mungkin bermaksud pad haus atau kebocoran","Cecair gelap telah menyerap air"]},
+    tip:{en:"Never let it touch paintwork. Show a stained panel if you have one.",bm:"Jangan biarkan ia terkena cat kereta. Tunjukkan panel yang bertompok jika ada."}},
+   {pt:[404,190],end:[520,70],side:"t",name:{en:"Engine oil filler cap",bm:"Penutup pengisian minyak enjin"},
+    role:{en:"Where engine oil is topped up.",bm:"Tempat menambah minyak enjin."},
+    specs:[["Oil grade","Gred minyak",{en:"See owner's manual",bm:"Rujuk manual pemilik"}]],
+    faults:{en:["Milky residue under the cap","Cap left loose after a service"],bm:["Sisa seperti susu di bawah penutup","Penutup tidak diketatkan selepas servis"]},
+    tip:{en:"Milky residue is a great talking point about head gaskets.",bm:"Sisa seperti susu ialah topik yang baik untuk membincangkan gasket kepala silinder."}},
+   {pt:[644,180],end:[662,80],side:"t",name:{en:"Air filter box",bm:"Kotak penapis udara"},
+    role:{en:"Cleans the air before it enters the engine.",bm:"Membersihkan udara sebelum masuk ke enjin."},
+    specs:[["Check","Semak",{en:"At every service",bm:"Setiap kali servis"}]],
+    faults:{en:["Clogged filter raises fuel use","Loose clip lets dusty air in"],bm:["Penapis tersumbat meningkatkan penggunaan minyak","Klip longgar membenarkan udara berhabuk masuk"]},
+    tip:{en:"Hold a dirty filter up to the light next to a new one.",bm:"Angkat penapis kotor ke arah cahaya di sebelah penapis baharu."}},
+   {pt:[247,330],end:[120,462],side:"b",name:{en:"Oil dipstick",bm:"Batang celup minyak"},
+    role:{en:"Checks the engine oil level.",bm:"Menyemak paras minyak enjin."},
+    specs:[["How","Cara",{en:"Engine off, level ground, wait 5 min",bm:"Enjin mati, tanah rata, tunggu 5 minit"}]],
+    faults:{en:["Reading taken right after the engine stops","Level above the MAX mark"],bm:["Bacaan diambil sejurus selepas enjin dimatikan","Paras melebihi tanda MAX"]},
+    tip:{en:"Let every student pull, wipe and read the dipstick once.",bm:"Biar setiap pelajar menarik, mengelap dan membaca batang celup sekali."}},
+   {pt:[400,428],end:[350,462],side:"b",name:{en:"Radiator",bm:"Radiator"},
+    role:{en:"Releases engine heat into the air.",bm:"Melepaskan haba enjin ke udara."},
+    specs:[["Fan","Kipas",{en:"Electric, switches on when hot",bm:"Elektrik, hidup apabila panas"}]],
+    faults:{en:["Fins blocked by dirt and insects","Leaking hose clamp"],bm:["Sirip tersumbat oleh kotoran dan serangga","Pengapit hos bocor"]},
+    tip:{en:"Never open the radiator cap when the engine is hot.",bm:"Jangan sekali-kali membuka penutup radiator ketika enjin panas."}},
+   {pt:[640,345],end:[620,462],side:"b",name:{en:"Coolant reservoir",bm:"Tangki takungan penyejuk"},
+    role:{en:"Holds extra coolant as the engine heats up and cools down.",bm:"Menyimpan lebihan cecair penyejuk semasa enjin panas dan sejuk."},
+    specs:[["Correct level","Paras betul",{en:"Between MIN and MAX, engine cold",bm:"Antara MIN dan MAX, enjin sejuk"}]],
+    faults:{en:["Level keeps dropping: leak or head gasket","Wrong coolant mixed in"],bm:["Paras asyik menurun: kebocoran atau gasket kepala silinder","Bahan penyejuk yang salah dicampur"]},
+    tip:{en:"Show why coolant is not just water: boiling point and rust protection.",bm:"Tunjukkan kenapa bahan penyejuk bukan sekadar air: takat didih dan perlindungan karat."}}
+  ],
+  learn:{
+   lv:[{en:"The engine burns petrol and air to push its pistons and turn the wheels. The battery starts it, the radiator keeps it cool, and the fluids keep everything moving smoothly and safely.",bm:"Enjin membakar petrol dan udara untuk menolak omboh dan memutarkan roda. Bateri menghidupkannya, radiator menyejukkannya, dan cecair memastikan semuanya bergerak lancar dan selamat."},
+       {en:"Air passes through the filter box into the intake, mixes with fuel and is ignited by the coil packs on each cylinder. Coolant flows through the engine to the radiator, and the reservoir tops it up. The brake fluid reservoir feeds the master cylinder that pushes your brake pads.",bm:"Udara melalui kotak penapis ke salur masuk, bercampur dengan bahan api dan dinyalakan oleh gegelung pencucuh pada setiap silinder. Cecair penyejuk mengalir melalui enjin ke radiator, dan tangki takungan menambahnya. Takungan minyak brek membekalkan silinder utama yang menolak pad brek."},
+       {en:"White corrosion on the positive terminal is usually lead sulphate from acid vapour. It adds resistance, so cranking voltage drops under load. A healthy battery should stay above about 9.6 V while cranking, and the alternator should charge at 13.8 to 14.4 V.",bm:"Karat putih pada terminal positif biasanya ialah plumbum sulfat daripada wap asid. Ia menambah rintangan, jadi voltan ketika menghidupkan enjin menurun. Bateri yang sihat sepatutnya kekal melebihi kira-kira 9.6 V ketika menghidupkan enjin, dan alternator sepatutnya mengecas pada 13.8 hingga 14.4 V."}],
+   keys:{en:["Check fluids with the engine cold","Remove the negative terminal first","Red warning light: stop safely"],bm:["Semak cecair ketika enjin sejuk","Tanggalkan terminal negatif dahulu","Lampu amaran merah: berhenti dengan selamat"]}
+  },
+  diag:{
+   q1:{en:"What problem are you seeing?",bm:"Apakah masalah yang anda lihat?"},
+   o1:{en:["Car won't start","Engine overheating","Warning light on"],bm:["Kereta tidak boleh dihidupkan","Enjin terlalu panas","Lampu amaran menyala"]},
+   q2:{en:"When did it start?",bm:"Bilakah ia mula berlaku?"},
+   o2:{en:["This morning","After a long trip","It has been getting worse"],bm:["Pagi tadi","Selepas perjalanan jauh","Semakin teruk dari hari ke hari"]},
+   res:[
+    {c:[[{en:"Corroded battery terminals",bm:"Terminal bateri berkarat"},55],[{en:"Weak battery",bm:"Bateri lemah"},30],[{en:"Faulty starter motor",bm:"Motor penghidup rosak"},15]],
+     check:{en:"Measure the battery voltage. Below 12.2 V, charge or replace it. Clean the white corrosion first.",bm:"Ukur voltan bateri. Jika di bawah 12.2 V, cas atau gantikan. Bersihkan karat putih dahulu."}},
+    {c:[[{en:"Low coolant",bm:"Cecair penyejuk rendah"},48],[{en:"Radiator fan not switching on",bm:"Kipas radiator tidak hidup"},32],[{en:"Faulty thermostat",bm:"Termostat rosak"},20]],
+     check:{en:"With the engine cold, check the coolant level and look for wet patches under the car.",bm:"Ketika enjin sejuk, semak paras cecair penyejuk dan cari kesan basah di bawah kereta."}},
+    {c:[[{en:"Battery or charging system",bm:"Bateri atau sistem pengecasan"},40],[{en:"Low oil pressure",bm:"Tekanan minyak rendah"},35],[{en:"Loose fuel cap or a sensor",bm:"Penutup tangki minyak longgar atau sensor"},25]],
+     check:{en:"Note the light's colour and symbol. Red means stop safely now. Amber means get it checked soon.",bm:"Perhatikan warna dan simbol lampu. Merah bermaksud berhenti dengan selamat sekarang. Kuning bermaksud perlu diperiksa segera."}}
+   ]
+  },
+  repair:{title:{en:"Clean corroded battery terminals",bm:"Bersihkan terminal bateri yang berkarat"},time:20,level:{en:"Easy",bm:"Mudah"},
+   tools:{en:["10 mm spanner","Wire brush","Baking soda and water","Petroleum jelly","Gloves and safety glasses"],bm:["Spana 10 mm","Berus dawai","Soda penaik dan air","Jeli petroleum","Sarung tangan dan cermin mata keselamatan"]},
+   safety:{en:"Remove the negative (−) terminal first and refit it last. Battery acid burns skin and eyes.",bm:"Tanggalkan terminal negatif (−) dahulu dan pasang semula paling akhir. Asid bateri boleh melecurkan kulit dan mata."},
+   steps:{en:["Switch off the engine and remove the key.","Loosen and remove the negative (−) clamp, then the positive (+).","Scrub the terminals with baking soda solution until clean.","Rinse with a little water and dry with a cloth.","Refit the positive (+) first, then the negative (−). Tighten firmly.","Apply a thin layer of petroleum jelly to slow new corrosion."],
+          bm:["Matikan enjin dan cabut kunci.","Longgarkan dan tanggalkan pengapit negatif (−), kemudian positif (+).","Gosok terminal dengan larutan soda penaik sehingga bersih.","Bilas dengan sedikit air dan keringkan dengan kain.","Pasang semula positif (+) dahulu, kemudian negatif (−). Ketatkan dengan kemas.","Sapukan lapisan nipis jeli petroleum untuk melambatkan karat baharu."]}},
+  lesson:{title:{en:"Engine bay check before a long trip",bm:"Pemeriksaan ruang enjin sebelum balik kampung"},
+   meta:{en:"Level 2 · 2 hours · 20 trainees",bm:"Tahap 2 · 2 jam · 20 pelatih"},
+   obj:{en:["Locate 7 key parts in the engine bay","Check oil, coolant and brake fluid levels safely","Clean battery terminals correctly"],bm:["Mengenal pasti 7 bahagian utama dalam ruang enjin","Menyemak paras minyak, cecair penyejuk dan minyak brek dengan selamat","Membersihkan terminal bateri dengan betul"]},
+   flow:[[10,{en:"Hook: scan a real car with Cikgu Claude",bm:"Pencetus minat: imbas kereta sebenar dengan Cikgu Claude"}],[20,{en:"Parts and safety briefing",bm:"Taklimat bahagian dan keselamatan"}],[70,{en:"Hands-on: fluid and battery check in pairs",bm:"Amali: semakan cecair dan bateri secara berpasangan"}],[20,{en:"Quiz and checklist sign-off",bm:"Kuiz dan pengesahan senarai semak"}]],
+   quiz:[{q:{en:"Which battery terminal do you remove first?",bm:"Terminal bateri manakah yang ditanggalkan dahulu?"},o:{en:["Positive (+)","Negative (−)","Either one"],bm:["Positif (+)","Negatif (−)","Mana-mana satu"]},a:1},
+         {q:{en:"When should you check the coolant level?",bm:"Bilakah anda patut menyemak paras cecair penyejuk?"},o:{en:["Engine cold","Engine hot","While driving"],bm:["Enjin sejuk","Enjin panas","Semasa memandu"]},a:0},
+         {q:{en:"What does white powder on a battery terminal mean?",bm:"Apakah maksud serbuk putih pada terminal bateri?"},o:{en:["Too much oil","A new battery","Corrosion"],bm:["Minyak terlalu banyak","Bateri baharu","Karat"]},a:2}]},
+  tanya:{q:{en:"Is the white powder on the battery terminal dangerous? Can I still drive?",bm:"Cikgu, serbuk putih kat terminal bateri ni bahaya tak? Boleh drive lagi ke?"},
+   a:{en:"That is corrosion, usually from acid vapour around the terminal. It is not an emergency, but it adds resistance, so the car may struggle to start. Clean it with baking soda and water while wearing gloves and glasses, and check whether the battery is more than 3 years old.",bm:"Itu ialah karat, biasanya daripada wap asid di sekitar terminal. Ia bukan kecemasan, tetapi ia menambah rintangan, jadi kereta mungkin sukar dihidupkan. Bersihkan dengan larutan soda penaik dan air sambil memakai sarung tangan dan cermin mata, dan semak sama ada bateri sudah melebihi 3 tahun."}}
+ }
+};
+const MODES={circuit:["pi","gpu"],car:["engine"]};
+const ACTIONS=[
+ ["learn",'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M8 7h8M8 11h6"/>'],
+ ["diagnose",'<path d="M3 12h4l2-6 4 12 2-6h6"/>'],
+ ["repair",'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'],
+ ["lesson",'<path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 11h8M8 15h5"/>'],
+ ["tanya",'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>']
+];
+const ICO={close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12l5 5 9-10"/>',warn:'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M4 12l16-8-6 16-2-7z"/>',slides:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>',plus:'<path d="M12 5v14M5 12h14"/>',reset:'<path d="M4 4v6h6M20 12a8 8 0 1 1-2.3-5.7L20 8"/>'};
+const ico=(k,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24">${ICO[k]||k}</svg>`;
+
+/* ======================= STATE & HELPERS ======================= */
+const state={lang:"bm",mode:"circuit",sample:"pi",scanned:false,scanning:false,action:null,part:null,used:3,lvl:0,diag:null,quiz:{},steps:new Set(),chat:[],listening:false};
+try{const l=localStorage.getItem("cc-lang");if(l==="en"||l==="bm")state.lang=l}catch(e){}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,40):ms));
+const $=s=>document.querySelector(s);
+const L=v=>v==null?"":(typeof v==="object"&&!Array.isArray(v)&&"en" in v)?v[state.lang]:v;
+const t=(k,vars)=>{let s=U[k]?U[k][state.lang]:k;if(vars)for(const x in vars)s=s.split("{"+x+"}").join(vars[x]);return s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cur=()=>S[state.sample];
+let scanSeq=0,toastT=0;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3200)}
+
+/* ======================= STATIC TEXT ======================= */
+function renderStatic(){
+  document.documentElement.lang=state.lang==="bm"?"ms":"en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{if(el.id==="scanTxt")return;el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll("[data-i18n-title]").forEach(el=>{el.title=t(el.dataset.i18nTitle);el.setAttribute("aria-label",t(el.dataset.i18nTitle))});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===state.lang));
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===state.mode));
+  $("#scanTxt").textContent=state.scanned?t("rescan"):t("scan");
+  $("#moreModes").title=t("more_tip");
+}
+function setLang(l){
+  state.lang=l;try{localStorage.setItem("cc-lang",l)}catch(e){}
+  renderStatic();renderSamples();setStatus();renderLabelsText();renderLegend();
+  if(!state.scanning){renderSummary(true);renderResearch(true)}
+  renderActions();renderPanel(false);if(state.part!=null)renderDrawer();
+}
+
+/* ======================= SAMPLES / STAGE ======================= */
+function renderSamples(){
+  $("#samples").innerHTML=MODES[state.mode].map(id=>`<button class="chip" data-sample="${id}" aria-pressed="${id===state.sample}">${esc(L(S[id].chip))}</button>`).join("");
+}
+function setStatus(){
+  const s=$("#status");const n=cur().parts.length;
+  s.textContent=state.scanning?(state.phase==="find"?t("status_finding"):t("status_scanning")):state.scanned?t("status_done",{n}):t("status_ready");
+}
+function setSample(id){
+  scanSeq++;state.sample=id;state.scanned=false;state.scanning=false;state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];state.listening=false;
+  closePart();
+  $("#img").innerHTML=cur().svg();$("#ov").innerHTML="";$("#ov").classList.remove("dim");$("#labels").innerHTML="";$("#legend").innerHTML="";
+  $("#stage").classList.remove("scanning");$("#tapHint").classList.remove("on");
+  $("#panel").hidden=true;
+  renderSamples();setStatus();renderSummary(true);renderResearch(true);renderActions();renderStatic();
+  $("#scanBtn").classList.add("pulse");$("#scanBtn").disabled=false;
+}
+function setMode(m){if(m===state.mode)return;state.mode=m;setSample(MODES[m][0])}
+
+function elbow(p){const[x,y]=p.pt,[ex,ey]=p.end;const k=26;
+  if(p.side==="l")return[ex+k,ey];if(p.side==="r")return[ex-k,ey];if(p.side==="t")return[ex,ey+k];return[ex,ey-k]}
+const TF={l:"translate(-100%,-50%)",r:"translate(0,-50%)",t:"translate(-50%,-100%)",b:"translate(-50%,0)"};
+function drawPart(i,animate){
+  const p=cur().parts[i],ns="http://www.w3.org/2000/svg",ov=$("#ov");
+  const g=document.createElementNS(ns,"g");g.dataset.i=i;
+  const e=elbow(p);
+  const path=document.createElementNS(ns,"path");path.setAttribute("d",`M${p.pt[0]} ${p.pt[1]} L${e[0]} ${e[1]} L${p.end[0]} ${p.end[1]}`);
+  const ring=document.createElementNS(ns,"circle");ring.setAttribute("class","ring");ring.setAttribute("cx",p.pt[0]);ring.setAttribute("cy",p.pt[1]);ring.setAttribute("r",6);
+  const dot=document.createElementNS(ns,"circle");dot.setAttribute("class","pt pop");dot.setAttribute("cx",p.pt[0]);dot.setAttribute("cy",p.pt[1]);dot.setAttribute("r",6.5);
+  const core=document.createElementNS(ns,"circle");core.setAttribute("class","core pop");core.setAttribute("cx",p.pt[0]);core.setAttribute("cy",p.pt[1]);core.setAttribute("r",2.4);
+  g.append(path,ring,dot,core);ov.append(g);
+  if(animate&&!reduce){const len=path.getTotalLength();path.style.strokeDasharray=len;path.style.strokeDashoffset=len;path.getBoundingClientRect();path.style.transition="stroke-dashoffset .5s ease-out .15s";path.style.strokeDashoffset=0}
+  const b=document.createElement("button");b.className="lbl";b.dataset.side=p.side;b.dataset.part=i;
+  b.style.left=(p.end[0]/8)+"%";b.style.top=(p.end[1]/5)+"%";b.style.setProperty("--tf",TF[p.side]);
+  b.innerHTML=`<span class="n">${i+1}</span><span class="t">${esc(L(p.name))}</span>`;
+  $("#labels").append(b);
+  setTimeout(()=>b.classList.add("on"),animate?560:0);
+}
+function renderLabelsText(){document.querySelectorAll(".lbl").forEach(b=>{b.querySelector(".t").textContent=L(cur().parts[+b.dataset.part].name)})}
+function renderLegend(){
+  if(!state.scanned){$("#legend").innerHTML="";return}
+  $("#legend").innerHTML=cur().parts.map((p,i)=>`<button data-part="${i}"><span class="n">${i+1}</span><span>${esc(L(p.name))}</span></button>`).join("");
+}
+
+/* ======================= SCAN SEQUENCE ======================= */
+async function runScan(){
+  if(state.used>=20){state.used=2;toast(t("toast_limit"))}
+  const id=++scanSeq;const s=cur();
+  closePart();state.scanned=false;state.scanning=true;state.phase="scan";state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];
+  $("#ov").innerHTML="";$("#labels").innerHTML="";$("#legend").innerHTML="";$("#panel").hidden=true;$("#tapHint").classList.remove("on");
+  $("#scanBtn").classList.remove("pulse");$("#scanBtn").disabled=true;
+  const st=$("#stage");st.classList.remove("scanning");void st.offsetWidth;st.classList.add("scanning");
+  setStatus();renderSummary(true);renderResearch(true);renderActions();
+  await sleep(1750);if(id!==scanSeq)return;
+  state.phase="find";setStatus();
+  for(let i=0;i<s.parts.length;i++){drawPart(i,true);await sleep(300);if(id!==scanSeq)return}
+  st.classList.remove("scanning");
+  await sleep(500);if(id!==scanSeq)return;
+  state.scanning=false;state.scanned=true;state.used++;updateUsage();setStatus();renderStatic();renderLegend();
+  $("#tapHint").classList.add("on");
+  /* summary types out */
+  const el=$("#summary");el.classList.remove("wait");el.classList.add("caret");el.textContent="";
+  const txt=L(s.summary);
+  for(let k=0;k<txt.length;k+=2){if(id!==scanSeq)return;el.textContent=txt.slice(0,k+2);await sleep(14)}
+  el.classList.remove("caret");el.textContent=L(s.summary);
+  /* web research */
+  const r=$("#research");
+  r.innerHTML=`<ul class="queries" id="q"></ul><div class="sources" id="src"></div>`;
+  $("#researchHead").textContent=t("research");
+  for(const q of s.queries){if(id!==scanSeq)return;const li=document.createElement("li");li.innerHTML=`<span class="spin"></span><span>${esc(q)}</span>`;$("#q").append(li);await sleep(700);li.firstElementChild.outerHTML=ico("check","done-tick")}
+  for(const src of s.sources){if(id!==scanSeq)return;$("#src").insertAdjacentHTML("beforeend",srcHTML(src));await sleep(220)}
+  $("#researchHead").textContent=t("research_done",{n:s.sources.length});
+  await sleep(250);if(id!==scanSeq)return;
+  renderActions(true);$("#scanBtn").disabled=false;
+}
+function srcHTML([d,tt]){return `<div class="src"><span class="fav">${esc(d[0].toUpperCase())}</span><span style="min-width:0"><span class="dm">${esc(d)}</span><span class="tt">${esc(tt)}</span></span></div>`}
+function renderSummary(){
+  const el=$("#summary");el.classList.remove("caret");
+  if(state.scanned){el.classList.remove("wait");el.textContent=L(cur().summary)}else{el.classList.add("wait");el.textContent=t("summary_wait")}
+}
+function renderResearch(){
+  const s=cur();
+  if(state.scanned){$("#research").innerHTML=`<ul class="queries">${s.queries.map(q=>`<li>${ico("check","done-tick")}<span>${esc(q)}</span></li>`).join("")}</ul><div class="sources">${s.sources.map(srcHTML).join("")}</div>`;$("#researchHead").textContent=t("research_done",{n:s.sources.length})}
+  else{$("#research").innerHTML=`<p class="research-empty">${esc(t("research_wait"))}</p>`;$("#researchHead").textContent=t("research")}
+}
+function updateUsage(){$("#usageNum").textContent=state.used+"/20";$("#usageBar").style.width=(state.used/20*100)+"%"}
+
+/* ======================= ACTIONS ======================= */
+function renderActions(animate){
+  const on=state.scanned&&!state.scanning;
+  $("#actions").innerHTML=ACTIONS.map(([k,path],i)=>`<button class="act ${k==="tanya"?"tanya":""} ${animate?"ready":""}" style="${animate?`animation-delay:${i*80}ms`:""}" data-action="${k}" ${on?"":"disabled"} aria-pressed="${state.action===k}">
+    <span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><span style="min-width:0"><b>${esc(t(k))}</b><small>${esc(t(k+"_sub"))}</small></span></button>`).join("");
+}
+function openAction(k,opts={}){
+  if(!state.scanned)return;
+  if(state.action!==k){state.action=k;if(k==="diagnose")state.diag={a1:null,a2:null,done:false};}
+  if(k==="tanya"&&!state.chat.length)state.chat=[{who:"bot",text:{en:t2("chat_hello","en"),bm:t2("chat_hello","bm")}}];
+  renderActions();renderPanel(true);
+  if(opts.ask)setTimeout(()=>sendChat(opts.ask.q,opts.ask.a),400);
+}
+function t2(k,lang){const s=cur();return U[k][lang].split("{thing}").join(s.thing[lang])}
+function head(k){const path=ACTIONS.find(a=>a[0]===k)[1];return `<div class="panel-head"><span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><h2>${esc(t(k))}</h2><button class="iconbtn" data-act="closePanel" aria-label="${esc(t("close"))}">${ico("close")}</button></div>`}
+function renderPanel(scroll){
+  const P=$("#panel");const k=state.action;
+  if(!k||!state.scanned){P.hidden=true;return}
+  const s=cur();let h=head(k);
+  if(k==="learn"){
+    h+=`<div class="seg" role="group">${[0,1,2].map(i=>`<button data-act="lvl" data-v="${i}" aria-pressed="${state.lvl===i}">${esc(t("lvl"+i))}</button>`).join("")}</div>
+      <p class="prose">${esc(L(s.learn.lv[state.lvl]))}</p><div class="sub">${esc(t("key_ideas"))}</div>
+      <div class="keys">${L(s.learn.keys).map(x=>`<span class="key">${esc(x)}</span>`).join("")}</div>`;
+  }
+  if(k==="diagnose"){
+    const d=state.diag,D=s.diag;
+    h+=`<div class="chat">`+bot(L(D.q1));
+    if(d.a1==null)h+=`<div class="opts">${L(D.o1).map((o,i)=>`<button class="opt" data-act="d1" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
+    else{h+=me(L(D.o1)[d.a1])+bot(L(D.q2));
+      if(d.a2==null)h+=`<div class="opts">${L(D.o2).map((o,i)=>`<button class="opt" data-act="d2" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
+      else{h+=me(L(D.o2)[d.a2]);
+        if(!d.done)h+=`<div class="bub bot"><span class="who">Cikgu Claude</span><span class="dots"><i></i><i></i><i></i></span> <span style="color:var(--muted);font-size:.88rem">${esc(t("thinking"))}</span></div>`;
+        else{const R=D.res[d.a1];
+          h+=`<div class="bub bot" style="max-width:100%;width:100%"><span class="who">${esc(t("diag_result"))}</span><div class="causes">${R.c.map(([c,p])=>`<div class="cause"><span>${esc(L(c))}</span><b>${p}%</b><div class="bar"><i style="--w:${p}%"></i></div></div>`).join("")}</div>
+          <div class="callout">${ico("check")}<span><b>${esc(t("check_first"))}</b> ${esc(L(R.check))}</span></div></div>
+          <div class="panel-foot"><button class="btn" data-act="d0">${ico("reset")}${esc(t("restart"))}</button><button class="btn" data-act="go" data-v="repair">${esc(t("repair"))} →</button></div>`;}
+      }}
+    h+=`</div>`;
+  }
+  if(k==="repair"){
+    const R=s.repair,st=L(R.steps),n=st.length,dn=state.steps.size;
+    h+=`<p class="meta" style="font-family:var(--f-display);font-size:1.12rem;color:var(--fg);font-weight:600">${esc(L(R.title))}</p>
+      <div class="pills"><span class="pill">${esc(t("r_time"))}: <b>${R.time} ${esc(t("min"))}</b></span><span class="pill">${esc(t("r_level"))}: <b>${esc(L(R.level))}</b></span></div>
+      <div class="callout warn">${ico("warn")}<span><b>${esc(t("safety"))}</b> ${esc(L(R.safety))}</span></div>
+      <div class="sub">${esc(t("tools"))}</div><div class="keys">${L(R.tools).map(x=>`<span class="key">${esc(x)}</span>`).join("")}</div>
+      <div class="sub">${esc(t("steps_done",{a:dn,b:n}))}</div><div class="progress"><i style="width:${dn/n*100}%"></i></div>
+      <ol class="steps">${st.map((x,i)=>`<li><button data-act="step" data-v="${i}" class="${state.steps.has(i)?"done":""}"><span class="box">${state.steps.has(i)?"✓":i+1}</span><span class="txt">${x}</span></button></li>`).join("")}</ol>`;
+  }
+  if(k==="lesson"){
+    const Ls=s.lesson;
+    h+=`<p class="meta" style="font-family:var(--f-display);font-size:1.15rem;color:var(--fg);font-weight:600;margin-bottom:4px">${esc(L(Ls.title))}</p><p class="meta">${esc(L(Ls.meta))}</p>
+      <div class="sub">${esc(t("objectives"))}</div><ol class="obj">${L(Ls.obj).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+      <div class="sub">${esc(t("flow"))}</div><div class="flow">${Ls.flow.map(([m,x])=>`<div><time>${m} ${esc(t("min"))}</time><span>${esc(L(x))}</span></div>`).join("")}</div>
+      <div class="sub">${esc(t("quiz"))}</div><div class="quiz">${Ls.quiz.map((q,qi)=>{const a=state.quiz[qi];
+        return `<div class="q"><p>${qi+1}. ${esc(L(q.q))}</p><div class="qo">${L(q.o).map((o,oi)=>{let c="";if(a!=null){if(oi===q.a)c="right";else if(oi===a)c="wrong"}return `<button data-act="quiz" data-q="${qi}" data-v="${oi}" class="${c}">${esc(o)}</button>`}).join("")}</div>${a!=null?`<div class="fb">${esc(a===q.a?t("correct"):t("wrong"))}</div>`:""}</div>`}).join("")}</div>
+      <div class="panel-foot"><button class="btn" data-act="export">${ico("slides")}${esc(t("export"))}</button><button class="btn" data-act="export">${ico("plus")}${esc(t("new_quiz"))}</button></div>`;
+  }
+  if(k==="tanya"){
+    h+=`<div class="chatlog" id="chatlog">${state.chat.map(m=>m.who==="bot"?bot(m.typing?null:L(m.text)):me(L(m.text))).join("")}</div>
+      <form class="composer" id="composer">
+        <button type="button" class="mic ${state.listening?"live":""}" data-act="mic" aria-label="Mic">${ico("mic")}</button>
+        ${state.listening?`<div class="wave"><span>${esc(t("listening"))}</span>${Array.from({length:28},(_,i)=>`<i style="animation-delay:${(i*53)%600}ms"></i>`).join("")}</div>`:`<input id="chatIn" autocomplete="off" placeholder="${esc(t("chat_ph"))}">`}
+        <button type="submit" class="btn btn-primary send">${ico("send")}<span>${esc(t("send"))}</span></button>
+      </form><p class="voice-note">${esc(t("voice_note"))}</p>`;
+  }
+  P.innerHTML=h;P.hidden=false;
+  const log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;
+  if(scroll)P.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+const bot=txt=>`<div class="bub bot"><span class="who">Cikgu Claude</span>${txt==null?`<span class="dots"><i></i><i></i><i></i></span>`:`<span class="bt">${esc(txt)}</span>`}</div>`;
+const me=txt=>`<div class="bub me">${esc(txt)}</div>`;
+
+/* chat */
+async function sendChat(q,a){
+  state.chat.push({who:"me",text:q});state.chat.push({who:"bot",text:a,typing:true});renderPanel(false);
+  const id=scanSeq;await sleep(1100);if(id!==scanSeq||state.action!=="tanya")return;
+  const m=state.chat[state.chat.length-1];m.typing=false;renderPanel(false);
+  const bts=document.querySelectorAll("#chatlog .bt");const el=bts[bts.length-1];if(!el||reduce)return;
+  const full=L(a);for(let k=0;k<full.length;k+=3){if(id!==scanSeq||!el.isConnected)return;el.textContent=full.slice(0,k+3);const log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;await sleep(12)}
+  el.textContent=full;
+}
+async function micFlow(){
+  if(state.listening)return;state.listening=true;renderPanel(false);
+  const id=scanSeq;await sleep(2400);if(id!==scanSeq||state.action!=="tanya")return;
+  state.listening=false;renderPanel(false);
+  const inp=$("#chatIn");const s=cur();const q=L(s.tanya.q);
+  for(let k=0;k<=q.length;k++){if(id!==scanSeq||!inp.isConnected)return;inp.value=q.slice(0,k);await sleep(22)}
+  await sleep(450);if(id!==scanSeq||!inp.isConnected)return;
+  sendChat(s.tanya.q,s.tanya.a);
+}
+
+/* ======================= PART DRAWER ======================= */
+function openPart(i){
+  state.part=i;renderDrawer();$("#drawer").classList.add("open");$("#scrim").classList.add("on");
+  document.querySelectorAll(".lbl").forEach(b=>b.classList.toggle("active",+b.dataset.part===i));
+  $("#ov").classList.add("dim");document.querySelectorAll("#ov g").forEach(g=>g.classList.toggle("active",+g.dataset.i===i));
+}
+function closePart(){
+  state.part=null;$("#drawer").classList.remove("open");$("#scrim").classList.remove("on");
+  document.querySelectorAll(".lbl.active").forEach(b=>b.classList.remove("active"));$("#ov").classList.remove("dim");
+}
+function renderDrawer(){
+  const s=cur(),i=state.part,p=s.parts[i];
+  $("#drawer").innerHTML=`<div class="dr-head"><span class="n">${i+1}</span><div style="min-width:0"><h3>${esc(L(p.name))}</h3><small>${esc(t("part_of",{n:i+1,m:s.parts.length}))} · ${esc(L(s.chip))}</small></div><button class="iconbtn" data-act="closePart" aria-label="${esc(t("close"))}">${ico("close")}</button></div>
+    <div class="sub">${esc(t("part_role"))}</div><p class="prose" style="margin:0">${esc(L(p.role))}</p>
+    <div class="sub">${esc(t("part_specs"))}</div><table class="specs">${p.specs.map(([ke,kb,v])=>`<tr><th>${esc(state.lang==="bm"?kb:ke)}</th><td>${esc(L(v))}</td></tr>`).join("")}</table>
+    <div class="sub">${esc(t("part_faults"))}</div><ul class="faults">${L(p.faults).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="callout tip">${ico("bulb")}<span><b>${esc(t("part_tip"))}</b> ${esc(L(p.tip))}</span></div>
+    <div class="panel-foot"><button class="btn btn-primary" data-act="askPart">${ico("mic")}${esc(t("ask_part"))}</button><button class="btn" data-act="closePart">${esc(t("close"))}</button></div>`;
+}
+
+/* ======================= EVENTS ======================= */
+document.addEventListener("click",e=>{
+  const lb=e.target.closest("[data-lang]");if(lb){setLang(lb.dataset.lang);return}
+  const md=e.target.closest("[data-mode]");if(md){setMode(md.dataset.mode);return}
+  const sm=e.target.closest("[data-sample]");if(sm){if(sm.dataset.sample!==state.sample)setSample(sm.dataset.sample);return}
+  const pb=e.target.closest("[data-part]");if(pb&&state.scanned){openPart(+pb.dataset.part);return}
+  const ab=e.target.closest("[data-action]");if(ab&&!ab.disabled){openAction(ab.dataset.action);return}
+  const a=e.target.closest("[data-act]");if(!a)return;
+  const v=a.dataset.v!=null?+a.dataset.v:null,act=a.dataset.act;
+  if(act==="closePanel"){state.action=null;renderActions();$("#panel").hidden=true}
+  if(act==="lvl"){state.lvl=v;renderPanel(false)}
+  if(act==="d1"){state.diag.a1=v;renderPanel(false)}
+  if(act==="d2"){state.diag.a2=v;renderPanel(false);const id=scanSeq;setTimeout(()=>{if(id!==scanSeq||state.action!=="diagnose"||!state.diag)return;state.diag.done=true;renderPanel(false)},reduce?50:1300)}
+  if(act==="d0"){state.diag={a1:null,a2:null,done:false};renderPanel(false)}
+  if(act==="go"){openAction(a.dataset.v)}
+  if(act==="step"){state.steps.has(v)?state.steps.delete(v):state.steps.add(v);renderPanel(false)}
+  if(act==="quiz"){const q=+a.dataset.q;if(state.quiz[q]==null){state.quiz[q]=v;renderPanel(false)}}
+  if(act==="export")toast(t("toast_export"));
+  if(act==="mic")micFlow();
+  if(act==="closePart")closePart();
+  if(act==="askPart"){const p=cur().parts[state.part];closePart();
+    const q={en:`Tell me more about the ${p.name.en}. What should my students know?`,bm:`Terangkan lebih lanjut tentang ${p.name.bm}. Apa yang pelajar saya perlu tahu?`};
+    const ans={en:`${p.role.en} ${p.tip.en}`,bm:`${p.role.bm} ${p.tip.bm}`};
+    openAction("tanya",{ask:{q,a:ans}})}
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="loginForm"){enterApp();return}
+  if(e.target.id==="composer"){const inp=$("#chatIn");if(!inp)return;const v=inp.value.trim();if(!v)return;
+    const s=cur();const isPreset=v===L(s.tanya.q);sendChat(isPreset?s.tanya.q:v,isPreset?s.tanya.a:U.mock_reply)}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.part!=null)closePart()});
+$("#scrim").addEventListener("click",closePart);
+$("#skipLogin").addEventListener("click",enterApp);
+$("#logoutBtn").addEventListener("click",()=>{$("#app").hidden=true;$("#login").hidden=false;closePart()});
+$("#scanBtn").addEventListener("click",runScan);
+$("#snapBtn").addEventListener("click",()=>{const f=$("#flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");toast(t("toast_snap"));setTimeout(runScan,450)});
+$("#uploadBtn").addEventListener("click",()=>{toast(t("toast_upload"));setTimeout(runScan,700)});
+$("#moreModes").addEventListener("click",()=>toast(t("more_tip")));
+$("#fsBtn").addEventListener("click",()=>{const d=document.documentElement;
+  if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();return}
+  try{const r=d.requestFullscreen&&d.requestFullscreen();if(r&&r.catch)r.catch(()=>toast(t("toast_fs")));else if(!r)toast(t("toast_fs"))}catch(err){toast(t("toast_fs"))}});
+function enterApp(){$("#login").hidden=true;$("#app").hidden=false;window.scrollTo(0,0)}
+
+/* ======================= BOOT ======================= */
+renderStatic();updateUsage();setSample("pi");
+</script>

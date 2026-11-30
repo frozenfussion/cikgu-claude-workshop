@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ms"><head><title>Cikgu Claude</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="/logo-mark.png"><link rel="stylesheet" href="/styles/app.css"></head><body><!-- LOGIN -->
+<section id="login" aria-label="Login">
+  <div class="beam"></div>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-head">
+      <div class="logo" aria-hidden="true">
+        <img src="/logo-mark.png" alt="" width="40" height="40">
+        <div><b>Cikgu <span>Claude</span></b><small data-i18n="tag"></small></div>
+      </div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="bm">BM</button><button type="button" data-lang="en">EN</button></div>
+    </div>
+    <div>
+      <h1 data-i18n="login_title"></h1>
+      <p data-i18n="login_sub"></p>
+    </div>
+    <div class="field"><label for="u" data-i18n="username"></label><input id="u" name="username" autocomplete="username" required></div>
+    <div class="field"><label for="p" data-i18n="password"></label><input id="p" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit" style="width:100%;padding:.95rem"><span data-i18n="signin"></span></button>
+    <div class="login-foot"><span data-i18n="limit_note"></span></div>
+    <p class="note" id="loginError" role="alert" hidden></p>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap">
+      <div class="logo">
+        <img src="/logo-mark.png" alt="" width="40" height="40">
+        <div><b>Cikgu <span>Claude</span></b><small data-i18n="tag"></small></div>
+      </div>
+      <nav class="modes" aria-label="Mode">
+        <span class="lab" data-i18n="mode"></span>
+        <button class="mode" data-mode="circuit"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-i18n="circuit"></span></button>
+        <button class="mode" data-mode="car"><svg class="ico" viewBox="0 0 24 24"><path d="M3 16v-4l2-5h14l2 5v4z"/><path d="M3 12h18"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg><span data-i18n="car"></span></button>
+        <button class="mode soon" id="moreModes"><span>+</span><span data-i18n="more"></span></button>
+      </nav>
+      <div class="right">
+        
+        <span class="usage" title=""><span class="meter"><i id="usageBar"></i></span><b id="usageNum">0/60</b><span data-i18n="scans_today"></span></span>
+        <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="bm">BM</button><button type="button" data-lang="en">EN</button></div>
+        <button class="iconbtn" id="fsBtn" data-i18n-title="fullscreen" aria-label="Full screen"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+        <button class="iconbtn" id="logoutBtn" data-i18n-title="signout" aria-label="Sign out"><svg class="ico" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <!-- LEFT: camera stage -->
+    <section class="stage-col" aria-label="Camera">
+      <div class="samples" id="samples"></div>
+      <div class="stage" id="stage">
+        <div class="img" id="img"></div>
+        <div class="scangrid"></div>
+        <svg class="ov" id="ov" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="labels" id="labels"></div>
+        <div class="scanline"></div>
+        <span class="vf a"></span><span class="vf b"></span><span class="vf c"></span><span class="vf d"></span>
+        <div class="hud"><span class="dot"></span><span id="status"></span></div>
+        <div class="hud-r" data-i18n="sample_badge"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="tap-hint" id="tapHint" data-i18n="tap_label"></div>
+      <div class="legend" id="legend"></div>
+      <div class="controls">
+        <button class="btn" id="snapBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="snap"></span></button>
+        <button class="btn" id="uploadBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span data-i18n="upload"></span></button>
+        <button class="btn btn-primary pulse" id="scanBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg><span id="scanTxt" data-i18n="scan"></span></button>
+      </div>
+      <p class="note" data-i18n="samples_note"></p>
+    </section>
+
+    <!-- RIGHT: AI results -->
+    <section class="results" aria-label="Results">
+      <div class="card">
+        <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span data-i18n="summary"></span></div>
+        <p class="summary-text wait" id="summary"></p>
+      </div>
+      <div class="card">
+        <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="researchHead" data-i18n="research"></span></div>
+        <div id="research"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-i18n="actions"></span></div>
+        <div class="actions" id="actions"></div>
+      </div>
+      <div class="card" id="panel" hidden></div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside id="drawer" aria-label="Part details"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/src/app.js"></script></body></html>
