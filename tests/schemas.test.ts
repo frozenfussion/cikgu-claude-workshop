@@ -49,3 +49,10 @@ test('classification is required and only equipment requires 1–8 parts',()=>{
  const {is_equipment,not_equipment_reason,...legacy}=equipment;
  assert.equal(scanSchema.safeParse(legacy).success,false);
 });
+
+test('research cards prefer cited sources and cap distinct sites at four',async()=>{
+ const {researchSources}=await import('../server/research.js');
+ const source=(url:string)=>({site:'ignored',title:'Source',url});
+ const selected=researchSources(['https://a.example/one','https://www.a.example/two','https://b.example','https://c.example','https://d.example','https://e.example','javascript:alert(1)'].map(source),'See https://e.example for specifications.');
+ assert.equal(selected.length,4);assert.equal(selected[0].site,'e.example');assert.equal(new Set(selected.map(s=>s.site)).size,4);
+});

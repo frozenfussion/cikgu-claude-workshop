@@ -2,6 +2,7 @@ import { S } from '../web/src/presets.js';
 import { readFileSync,existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { scanSchema } from './schemas/scan.js';
+import { researchSources } from './research.js';
 import { panelSchemas } from './schemas/panels.js';
 export const presetIds=['pi','gpu','engine'] as const;
 export type PresetId=typeof presetIds[number];
@@ -18,6 +19,7 @@ export function preset(id:string,lang:'en'|'bm') {
   const parts:Record<number,any>={};
   for(const part of scan.parts){const content=load(`panels/${lang}/part-${part.id}.json`);parts[part.id]=content?panelSchemas.part.parse(content):sample.parts[part.id-1];}
   const research=load(`research.${lang}.json`)||{findings:'',sources:sample.sources.map(([site,title,url]:string[])=>({site,title,url:url||`https://${site}`}))};
+  research.sources=researchSources(research.sources,research.findings);
   const photoFile=['photo.jpg','photo.png','photo.webp'].find(name=>existsSync(resolve(directory,name)));
   return {sample,scan,panels,parts,research,saved:true,illustrated:!saved,photoFile:photoFile||null,photo:photoFile?`/api/presets/${id}/photo`:null};
 }

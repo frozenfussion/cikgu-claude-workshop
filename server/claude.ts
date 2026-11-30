@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
+import { researchSources } from './research.js';
 import { config } from './config.js';
 import { systemPrompt, languageInstruction } from './prompts/common.js';
 import scanPrompt from './prompts/scan.js';
@@ -33,7 +34,7 @@ export const ai = {
   const translated=scanSchema.parse(JSON.parse(output));
   return scanSchema.parse({...translated,is_equipment:scan.is_equipment,mode:scan.mode,confidence:scan.confidence,parts:scan.parts.map(part=>{const text=translated.parts.find(p=>p.id===part.id);if(!text)throw new Error('Missing translated part');return {...part,name:text.name,short_role:text.short_role};})});
  },
- async research(context:AIContext,emit:Emit) {const sources:any[]=[];const forward:Emit=(event,data)=>{if(event==='source')sources.push(data);emit(event,data);};const findings=await generate(`Research the exact model using web search. These are suggested queries: ${JSON.stringify(context.scan.search_queries)}. Object: ${context.scan.object_name}. Summarize findings with citations.`,context.language,forward,{research:true});return {findings,sources};},
+ async research(context:AIContext,emit:Emit) {const sources:any[]=[];const forward:Emit=(event,data)=>{if(event==='source')sources.push(data);else emit(event,data);};const findings=await generate(`Research the exact model using web search. These are suggested queries: ${JSON.stringify(context.scan.search_queries)}. Object: ${context.scan.object_name}. Write concise plain-text findings for the TVET instructor about the equipment, useful specifications and teaching implications, with source URLs cited inline. Do not use Markdown formatting, discuss suggested queries, or add developer-facing commentary about your process or not inspecting the hardware in person.`,context.language,forward,{research:true});const selected=researchSources(sources,findings);for(const source of selected)emit('source',source);return {findings,sources:selected};},
  async panel(name:keyof typeof panelSchemas,context:AIContext,details:unknown,emit:Emit) {const schema=panelSchemas[name];const output=await generate(`${actionPrompts[name]} Return both English (en) and Malay (bm) fields. Application schema (respect tuple prefixItems order and validation constraints): ${JSON.stringify(z.toJSONSchema(schema))}. Context: ${JSON.stringify({scan:context.scan,research:context.research,details})}`,context.language,emit,{schema:apiSchema(z.toJSONSchema(schema)),image:context.image});return schema.parse(JSON.parse(output));},
  async chat(context:AIContext,message:string,history:any[],emit:Emit) {return generate(`Photo scan: ${JSON.stringify(context.scan)}\nResearch: ${JSON.stringify(context.research)}\nQuestion: ${message}`,context.language,emit,{image:context.image,chat:true,history});}
 };
