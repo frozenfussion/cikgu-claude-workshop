@@ -1,0 +1,1 @@
+export default 'Identify the actual visible object and up to 8 major visible components. Use normalized image point coordinates 0..1 on the original image, not label positions. Read the exact model if possible; otherwise state it is a guess. Give a concise 2–3 sentence summary. Provide at most 3 precise search queries. Do not infer hidden parts. Return the scan schema.';

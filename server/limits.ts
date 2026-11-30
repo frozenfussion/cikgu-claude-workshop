@@ -1,0 +1,23 @@
+import type { DB, User } from './db.js';
+export class HttpError extends Error { constructor(public statusCode: number, message: string) { super(message); } }
+export function malaysiaDay(date = new Date()) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year:'numeric',month:'2-digit',day:'2-digit' }).format(date); }
+export function usage(db: DB, user: User) {
+  const row = db.prepare('SELECT scans,messages FROM usage WHERE user_id=? AND day=?').get(user.id, malaysiaDay()) as {scans:number;messages:number} | undefined;
+  return { scans: row?.scans || 0, messages: row?.messages || 0, scanLimit: user.username === 'aziz' ? null : 60, messageLimit: user.username === 'aziz' ? null : 300, resetsAt: '00:00 Asia/Kuala_Lumpur' };
+}
+export function consume(db: DB, user: User, kind: 'scans'|'messages'|'context', globalLimit = 0, paid = true) {
+  db.transaction(() => {
+    const day = malaysiaDay(); const counts = usage(db, user);
+    // Follow-up AI calls also stop once that account exhausts its daily allowance.
+    if (user.username !== 'aziz' && ((kind === 'scans' || kind === 'context') && counts.scans >= 60 || kind === 'messages' && counts.messages >= 300)) throw new HttpError(429, 'Had harian dicapai / Daily limit reached. Resets at midnight Malaysia time.');
+    if (paid && globalLimit > 0) {
+      db.prepare('INSERT OR IGNORE INTO global_usage(day) VALUES (?)').run(day);
+      const updated = db.prepare('UPDATE global_usage SET calls=calls+1 WHERE day=? AND calls<?').run(day,globalLimit);
+      if (!updated.changes) throw new HttpError(429,'Daily service budget reached. Saved presets remain available.');
+    }
+    if (kind !== 'context') {
+      db.prepare('INSERT OR IGNORE INTO usage(user_id,day) VALUES (?,?)').run(user.id,day);
+      db.prepare(`UPDATE usage SET ${kind}=${kind}+1 WHERE user_id=? AND day=?`).run(user.id,day);
+    }
+  }).immediate();
+}
