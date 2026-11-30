@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { openDatabase, type DB, type User } from './db.js';
 import { config } from './config.js';
 import { authRoutes, requireUser } from './auth.js';
-import { consume, HttpError, usage, refundScan } from './limits.js';
+import { consume, HttpError, usage, refundScan, completeScan, recoverPendingScans } from './limits.js';
 import { ai, type AI, type AIContext, type Emit } from './claude.js';
 import { transcribe } from './transcribe.js';
 import { preset, presetIds } from './presets.js';
@@ -27,6 +27,7 @@ function stream(reply:FastifyReply,work:(emit:Emit)=>Promise<void>) {
 }
 export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string;transcribe?:typeof transcribe}={}) {
   const db=options.db||openDatabase(), provider=options.ai||ai;
+  if(!options.db)recoverPendingScans(db);
   // Disable framework request/error logging: upstream errors may carry sensitive headers.
   const app=Fastify({logger:false,bodyLimit:7_500_000,trustProxy:'127.0.0.1'});
   await app.register(cookie);await app.register(multipart,{limits:{fileSize:25*1024*1024,files:1,fields:3}});
@@ -64,12 +65,14 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string;transcr
       try{
         if(saved){scan=saved.scan;emit('saved',{saved:true});}
         else scan=await provider.scan(body.image!,body.mode,body.language,emit);
-      }catch(error){refundScan(db,user,reservationDay);emit('usage',usage(db,user));throw error;}
+      }catch(error){refundScan(db,user,reservationDay,!saved);emit('usage',usage(db,user));throw error;}
       if(!scan.is_equipment){
-        refundScan(db,user,reservationDay);
+        refundScan(db,user,reservationDay,!saved);
         emit('not_equipment',{reason:scan.not_equipment_reason,usage:usage(db,user)});emit('done',{});return;
       }
-      const scanId=save(user,scan,body.image,body.preset);emit('scan',{scanId,scan,saved:Boolean(saved),usage:usage(db,user)});
+      let scanId:string;
+      try{scanId=save(user,scan,body.image,body.preset);}catch(error){refundScan(db,user,reservationDay,!saved);emit('usage',usage(db,user));throw error;}
+      completeScan(db,user,reservationDay,!saved);emit('scan',{scanId,scan,saved:Boolean(saved),usage:usage(db,user)});
       emit('summary',{text:scan.summary});emit('done',{});
     });
   });

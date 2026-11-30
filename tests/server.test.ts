@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import { openDatabase } from '../server/db.js';
-import { consume,malaysiaDay,usage } from '../server/limits.js';
+import { consume,malaysiaDay,usage,refundScan,completeScan,recoverPendingScans } from '../server/limits.js';
 import { buildApp } from '../server/index.js';
 import type { AI } from '../server/claude.js';
 import type { Scan } from '../server/schemas/scan.js';
@@ -12,7 +12,7 @@ test('Malaysia day rolls over at UTC 16:00',()=>{
  assert.equal(malaysiaDay(new Date('2026-11-30T15:59:59Z')),'2026-11-30');assert.equal(malaysiaDay(new Date('2026-11-30T16:00:00Z')),'2026-12-01');
 });
 test('60 scan / 300 combined message caps are atomic, persistent and aziz is unlimited',()=>{
- const db=database();for(let i=0;i<60;i++)consume(db,demo,'scans');assert.throws(()=>consume(db,demo,'scans'),/Daily limit/);assert.equal(usage(db,demo).scans,60);
+ const db=database();for(let i=0;i<60;i++){const day=consume(db,demo,'scans');completeScan(db,demo,day);}assert.throws(()=>consume(db,demo,'scans'),/Daily limit/);assert.equal(usage(db,demo).scans,60);
  for(let i=0;i<300;i++)consume(db,demo,'messages');assert.throws(()=>consume(db,demo,'messages'),/Daily limit/);assert.equal(usage(db,demo).messages,300);
  for(let i=0;i<350;i++)consume(db,aziz,'messages');for(let i=0;i<65;i++)consume(db,aziz,'scans');assert.equal(usage(db,aziz).scanLimit,null);assert.equal(usage(db,aziz).messageLimit,null);db.close();
 });
@@ -83,15 +83,55 @@ test('unrelated photos and failed scans refund quota; only equipment is saved an
  }finally{await app.close();db.close();}
 });
 
-test('refunded photos remain bounded by a separate paid-attempt cap; presets and aziz stay available',()=>{
+test('demo permits exactly 20 refunds independently of successful scans; presets and aziz stay available',()=>{
  const db=database();
- for(let i=0;i<80;i++){
-  const day=consume(db,demo,'scans');
-  db.prepare('UPDATE usage SET scans=scans-1 WHERE user_id=? AND day=?').run(demo.id,day);
- }
- assert.equal(usage(db,demo).scans,0);assert.equal(usage(db,demo).scanAttempts,80);
- assert.throws(()=>consume(db,demo,'scans'),/Daily photo attempt limit/);
- consume(db,demo,'scans',0,false);assert.equal(usage(db,demo).scans,1);
- for(let i=0;i<85;i++)consume(db,aziz,'scans');assert.equal(usage(db,aziz).scanAttemptLimit,null);
+ for(let i=0;i<5;i++){const day=consume(db,demo,'scans');completeScan(db,demo,day);}
+ for(let i=0;i<20;i++){const day=consume(db,demo,'scans');refundScan(db,demo,day);}
+ assert.equal(usage(db,demo).scans,5);assert.equal(usage(db,demo).refundedScans,20);assert.equal(usage(db,demo).refundLimit,20);
+ assert.throws(()=>consume(db,demo,'scans'),/20 non-equipment or unsuccessful scans/);
+ consume(db,demo,'scans',0,false);assert.equal(usage(db,demo).scans,6);assert.equal(usage(db,demo).refundedScans,20);
+ for(let i=0;i<85;i++){const day=consume(db,aziz,'scans');refundScan(db,aziz,day);}
+ assert.equal(usage(db,aziz).refundLimit,null);assert.equal(usage(db,aziz).refundedScans,85);
  db.close();
+});
+test('in-flight reservations prevent simultaneous refunds exceeding 20 and successes release their slots',()=>{
+ const db=database();const days=Array.from({length:20},()=>consume(db,demo,'scans'));
+ assert.throws(()=>consume(db,demo,'scans'),/Some photos are still being checked/);
+ completeScan(db,demo,days.pop()!);
+ const next=consume(db,demo,'scans');refundScan(db,demo,next);
+ for(const day of days)refundScan(db,demo,day);
+ assert.equal(usage(db,demo).refundedScans,20);assert.equal(usage(db,demo).scans,1);assert.equal(usage(db,demo).pendingScanRefunds,0);
+ assert.throws(()=>consume(db,demo,'scans'),/20 non-equipment/);db.close();
+});
+test('refunds and pending reservations settle on their original day across Malaysia midnight',()=>{
+ const db=database(),today=malaysiaDay(),old='2026-01-01';
+ db.prepare('INSERT INTO usage(user_id,day,scans,pending_scan_refunds,refunded_scans) VALUES (?,?,?,?,?)').run(demo.id,old,1,1,19);
+ const day=consume(db,demo,'scans');assert.equal(day,today);refundScan(db,demo,old);
+ assert.equal(usage(db,demo).refundedScans,0);assert.equal(usage(db,demo).pendingScanRefunds,1);
+ const previous=db.prepare('SELECT scans,pending_scan_refunds,refunded_scans FROM usage WHERE user_id=? AND day=?').get(demo.id,old);
+ assert.deepEqual(previous,{scans:0,pending_scan_refunds:0,refunded_scans:20});
+ completeScan(db,demo,day);assert.equal(usage(db,demo).pendingScanRefunds,0);db.close();
+});
+
+test('scan route counts non-equipment and upstream failures toward the same 20-refund cap before further AI calls',async()=>{
+ const {ai}=await import('../server/claude.js');const {preset}=await import('../server/presets.js');const db=database();let calls=0;
+ const provider:AI={...ai,scan:async()=>{calls++;if(calls%2===0)throw new Error('Failed scan');return {...preset('pi','en')!.scan,is_equipment:false,not_equipment_reason:'A hand.',parts:[]};}};
+ const app=await buildApp({db,ai:provider});
+ try{
+  const login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
+  const request=()=>app.inject({method:'POST',url:'/api/scan',cookies,payload:{image:'data:image/jpeg;base64,YWJj',mode:'circuit',language:'en'}});
+  for(let i=1;i<=20;i++){const res=await request();assert.match(res.body,i%2?/event: not_equipment/:/event: error/);assert.equal(usage(db,demo).refundedScans,i);}
+  const blocked=await request();assert.equal(blocked.statusCode,429);assert.match(blocked.json().message,/Had 20 gambar/);assert.match(blocked.json().message,/midnight Malaysia time/);assert.equal(calls,20);
+  assert.equal(usage(db,demo).scans,0);assert.equal(usage(db,demo).pendingScanRefunds,0);
+  const saved=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'en'}});assert.match(saved.body,/event: scan/);assert.equal(calls,20);
+  consume(db,demo,'messages');assert.equal(usage(db,demo).messages,1);
+ }finally{await app.close();db.close();}
+});
+
+test('server startup settles interrupted scans once and releases stale pending slots',()=>{
+ const db=database(),day=malaysiaDay();
+ db.prepare('INSERT INTO usage(user_id,day,scans,refunded_scans,pending_scan_refunds) VALUES (?,?,?,?,?)').run(demo.id,day,12,1,2);
+ recoverPendingScans(db);assert.equal(usage(db,demo).scans,10);assert.equal(usage(db,demo).refundedScans,3);assert.equal(usage(db,demo).pendingScanRefunds,0);
+ recoverPendingScans(db);assert.equal(usage(db,demo).refundedScans,3);
+ const next=consume(db,demo,'scans');completeScan(db,demo,next);assert.equal(usage(db,demo).scans,11);db.close();
 });
