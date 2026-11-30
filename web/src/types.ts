@@ -8,7 +8,7 @@ export type Account={username:'demo'|'aziz';language:Language;usage:Usage};
 export type ChatMessage={who:'me'|'bot';text:Localized;typing?:boolean};
 export type UIState={
  lang:Language;mode:'circuit'|'car';sample:string;scanned:boolean;scanning:boolean;action:string|null;part:number|null;used:number;lvl:number;
- phase?:'scan'|'find';diag:{a1:number|null;a2:number|null;done:boolean}|null;quiz:Record<number,number>;steps:Set<number>;chat:ChatMessage[];listening:boolean;research?:unknown;saved?:boolean;
+ phase?:'scan'|'find';diag:{a1:number|null;a2:number|null;done:boolean}|null;quiz:Record<number,number>;steps:Set<number>;chat:ChatMessage[];listening:boolean;research?:unknown;saved?:boolean;notEquipment?:boolean;
 };
 export type StagePart={id?:number;pt:number[];end:number[];side:string;name:Bilingual;role:Bilingual;specs:[string,string,Localized][];faults:Bilingual<string[]>;tip:Bilingual};
 // The UI accepts the legacy illustrated panel format and validated AI panel JSON.

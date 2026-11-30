@@ -10,9 +10,10 @@ config.secure=false;
 const db=openDatabase(':memory:');db.prepare('INSERT INTO users(username,password_hash) VALUES (?,?)').run('demo',bcrypt.hashSync('browser-test-password',4));
 const errors=[];
 console.log('Starting browser smoke checks');
+let rejectPhoto=false;
 const fake={
  translateScan:async(scan,language)=>({...scan,summary:language==='bm'?'Ringkasan diterjemah':'Translated summary',parts:scan.parts.map(p=>({...p,name:language==='bm'?'Pemproses':'Processor'}))}),
- scan:async()=>({mode:'circuit',object_name:'Test board',model_guess:'Unknown board',confidence:'low',summary:'A test board with one visible processor.',parts:[{id:1,name:'Processor',short_role:'Runs instructions',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']}),
+ scan:async()=>rejectPhoto?{is_equipment:false,not_equipment_reason:'An apple.',mode:'circuit',object_name:'Apple',model_guess:'',confidence:'high',summary:'An apple.',parts:[],search_queries:[]}:({is_equipment:true,not_equipment_reason:'',mode:'circuit',object_name:'Test board',model_guess:'Unknown board',confidence:'low',summary:'A test board with one visible processor.',parts:[{id:1,name:'Processor',short_role:'Runs instructions',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']}),
  research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Board documentation',url:'https://example.com/board'});return {sources:[]};},
  panel:async(name)=>name==='part'?S.pi.parts[0]:name==='diagnose'?S.pi.diag:S.pi[name],
  chat:async(_ctx,message,_history,emit)=>{emit('text',{text:'Test answer about '+message});return 'Test answer about '+message;}
@@ -45,6 +46,14 @@ try {
  await page.locator('.top [data-lang=bm]').click();await page.waitForFunction(()=>document.querySelector('.lbl .t').textContent==='Pemproses');
  assert.equal(await page.locator('#ov .core').first().getAttribute('cx'),pointBefore);
  await page.locator('[data-action=repair]').click();await page.locator('[data-act=step]').first().waitFor();
+ // A rejected photo removes old results, preserves the allowance, translates, and can be retried.
+ const beforeRejected=await page.locator('#usageNum').textContent();let researchCalls=0;
+ const trackResearch=request=>{if(request.url().endsWith('/api/research'))researchCalls++;};page.on('request',trackResearch);
+ rejectPhoto=true;await page.locator('#scanBtn').click();await page.waitForFunction(()=>document.querySelector('#summary').textContent.includes('Ini bukan litar'));
+ assert.equal(await page.locator('.lbl').count(),0);assert.equal(await page.locator('#usageNum').textContent(),beforeRejected);
+ assert.equal(await page.locator('#research').isVisible(),false);assert.equal(await page.locator('#actions').isVisible(),false);assert.equal(await page.locator('#panel').isVisible(),false);
+ await page.locator('.top [data-lang=en]').click();assert.match(await page.locator('#summary').textContent(),/This isn't a circuit or car part/);assert.equal(researchCalls,0);
+ rejectPhoto=false;await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();assert.equal(await page.locator('.lbl').count(),1);assert.equal(researchCalls,1);page.off('request',trackResearch);
  await page.locator('#photoInput').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:readFileSync('docs/logo-mark.png')});await page.locator('#img img').waitFor();
  // Phone layout and number-only labels, bilingual panels, drawer.
  await page.setViewportSize({width:390,height:844});await page.locator('[data-sample=gpu]').click();await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor();await page.locator('.top [data-lang=en]').click();

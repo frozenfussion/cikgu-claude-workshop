@@ -44,7 +44,7 @@ function renderStatic(){
   document.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach(el=>{el.title=t(el.dataset.i18nTitle!);el.setAttribute("aria-label",t(el.dataset.i18nTitle!))});
   document.querySelectorAll<HTMLElement>("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===state.lang)));
   document.querySelectorAll<HTMLElement>("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode)));
-  $("#scanTxt").textContent=state.scanned?t("rescan"):t("scan");
+  $("#scanTxt").textContent=(state.scanned||state.notEquipment)?t("rescan"):t("scan");
   $("#moreModes").title=t("more_tip");
   if(state.scanned)savedBadge(Boolean(state.saved));
 }
@@ -69,10 +69,10 @@ function renderSamples(){
 }
 function setStatus(){
   const s=$("#status");const n=cur().parts.length;
-  s.textContent=state.scanning?(state.phase==="find"?t("status_finding"):t("status_scanning")):state.scanned?t("status_done",{n}):t("status_ready");
+  s.textContent=state.notEquipment?t("not_equipment_title"):state.scanning?(state.phase==="find"?t("status_finding"):t("status_scanning")):state.scanned?t("status_done",{n}):t("status_ready");
 }
 function setSample(id:string){
-  stopVoice();stopCamera();photo=null;scanId=null;offline=false;scanSeq++;state.sample=id;state.scanned=false;state.scanning=false;state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];state.listening=false;
+  stopVoice();stopCamera();photo=null;scanId=null;offline=false;scanSeq++;state.sample=id;state.notEquipment=false;state.scanned=false;state.scanning=false;state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];state.listening=false;
   closePart();
   $("#img").innerHTML=cur().svg();$("#ov").innerHTML="";$("#ov").classList.remove("dim");$("#labels").innerHTML="";$("#legend").innerHTML="";
   $("#stage").classList.remove("scanning");$("#tapHint").classList.remove("on");
@@ -92,17 +92,24 @@ function renderLegend(){
 async function runScan(){
   if(state.scanning)return;
   const id=++scanSeq;let s=cur();
-  closePart();state.scanned=false;state.scanning=true;state.phase="scan";state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];
+  closePart();scanId=null;state.notEquipment=false;state.scanned=false;state.scanning=true;state.phase="scan";state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];
   $("#ov").innerHTML="";$("#labels").innerHTML="";$("#legend").innerHTML="";$("#panel").hidden=true;$("#tapHint").classList.remove("on");
   $("#scanBtn").classList.remove("pulse");$("#scanBtn").disabled=true;
   const st=$("#stage");st.classList.remove("scanning");void st.offsetWidth;st.classList.add("scanning");
   setStatus();renderSummary();renderResearch();renderActions();
   try {
-    const received:{result?:ScanEvent}={};
+    const received:{result?:ScanEvent;rejected?:{usage:Usage}}={};
     await events('/scan',{...(photo?{image:photo}:{preset:state.sample}),mode:state.mode,language:state.lang},(event,data)=>{
       if(event==='scan')received.result=data;
+      if(event==='not_equipment')received.rejected=data;
+      if(event==='usage')setUsage(data);
     });
     if(id!==scanSeq)return;
+    if(received.rejected){
+      state.notEquipment=true;state.scanning=false;state.scanned=false;offline=false;scanId=null;
+      setUsage(received.rejected.usage);st.classList.remove('scanning');
+      renderStatic();setStatus();renderSummary();renderResearch();renderActions();$('#scanBtn').disabled=false;return;
+    }
     const result=received.result;if(!result)throw new Error('No scan result');
     scanId=result.scanId;offline=false;setUsage(result.usage);
     if(photo){ S.live=fromScan(result.scan);s=S.live;state.sample='live'; }
@@ -146,9 +153,12 @@ async function runScan(){
 function srcHTML([d,tt,url]:string[]){return `<a class="src" href="${esc(safeURL(url||"https://"+d))}" target="_blank" rel="noopener noreferrer"><span class="fav">${esc(d[0].toUpperCase())}</span><span style="min-width:0"><span class="dm">${esc(d)}</span><span class="tt">${esc(tt)}</span></span></a>`}
 function renderSummary(){
   const el=$("#summary");el.classList.remove("caret");
+  el.closest('.card').querySelector('[data-i18n="summary"]').textContent=t(state.notEquipment?'not_equipment_title':'summary');
+  if(state.notEquipment){el.classList.remove('wait');el.textContent=t('not_equipment_message');return;}
   if(state.scanned){el.classList.remove("wait");el.textContent=L(cur().summary)}else{el.classList.add("wait");el.textContent=t("summary_wait")}
 }
 function renderResearch(){
+  $("#research").closest(".card").hidden=Boolean(state.notEquipment);
   const s=cur();
   if(state.scanned){$("#research").innerHTML=`<ul class="queries">${s.queries.map((q:any)=>`<li>${ico("check","done-tick")}<span>${esc(q)}</span></li>`).join("")}</ul><div class="sources">${s.sources.map(srcHTML).join("")}</div>`;$("#researchHead").textContent=t("research_done",{n:s.sources.length})}
   else{$("#research").innerHTML=`<p class="research-empty">${esc(t("research_wait"))}</p>`;$("#researchHead").textContent=t("research")}
@@ -157,6 +167,7 @@ function updateUsage(){const max=account?.usage?.scanLimit;$('#usageNum').textCo
 
 /* ======================= ACTIONS ======================= */
 function renderActions(animate=false){
+  $("#actions").closest(".card").hidden=Boolean(state.notEquipment);
   const on=state.scanned&&!state.scanning;
   $("#actions").innerHTML=ACTIONS.map(([k,path],i)=>`<button class="act ${k==="tanya"?"tanya":""} ${animate?"ready":""}" style="${animate?`animation-delay:${i*80}ms`:""}" data-action="${k}" ${on?"":"disabled"} aria-pressed="${state.action===k}">
     <span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><span style="min-width:0"><b>${esc(t(k))}</b><small>${esc(t(k+"_sub"))}</small></span></button>`).join("");

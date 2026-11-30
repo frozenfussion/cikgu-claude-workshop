@@ -25,6 +25,8 @@ export const U:Record<string,{en:string;bm:string}> = {
   status_finding:{en:"IDENTIFYING PARTS",bm:"MENGENAL PASTI KOMPONEN"},
   status_done:{en:"{n} PARTS FOUND",bm:"{n} KOMPONEN DIKENAL PASTI"},
   tap_label:{en:"Tap any label to learn about that part",bm:"Tekan mana-mana label untuk maklumat bahagian itu"},
+  not_equipment_title:{en:"Try an equipment photo",bm:"Cuba gambar peralatan"},
+  not_equipment_message:{en:"This isn't a circuit or car part. Try a photo of a circuit board or engine.",bm:"Ini bukan litar atau bahagian kereta. Cuba ambil gambar papan litar atau enjin."},
   summary:{en:"AI summary",bm:"Ringkasan AI"},
   summary_wait:{en:"Snap or scan a photo and Cikgu Claude will tell you what it sees.",bm:"Ambil atau imbas gambar dan Cikgu Claude akan menerangkan apa yang dilihatnya."},
   research:{en:"Researching the web",bm:"Menyelidik di web"},
