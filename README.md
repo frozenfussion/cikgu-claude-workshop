@@ -142,7 +142,7 @@ npm run accounts -- demo --reset     # change a password
 
 On the server, run these from the app folder as the user the service runs as, and point them at the live database, for example `sudo -u cikgu DATABASE_PATH=/var/lib/cikgu/cikgu.sqlite npm run accounts -- demo`. Without `DATABASE_PATH` the script writes to the local `./data/cikgu.sqlite` instead.
 
-The password is typed in hidden. The `demo` account gets **60 scans and 300 chat or voice messages a day**. Limits reset at midnight, Malaysia time.
+The password is typed in hidden. The `demo` account gets **100 scans and 300 chat or voice messages a day**. Limits reset at midnight, Malaysia time.
 
 ## Presets (works with no internet)
 

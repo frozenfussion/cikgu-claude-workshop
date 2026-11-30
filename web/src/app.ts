@@ -177,7 +177,7 @@ function renderResearch(){
   if(state.scanned){$("#research").innerHTML=`<ul class="queries" id="q">${s.queries.map((q:any)=>`<li>${ico("check","done-tick")}<span>${esc(q)}</span></li>`).join("")}</ul><div class="sources" id="src">${s.sources.map(srcHTML).join("")}</div>`;$("#researchHead").textContent=t("research_done",{n:s.sources.length})}
   else{$("#research").innerHTML=`<p class="research-empty">${esc(t("research_wait"))}</p>`;$("#researchHead").textContent=t("research")}
 }
-function updateUsage(){const max=account?.usage?.scanLimit;$('#usageNum').textContent=state.used+'/'+(max===null?'∞':max||60);$('#usageBar').style.width=max===null?'100%':Math.min(100,state.used/(max||60)*100)+'%';}
+function updateUsage(){const max=account?.usage?.scanLimit;$('#usageNum').textContent=state.used+'/'+(max===null?'∞':max||100);$('#usageBar').style.width=max===null?'100%':Math.min(100,state.used/(max||100)*100)+'%';}
 
 /* ======================= ACTIONS ======================= */
 function renderActions(animate=false){

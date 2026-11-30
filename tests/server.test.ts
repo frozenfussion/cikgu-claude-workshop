@@ -12,10 +12,10 @@ function database(){const db=openDatabase(':memory:');const hash=bcrypt.hashSync
 test('Malaysia day rolls over at UTC 16:00',()=>{
  assert.equal(malaysiaDay(new Date('2026-11-30T15:59:59Z')),'2026-11-30');assert.equal(malaysiaDay(new Date('2026-11-30T16:00:00Z')),'2026-12-01');
 });
-test('60 scan / 300 combined message caps are atomic, persistent and aziz is unlimited',()=>{
- const db=database();for(let i=0;i<60;i++){const day=consume(db,demo,'scans');completeScan(db,demo,day);}assert.throws(()=>consume(db,demo,'scans'),/Daily limit/);assert.equal(usage(db,demo).scans,60);
+test('100 scan / 300 combined message caps are atomic, persistent and aziz is unlimited',()=>{
+ const db=database();for(let i=0;i<100;i++){const day=consume(db,demo,'scans');completeScan(db,demo,day);}assert.throws(()=>consume(db,demo,'scans'),/Daily limit/);assert.equal(usage(db,demo).scans,100);
  for(let i=0;i<300;i++)consume(db,demo,'messages');assert.throws(()=>consume(db,demo,'messages'),/Daily limit/);assert.equal(usage(db,demo).messages,300);
- for(let i=0;i<350;i++)consume(db,aziz,'messages');for(let i=0;i<65;i++)consume(db,aziz,'scans');assert.equal(usage(db,aziz).scanLimit,null);assert.equal(usage(db,aziz).messageLimit,null);db.close();
+ for(let i=0;i<350;i++)consume(db,aziz,'messages');for(let i=0;i<105;i++)consume(db,aziz,'scans');assert.equal(usage(db,aziz).scanLimit,null);assert.equal(usage(db,aziz).messageLimit,null);db.close();
 });
 test('global service cap rolls back quota consumption; saved results remain free',()=>{
  const db=database();consume(db,aziz,'scans',1);assert.throws(()=>consume(db,aziz,'scans',1),/budget/);assert.equal(usage(db,aziz).scans,1);consume(db,demo,'scans',1,false);assert.equal(usage(db,demo).scans,1);db.close();
@@ -31,7 +31,7 @@ test('auth, CSRF, server scan quotas, private context, and logout invalidation',
  assert.equal((await app.inject({method:'POST',url:'/api/action/repair',cookies,payload:{scanId:id,language:'bm'}})).statusCode,200);
  const admin=await app.inject({method:'POST',url:'/api/login',payload:{username:'aziz',password:'test-password-123'}});
  assert.equal((await app.inject({method:'POST',url:'/api/research',cookies:{session:admin.cookies[0].value},payload:{scanId:id,language:'en'}})).statusCode,404);
- db.prepare('UPDATE usage SET scans=60 WHERE user_id=1').run();assert.equal((await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'bm'}})).statusCode,429);
+ db.prepare('UPDATE usage SET scans=100 WHERE user_id=1').run();assert.equal((await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'bm'}})).statusCode,429);
  assert.equal((await app.inject({method:'POST',url:'/api/action/learn',cookies,payload:{scanId:id,language:'en'}})).statusCode,200);
  assert.equal((await app.inject({method:'POST',url:'/api/signup',cookies,payload:{}})).statusCode,404);
  assert.equal((await app.inject({method:'POST',url:'/api/logout',cookies,payload:{}})).statusCode,200);assert.equal((await app.inject({url:'/api/me',cookies})).statusCode,401);
@@ -78,9 +78,9 @@ test('unrelated photos and failed scans refund quota; only equipment is saved an
   fail=true;assert.match((await request()).body,/event: error/);assert.equal(usage(db,demo).scans,0);
   fail=false;result=equipment;const accepted=await request();assert.match(accepted.body,/event: scan/);assert.doesNotMatch(accepted.body,/event: not_equipment/);
   assert.equal(usage(db,demo).scans,1);assert.equal((db.prepare('SELECT COUNT(*) AS n FROM scans').get() as {n:number}).n,1);
-  db.prepare('UPDATE usage SET scans=59 WHERE user_id=?').run(demo.id);
-  result={...equipment,is_equipment:false,not_equipment_reason:'An apple.',parts:[]};assert.match((await request()).body,/event: not_equipment/);assert.equal(usage(db,demo).scans,59);
-  result=equipment;assert.match((await request()).body,/event: scan/);assert.equal(usage(db,demo).scans,60);assert.equal((await request()).statusCode,429);
+  db.prepare('UPDATE usage SET scans=99 WHERE user_id=?').run(demo.id);
+  result={...equipment,is_equipment:false,not_equipment_reason:'An apple.',parts:[]};assert.match((await request()).body,/event: not_equipment/);assert.equal(usage(db,demo).scans,99);
+  result=equipment;assert.match((await request()).body,/event: scan/);assert.equal(usage(db,demo).scans,100);assert.equal((await request()).statusCode,429);
  }finally{await app.close();db.close();}
 });
 

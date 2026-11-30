@@ -3,13 +3,13 @@ export class HttpError extends Error { constructor(public statusCode: number, me
 export function malaysiaDay(date = new Date()) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year:'numeric',month:'2-digit',day:'2-digit' }).format(date); }
 export function usage(db: DB, user: User) {
   const row = db.prepare('SELECT scans,messages,refunded_scans,pending_scan_refunds FROM usage WHERE user_id=? AND day=?').get(user.id, malaysiaDay()) as {scans:number;messages:number;refunded_scans:number;pending_scan_refunds:number} | undefined;
-  return { refundedScans:row?.refunded_scans||0,refundLimit:user.username==='aziz'?null:20,pendingScanRefunds:row?.pending_scan_refunds||0, scans: row?.scans || 0, messages: row?.messages || 0, scanLimit: user.username === 'aziz' ? null : 60, messageLimit: user.username === 'aziz' ? null : 300, resetsAt: '00:00 Asia/Kuala_Lumpur' };
+  return { refundedScans:row?.refunded_scans||0,refundLimit:user.username==='aziz'?null:20,pendingScanRefunds:row?.pending_scan_refunds||0, scans: row?.scans || 0, messages: row?.messages || 0, scanLimit: user.username === 'aziz' ? null : 100, messageLimit: user.username === 'aziz' ? null : 300, resetsAt: '00:00 Asia/Kuala_Lumpur' };
 }
 export function consume(db: DB, user: User, kind: 'scans'|'messages'|'context', globalLimit = 0, paid = true) {
   return db.transaction(() => {
     const day = malaysiaDay(); const counts = usage(db, user);
     // Quotas are specific to scans and combined chat/voice messages.
-    if (user.username !== 'aziz' && (kind === 'scans' && counts.scans >= 60 || kind === 'messages' && counts.messages >= 300)) throw new HttpError(429, 'Had harian dicapai / Daily limit reached. Resets at midnight Malaysia time.');
+    if (user.username !== 'aziz' && (kind === 'scans' && counts.scans >= 100 || kind === 'messages' && counts.messages >= 300)) throw new HttpError(429, 'Had harian dicapai / Daily limit reached. Resets at midnight Malaysia time.');
     if(paid && kind==='scans' && user.username!=='aziz'){
       if(counts.refundedScans>=20)throw new HttpError(429,'Had 20 gambar bukan peralatan atau imbasan gagal hari ini telah dicapai. Cuba lagi selepas tengah malam waktu Malaysia atau gunakan contoh tersimpan. / Today’s limit of 20 non-equipment or unsuccessful scans has been reached. Try again after midnight Malaysia time or use a saved example.');
       // Reserve possible refunds before calling AI so concurrent failures cannot exceed 20.

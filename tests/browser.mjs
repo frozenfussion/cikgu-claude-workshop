@@ -29,9 +29,9 @@ try {
  await page.goto(base);await page.locator('#login').waitFor();await page.screenshot({path:'logs/login-desktop.png',fullPage:true});
  await page.locator('#u').fill('demo');await page.locator('#p').fill('wrong');await page.locator('#loginForm button[type=submit]').click();await page.locator('#loginError:not([hidden])').waitFor();
  await page.locator('#p').fill('browser-test-password');await page.locator('#loginForm button[type=submit]').click();await page.locator('#app:not([hidden])').waitFor();
- assert.equal(await page.locator('#skipLogin').count(),0);assert.equal(await page.locator('#usageNum').textContent(),'0/60');
+ assert.equal(await page.locator('#skipLogin').count(),0);assert.equal(await page.locator('#usageNum').textContent(),'0/100');
  assert.equal(await page.locator('[data-sample=pi]').textContent(),S.pi.chip);assert.equal(await page.locator('[data-sample=gpu]').textContent(),S.gpu.chip);
- await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor({timeout:30000});assert.equal(await page.locator('.lbl').count(),preset('pi','bm').scan.parts.length);assert.equal(await page.locator('#usageNum').textContent(),'1/60');await page.screenshot({path:'logs/scan-desktop.png',fullPage:true});
+ await page.locator('#scanBtn').click();await page.locator('.act:not([disabled])').first().waitFor({timeout:30000});assert.equal(await page.locator('.lbl').count(),preset('pi','bm').scan.parts.length);assert.equal(await page.locator('#usageNum').textContent(),'1/100');await page.screenshot({path:'logs/scan-desktop.png',fullPage:true});
  await page.locator('[data-action=learn]').click();await page.locator('.seg').waitFor();for(const level of [1,2,0])await page.locator(`[data-act=lvl][data-v="${level}"]`).click();
  await page.locator('[data-action=diagnose]').click();await page.locator('[data-act=d1]').first().click();await page.locator('[data-act=d2]').nth(1).click();await page.locator('.cause').first().waitFor();
  await page.locator('[data-action=repair]').click();await page.locator('[data-act=step]').first().click();assert.equal(await page.locator('[data-act=step].done').count(),1);await page.screenshot({path:'logs/repair-desktop.png',fullPage:true});
@@ -40,7 +40,7 @@ try {
  await page.locator('#chatIn').fill('How does this work?');await page.locator('#composer button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#chatlog').textContent.includes('Test answer about How does this work?'));await page.screenshot({path:'logs/tanya-desktop.png',fullPage:true});
  console.log('PASS: panels, drawer and chat; checking microphone');
  // Real browser MediaRecorder, with transcription response isolated from paid services.
- await page.route('**/api/transcribe',route=>route.fulfill({json:{text:'Apa fungsi GPIO?',usage:{scans:1,messages:2,scanLimit:60,messageLimit:300}}}));
+ await page.route('**/api/transcribe',route=>route.fulfill({json:{text:'Apa fungsi GPIO?',usage:{scans:1,messages:2,scanLimit:100,messageLimit:300}}}));
  await page.locator('[data-act=mic]').click();await page.locator('.wave').waitFor();await page.waitForTimeout(400);await page.locator('[data-act=mic]').click();await page.waitForFunction(()=>document.querySelector('#chatIn')?.value==='Apa fungsi GPIO?');
  // The camera opens on the first click and captures on the second.
  await page.locator('#snapBtn').click();await page.locator('#img video').waitFor();await page.waitForFunction(()=>document.querySelector('video')?.videoWidth>0);await page.locator('#snapBtn').click();await page.locator('#img img').waitFor();

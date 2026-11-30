@@ -15,5 +15,5 @@ try {
   const exists=db.prepare('SELECT id FROM users WHERE username=?').get(username);
   if(exists&&!process.argv.includes('--reset'))throw new Error('Account exists; use --reset to rotate its password');
   db.transaction(()=>{db.prepare('INSERT INTO users(username,password_hash) VALUES (?,?) ON CONFLICT(username) DO UPDATE SET password_hash=excluded.password_hash').run(username,hash);if(exists)db.prepare('DELETE FROM sessions WHERE user_id=(SELECT id FROM users WHERE username=?)').run(username);})();
-  db.close();console.log(`Account ${username} ${exists?'updated':'created'}. ${username==='aziz'?'Unlimited.':'60 scans and 300 chat/voice messages per Malaysia day.'}`);
+  db.close();console.log(`Account ${username} ${exists?'updated':'created'}. ${username==='aziz'?'Unlimited.':'100 scans and 300 chat/voice messages per Malaysia day.'}`);
 } catch(error) { console.error((error as Error).message);process.exitCode=1; }

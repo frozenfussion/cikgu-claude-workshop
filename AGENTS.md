@@ -1,7 +1,7 @@
 # Cikgu Claude build rules
 
 - Follow docs/build-spec.md, docs/tech-stack.md and docs/mockup.html. User decisions override draft decisions in those documents.
-- Exactly two accounts: demo (60 scans and 300 combined chat/voice messages per Malaysia day) and aziz (unlimited). No sign-up.
+- Exactly two accounts: demo (100 scans and 300 combined chat/voice messages per Malaysia day) and aziz (unlimited). No sign-up.
 - Faysal supplies passwords through scripts/add-user.ts. Never generate passwords, save plaintext passwords, or print secrets.
 - Load API keys on the server from /etc/cikgu/env. Use claude-opus-5-5 and gpt-transcribe.
 - Do not create or edit README.md or LICENSE.

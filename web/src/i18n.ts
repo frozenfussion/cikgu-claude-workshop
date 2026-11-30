@@ -5,7 +5,7 @@ export const U:Record<string,{en:string;bm:string}> = {
   username:{en:"Username",bm:"Nama pengguna"},
   password:{en:"Password",bm:"Kata laluan"},
   signin:{en:"Sign in",bm:"Masuk"},
-  limit_note:{en:"Demo: 60 scans · 300 chat/voice messages daily.",bm:"Demo: 60 imbasan · 300 mesej chat/suara sehari."},
+  limit_note:{en:"Demo: 100 scans · 300 chat/voice messages daily.",bm:"Demo: 100 imbasan · 300 mesej chat/suara sehari."},
   mode:{en:"Mode",bm:"Mod"},
   circuit:{en:"Circuit",bm:"Litar"},
   car:{en:"Car",bm:"Kereta"},
