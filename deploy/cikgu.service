@@ -1,0 +1,27 @@
+[Unit]
+Description=Cikgu Claude
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cikgu
+Group=cikgu
+WorkingDirectory=/opt/cikgu-claude
+Environment=NODE_ENV=production
+Environment=COOKIE_SECURE=true
+Environment=DATABASE_PATH=/var/lib/cikgu/cikgu.sqlite
+EnvironmentFile=/etc/cikgu/env
+ExecStart=/usr/bin/node --import tsx server/index.ts
+Restart=on-failure
+RestartSec=5
+StateDirectory=cikgu
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cikgu
+
+[Install]
+WantedBy=multi-user.target

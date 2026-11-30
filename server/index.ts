@@ -2,9 +2,8 @@ import Fastify, { type FastifyReply } from 'fastify';
 import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
-import staticFiles from '@fastify/static';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
@@ -114,7 +113,11 @@ export async function buildApp(options:{db?:DB;ai?:AI;staticRoot?:string}={}) {
   app.get('/api/presets/:id',async(req)=>{requireUser(db,req);const id=(req.params as any).id;const saved=preset(id,'en');if(!saved)throw new HttpError(404,'Preset not found');return {id,...saved};});
   app.get('/api/presets/:id/photo',async(req,reply)=>{requireUser(db,req);const id=z.enum(presetIds).parse((req.params as any).id);const folder=id==='pi'?'rpi5-ai-hat':id==='gpu'?'quadro-gv100':'engine';try{return reply.type('image/jpeg').send(readFileSync(resolve('presets',folder,'photo.jpg')));}catch{throw new HttpError(404,'Photo not supplied');}});
   app.get('/api/health',async()=>({ok:true}));
-  await app.register(staticFiles,{root:options.staticRoot||resolve('dist'),wildcard:false});
+  // Register literal public build paths only; never translate arbitrary request paths into filesystem paths.
+  const root=options.staticRoot||resolve('dist');
+  const mime:Record<string,string>={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',json:'application/json',jpg:'image/jpeg'};
+  function files(folder:string,prefix='') {for(const entry of readdirSync(folder)){const path=resolve(folder,entry),url=prefix+'/'+entry;if(statSync(path).isDirectory())files(path,url);else app.get(url,async(_,reply)=>reply.type(mime[entry.split('.').pop()!]||'application/octet-stream').send(readFileSync(path)));}}
+  if(existsSync(root)){files(root);app.get('/',async(_,reply)=>reply.type('text/html; charset=utf-8').send(readFileSync(resolve(root,'index.html'))));}
   app.addHook('onClose',async()=>{if(!options.db)db.close();});
   return app;
 }

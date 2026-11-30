@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import bcrypt from 'bcryptjs';
+import { openDatabase } from '../server/db.js';
+import { consume,malaysiaDay,usage } from '../server/limits.js';
+import { buildApp } from '../server/index.js';
+import type { AI } from '../server/claude.js';
+const demo={id:1,username:'demo',language:'bm'} as const,aziz={id:2,username:'aziz',language:'en'} as const;
+function database(){const db=openDatabase(':memory:');const hash=bcrypt.hashSync('test-password-123',4);db.prepare('INSERT INTO users(id,username,password_hash) VALUES (1,?,?),(2,?,?)').run('demo',hash,'aziz',hash);return db;}
+test('Malaysia day rolls over at UTC 16:00',()=>{
+ assert.equal(malaysiaDay(new Date('2026-11-30T15:59:59Z')),'2026-11-30');assert.equal(malaysiaDay(new Date('2026-11-30T16:00:00Z')),'2026-12-01');
+});
+test('60 scan / 300 combined message caps are atomic, persistent and aziz is unlimited',()=>{
+ const db=database();for(let i=0;i<60;i++)consume(db,demo,'scans');assert.throws(()=>consume(db,demo,'scans'),/Daily limit/);assert.equal(usage(db,demo).scans,60);
+ for(let i=0;i<300;i++)consume(db,demo,'messages');assert.throws(()=>consume(db,demo,'messages'),/Daily limit/);assert.equal(usage(db,demo).messages,300);
+ for(let i=0;i<350;i++)consume(db,aziz,'messages');for(let i=0;i<65;i++)consume(db,aziz,'scans');assert.equal(usage(db,aziz).scanLimit,null);assert.equal(usage(db,aziz).messageLimit,null);db.close();
+});
+test('global service cap rolls back quota consumption; saved results remain free',()=>{
+ const db=database();consume(db,aziz,'scans',1);assert.throws(()=>consume(db,aziz,'scans',1),/budget/);assert.equal(usage(db,aziz).scans,1);consume(db,demo,'scans',1,false);assert.equal(usage(db,demo).scans,1);db.close();
+});
+test('auth, CSRF, server scan quotas, private context, and logout invalidation',async()=>{
+ const db=database(),app=await buildApp({db});
+ assert.equal((await app.inject('/api/me')).statusCode,401);
+ assert.equal((await app.inject({method:'POST',url:'/api/login',payload:{username:'outsider',password:'test-password-123'}})).statusCode,401);
+ assert.equal((await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'wrong'}})).statusCode,401);
+ const login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}});assert.equal(login.statusCode,200);const cookie=login.cookies[0];assert.equal(cookie.httpOnly,true);assert.equal(cookie.secure,true);assert.equal(cookie.sameSite,'Strict');const cookies={session:cookie.value};
+ assert.equal((await app.inject({method:'POST',url:'/api/scan',cookies,headers:{origin:'https://evil.example'},payload:{preset:'pi',mode:'circuit',language:'en'}})).statusCode,403);
+ const scan=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'en'}});assert.equal(scan.statusCode,200);assert.match(scan.body,/event: scan/);const id=scan.body.match(/"scanId":"([^"]+)"/)![1];
+ assert.equal((await app.inject({method:'POST',url:'/api/action/repair',cookies,payload:{scanId:id,language:'bm'}})).statusCode,200);
+ const admin=await app.inject({method:'POST',url:'/api/login',payload:{username:'aziz',password:'test-password-123'}});
+ assert.equal((await app.inject({method:'POST',url:'/api/research',cookies:{session:admin.cookies[0].value},payload:{scanId:id,language:'en'}})).statusCode,404);
+ db.prepare('UPDATE usage SET scans=60 WHERE user_id=1').run();assert.equal((await app.inject({method:'POST',url:'/api/scan',cookies,payload:{preset:'pi',mode:'circuit',language:'bm'}})).statusCode,429);
+ assert.equal((await app.inject({method:'POST',url:'/api/signup',cookies,payload:{}})).statusCode,404);
+ assert.equal((await app.inject({method:'POST',url:'/api/logout',cookies,payload:{}})).statusCode,200);assert.equal((await app.inject({url:'/api/me',cookies})).statusCode,401);
+ await app.close();db.close();
+});
+test('live scan, research, panel and chat stream through provider; error responses redact upstream secrets',async()=>{
+ const db=database();const scan={mode:'circuit',object_name:'Test board',model_guess:'Uncertain',confidence:'low',summary:'A visible board.',parts:[{id:1,name:'Chip',short_role:'Processor',point:{x:.5,y:.5},label_side:'l'}],search_queries:['board documentation']} as const;
+ const fake={scan:async(_image,_mode,_lang,emit)=>{emit('text',{text:'partial JSON'});return scan;},research:async(_ctx,emit)=>{emit('search',{query:'board documentation'});emit('source',{site:'example.com',title:'Source',url:'https://example.com/board'});return {sources:[]};},panel:async()=>({title:{en:'Repair',bm:'Baiki'}}),chat:async(_ctx,message,_history,emit)=>{if(message==='fail')throw new Error('secret-upstream-key');emit('text',{text:'Answer'});return 'Answer';}} as unknown as AI;
+ const app=await buildApp({db,ai:fake}),login=await app.inject({method:'POST',url:'/api/login',payload:{username:'demo',password:'test-password-123'}}),cookies={session:login.cookies[0].value};
+ const response=await app.inject({method:'POST',url:'/api/scan',cookies,payload:{image:'data:image/jpeg;base64,YWJj',mode:'circuit',language:'en'}});assert.match(response.body,/Test board/);const scanId=response.body.match(/"scanId":"([^"]+)"/)![1];
+ for(const route of ['research','action/learn']){const res=await app.inject({method:'POST',url:'/api/'+route,cookies,payload:{scanId,language:'en'}});assert.match(res.body,/event: result/);}
+ const chat=await app.inject({method:'POST',url:'/api/chat',cookies,payload:{scanId,language:'en',message:'Hello'}});assert.match(chat.body,/Answer/);
+ const failed=await app.inject({method:'POST',url:'/api/chat',cookies,payload:{scanId,language:'en',message:'fail'}});assert.match(failed.body,/event: error/);assert.doesNotMatch(failed.body,/secret-upstream-key/);
+ await app.close();db.close();
+});

@@ -8,8 +8,8 @@ export function usage(db: DB, user: User) {
 export function consume(db: DB, user: User, kind: 'scans'|'messages'|'context', globalLimit = 0, paid = true) {
   db.transaction(() => {
     const day = malaysiaDay(); const counts = usage(db, user);
-    // Follow-up AI calls also stop once that account exhausts its daily allowance.
-    if (user.username !== 'aziz' && ((kind === 'scans' || kind === 'context') && counts.scans >= 60 || kind === 'messages' && counts.messages >= 300)) throw new HttpError(429, 'Had harian dicapai / Daily limit reached. Resets at midnight Malaysia time.');
+    // Quotas are specific to scans and combined chat/voice messages.
+    if (user.username !== 'aziz' && (kind === 'scans' && counts.scans >= 60 || kind === 'messages' && counts.messages >= 300)) throw new HttpError(429, 'Had harian dicapai / Daily limit reached. Resets at midnight Malaysia time.');
     if (paid && globalLimit > 0) {
       db.prepare('INSERT OR IGNORE INTO global_usage(day) VALUES (?)').run(day);
       const updated = db.prepare('UPDATE global_usage SET calls=calls+1 WHERE day=? AND calls<?').run(day,globalLimit);

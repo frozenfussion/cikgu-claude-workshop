@@ -1,4 +1,7 @@
 import { S } from "./presets.js";
+import { api, events, ApiError } from "./api.ts";
+import { camera, capture, upload, stopCamera } from "./camera.ts";
+import { record, stopVoice } from "./voice.ts";
 
 /* ======================= UI TEXT (BM / EN) ======================= */
 const U = {
@@ -9,7 +12,7 @@ const U = {
   password:{en:"Password",bm:"Kata laluan"},
   signin:{en:"Sign in",bm:"Masuk"},
   skip:{en:"Skip login",bm:"Langkau log masuk"},
-  limit_note:{en:"Each account gets 20 scans a day.",bm:"Setiap akaun mendapat 20 imbasan sehari."},
+  limit_note:{en:"Demo: 60 scans · 300 chat/voice messages daily.",bm:"Demo: 60 imbasan · 300 mesej/sehari."},
   mock_login:{en:"Mockup: any password works.",bm:"Mockup: sebarang kata laluan diterima."},
   mode:{en:"Mode",bm:"Mod"},
   circuit:{en:"Circuit",bm:"Litar"},
@@ -25,7 +28,7 @@ const U = {
   scan:{en:"Scan",bm:"Imbas"},
   rescan:{en:"Scan again",bm:"Imbas semula"},
   sample_badge:{en:"SAMPLE PHOTO",bm:"GAMBAR CONTOH"},
-  samples_note:{en:"Mockup uses sample photos. The real app uses your laptop or phone camera.",bm:"Mockup menggunakan gambar contoh. Aplikasi sebenar menggunakan kamera komputer riba atau telefon anda."},
+  samples_note:{en:"Choose a saved example, capture a photo, or upload your own.",bm:"Pilih contoh tersimpan, ambil foto, atau muat naik gambar anda."},
   status_ready:{en:"READY TO SCAN",bm:"SEDIA DIIMBAS"},
   status_scanning:{en:"SCANNING IMAGE",bm:"MENGIMBAS IMEJ"},
   status_finding:{en:"IDENTIFYING PARTS",bm:"MENGENAL PASTI KOMPONEN"},
@@ -100,7 +103,8 @@ const ICO={close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12l5 5 9-
 const ico=(k,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24">${ICO[k]||k}</svg>`;
 
 /* ======================= STATE & HELPERS ======================= */
-const state={lang:"bm",mode:"circuit",sample:"pi",scanned:false,scanning:false,action:null,part:null,used:3,lvl:0,diag:null,quiz:{},steps:new Set(),chat:[],listening:false};
+let account=null, scanId=null, photo=null, offline=false, chatBusy=false;
+const state={lang:"bm",mode:"circuit",sample:"pi",scanned:false,scanning:false,action:null,part:null,used:0,lvl:0,diag:null,quiz:{},steps:new Set(),chat:[],listening:false};
 try{const l=localStorage.getItem("cc-lang");if(l==="en"||l==="bm")state.lang=l}catch(e){}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,40):ms));
@@ -123,7 +127,7 @@ function renderStatic(){
   $("#moreModes").title=t("more_tip");
 }
 function setLang(l){
-  state.lang=l;try{localStorage.setItem("cc-lang",l)}catch(e){}
+  state.lang=l;if(account&&!offline)api("/language",{language:l}).catch(()=>{});try{localStorage.setItem("cc-lang",l)}catch(e){}
   renderStatic();renderSamples();setStatus();renderLabelsText();renderLegend();
   if(!state.scanning){renderSummary(true);renderResearch(true)}
   renderActions();renderPanel(false);if(state.part!=null)renderDrawer();
@@ -138,7 +142,7 @@ function setStatus(){
   s.textContent=state.scanning?(state.phase==="find"?t("status_finding"):t("status_scanning")):state.scanned?t("status_done",{n}):t("status_ready");
 }
 function setSample(id){
-  scanSeq++;state.sample=id;state.scanned=false;state.scanning=false;state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];state.listening=false;
+  stopVoice();stopCamera();photo=null;scanId=null;offline=false;scanSeq++;state.sample=id;state.scanned=false;state.scanning=false;state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];state.listening=false;
   closePart();
   $("#img").innerHTML=cur().svg();$("#ov").innerHTML="";$("#ov").classList.remove("dim");$("#labels").innerHTML="";$("#legend").innerHTML="";
   $("#stage").classList.remove("scanning");$("#tapHint").classList.remove("on");
@@ -175,19 +179,34 @@ function renderLegend(){
 
 /* ======================= SCAN SEQUENCE ======================= */
 async function runScan(){
-  if(state.used>=20){state.used=2;toast(t("toast_limit"))}
-  const id=++scanSeq;const s=cur();
+  if(state.scanning)return;
+  const id=++scanSeq;let s=cur();
   closePart();state.scanned=false;state.scanning=true;state.phase="scan";state.action=null;state.diag=null;state.quiz={};state.steps=new Set();state.chat=[];
   $("#ov").innerHTML="";$("#labels").innerHTML="";$("#legend").innerHTML="";$("#panel").hidden=true;$("#tapHint").classList.remove("on");
   $("#scanBtn").classList.remove("pulse");$("#scanBtn").disabled=true;
   const st=$("#stage");st.classList.remove("scanning");void st.offsetWidth;st.classList.add("scanning");
   setStatus();renderSummary(true);renderResearch(true);renderActions();
-  await sleep(1750);if(id!==scanSeq)return;
+  try {
+    let result=null;
+    await events('/scan',{...(photo?{image:photo}:{preset:state.sample}),mode:state.mode,language:state.lang},(event,data)=>{
+      if(event==='scan')result=data;
+    });
+    if(id!==scanSeq)return;
+    if(!result)throw new Error('No scan result');
+    scanId=result.scanId;offline=false;setUsage(result.usage);
+    if(photo){ S.live=fromScan(result.scan);s=S.live;state.sample='live'; }
+    savedBadge(result.saved);
+  } catch(error) {
+    if(id!==scanSeq)return;
+    if(!photo && !(error instanceof ApiError)) { offline=true;scanId=null;savedBadge(true);toast(state.lang==='bm'?'Luar talian · hasil tersimpan':'Offline · saved result'); }
+    else {state.scanning=false;st.classList.remove('scanning');$('#scanBtn').disabled=false;renderActions();setStatus();handleError(error);return;}
+  }
+  await sleep(250);if(id!==scanSeq)return;
   state.phase="find";setStatus();
   for(let i=0;i<s.parts.length;i++){drawPart(i,true);await sleep(300);if(id!==scanSeq)return}
   st.classList.remove("scanning");
   await sleep(500);if(id!==scanSeq)return;
-  state.scanning=false;state.scanned=true;state.used++;updateUsage();setStatus();renderStatic();renderLegend();
+  state.scanning=false;state.scanned=true;updateUsage();setStatus();renderStatic();renderLegend();
   $("#tapHint").classList.add("on");
   /* summary types out */
   const el=$("#summary");el.classList.remove("wait");el.classList.add("caret");el.textContent="";
@@ -198,13 +217,21 @@ async function runScan(){
   const r=$("#research");
   r.innerHTML=`<ul class="queries" id="q"></ul><div class="sources" id="src"></div>`;
   $("#researchHead").textContent=t("research");
-  for(const q of s.queries){if(id!==scanSeq)return;const li=document.createElement("li");li.innerHTML=`<span class="spin"></span><span>${esc(q)}</span>`;$("#q").append(li);await sleep(700);li.firstElementChild.outerHTML=ico("check","done-tick")}
-  for(const src of s.sources){if(id!==scanSeq)return;$("#src").insertAdjacentHTML("beforeend",srcHTML(src));await sleep(220)}
-  $("#researchHead").textContent=t("research_done",{n:s.sources.length});
+  try {
+    if(offline){for(const query of s.queries)addSearch(query);for(const source of s.sources)addSource({site:source[0],title:source[1],url:source[2]||'https://'+source[0]});}
+    else await events('/research',{scanId,language:state.lang},(event,data)=>{
+      if(id!==scanSeq)return;
+      if(event==='search')addSearch(data.query);
+      if(event==='source')addSource(data);
+      if(event==='result')state.research=data;
+    });
+  }catch(error){if(id===scanSeq)toast(error.message);}
+  if(id!==scanSeq)return;
+  $('#researchHead').textContent=t('research_done',{n:s.sources.length});
   await sleep(250);if(id!==scanSeq)return;
   renderActions(true);$("#scanBtn").disabled=false;
 }
-function srcHTML([d,tt]){return `<div class="src"><span class="fav">${esc(d[0].toUpperCase())}</span><span style="min-width:0"><span class="dm">${esc(d)}</span><span class="tt">${esc(tt)}</span></span></div>`}
+function srcHTML([d,tt,url]){return `<a class="src" href="${esc(safeURL(url||"https://"+d))}" target="_blank" rel="noopener noreferrer"><span class="fav">${esc(d[0].toUpperCase())}</span><span style="min-width:0"><span class="dm">${esc(d)}</span><span class="tt">${esc(tt)}</span></span></a>`}
 function renderSummary(){
   const el=$("#summary");el.classList.remove("caret");
   if(state.scanned){el.classList.remove("wait");el.textContent=L(cur().summary)}else{el.classList.add("wait");el.textContent=t("summary_wait")}
@@ -214,7 +241,7 @@ function renderResearch(){
   if(state.scanned){$("#research").innerHTML=`<ul class="queries">${s.queries.map(q=>`<li>${ico("check","done-tick")}<span>${esc(q)}</span></li>`).join("")}</ul><div class="sources">${s.sources.map(srcHTML).join("")}</div>`;$("#researchHead").textContent=t("research_done",{n:s.sources.length})}
   else{$("#research").innerHTML=`<p class="research-empty">${esc(t("research_wait"))}</p>`;$("#researchHead").textContent=t("research")}
 }
-function updateUsage(){$("#usageNum").textContent=state.used+"/20";$("#usageBar").style.width=(state.used/20*100)+"%"}
+function updateUsage(){const max=account?.usage?.scanLimit;$('#usageNum').textContent=state.used+'/'+(max===null?'∞':max||60);$('#usageBar').style.width=max===null?'100%':Math.min(100,state.used/(max||60)*100)+'%';}
 
 /* ======================= ACTIONS ======================= */
 function renderActions(animate){
@@ -222,8 +249,14 @@ function renderActions(animate){
   $("#actions").innerHTML=ACTIONS.map(([k,path],i)=>`<button class="act ${k==="tanya"?"tanya":""} ${animate?"ready":""}" style="${animate?`animation-delay:${i*80}ms`:""}" data-action="${k}" ${on?"":"disabled"} aria-pressed="${state.action===k}">
     <span class="ic"><svg class="ico" viewBox="0 0 24 24">${path}</svg></span><span style="min-width:0"><b>${esc(t(k))}</b><small>${esc(t(k+"_sub"))}</small></span></button>`).join("");
 }
-function openAction(k,opts={}){
+async function openAction(k,opts={}){
   if(!state.scanned)return;
+  if(k!=='tanya'&&!offline){
+    const seq=scanSeq;$('#panel').hidden=false;$('#panel').innerHTML=head(k)+`<p class="prose">${esc(t('thinking'))}</p>`;
+    try {await events('/action/'+k,{scanId,language:state.lang},(event,data)=>{if(event==='result'&&seq===scanSeq){cur()[k==='diagnose'?'diag':k]=data.content;}});}
+    catch(error){handleError(error);$('#panel').hidden=true;return;}
+    if(seq!==scanSeq)return;
+  }
   if(state.action!==k){state.action=k;if(k==="diagnose")state.diag={a1:null,a2:null,done:false};}
   if(k==="tanya"&&!state.chat.length)state.chat=[{who:"bot",text:{en:t2("chat_hello","en"),bm:t2("chat_hello","bm")}}];
   renderActions();renderPanel(true);
@@ -262,7 +295,8 @@ function renderPanel(scroll){
       <div class="callout warn">${ico("warn")}<span><b>${esc(t("safety"))}</b> ${esc(L(R.safety))}</span></div>
       <div class="sub">${esc(t("tools"))}</div><div class="keys">${L(R.tools).map(x=>`<span class="key">${esc(x)}</span>`).join("")}</div>
       <div class="sub">${esc(t("steps_done",{a:dn,b:n}))}</div><div class="progress"><i style="width:${dn/n*100}%"></i></div>
-      <ol class="steps">${st.map((x,i)=>`<li><button data-act="step" data-v="${i}" class="${state.steps.has(i)?"done":""}"><span class="box">${state.steps.has(i)?"✓":i+1}</span><span class="txt">${x}</span></button></li>`).join("")}</ol>`;
+      <ol class="steps">${st.map((x,i)=>`<li><button data-act="step" data-v="${i}" class="${state.steps.has(i)?"done":""}"><span class="box">${state.steps.has(i)?"✓":i+1}</span><span class="txt">${safeMarkup(x)}</span></button></li>`).join("")}</ol>`;
+    if(R.tests)h+=`<div class="sub">${state.lang==="bm"?"Ujian pengesahan":"Verification tests"}</div><ol class="obj">${L(R.tests).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
   }
   if(k==="lesson"){
     const Ls=s.lesson;
@@ -271,7 +305,7 @@ function renderPanel(scroll){
       <div class="sub">${esc(t("flow"))}</div><div class="flow">${Ls.flow.map(([m,x])=>`<div><time>${m} ${esc(t("min"))}</time><span>${esc(L(x))}</span></div>`).join("")}</div>
       <div class="sub">${esc(t("quiz"))}</div><div class="quiz">${Ls.quiz.map((q,qi)=>{const a=state.quiz[qi];
         return `<div class="q"><p>${qi+1}. ${esc(L(q.q))}</p><div class="qo">${L(q.o).map((o,oi)=>{let c="";if(a!=null){if(oi===q.a)c="right";else if(oi===a)c="wrong"}return `<button data-act="quiz" data-q="${qi}" data-v="${oi}" class="${c}">${esc(o)}</button>`}).join("")}</div>${a!=null?`<div class="fb">${esc(a===q.a?t("correct"):t("wrong"))}</div>`:""}</div>`}).join("")}</div>
-      <div class="panel-foot"><button class="btn" data-act="export">${ico("slides")}${esc(t("export"))}</button><button class="btn" data-act="export">${ico("plus")}${esc(t("new_quiz"))}</button></div>`;
+      <div class="panel-foot"><button class="btn" data-act="export">${ico("slides")}${esc(t("export"))}</button><button class="btn" data-act="moreQuiz">${ico("plus")}${esc(t("new_quiz"))}</button></div>`;
   }
   if(k==="tanya"){
     h+=`<div class="chatlog" id="chatlog">${state.chat.map(m=>m.who==="bot"?bot(m.typing?null:L(m.text)):me(L(m.text))).join("")}</div>
@@ -289,26 +323,43 @@ const bot=txt=>`<div class="bub bot"><span class="who">Cikgu Claude</span>${txt=
 const me=txt=>`<div class="bub me">${esc(txt)}</div>`;
 
 /* chat */
-async function sendChat(q,a){
-  state.chat.push({who:"me",text:q});state.chat.push({who:"bot",text:a,typing:true});renderPanel(false);
-  const id=scanSeq;await sleep(1100);if(id!==scanSeq||state.action!=="tanya")return;
-  const m=state.chat[state.chat.length-1];m.typing=false;renderPanel(false);
-  const bts=document.querySelectorAll("#chatlog .bt");const el=bts[bts.length-1];if(!el||reduce)return;
-  const full=L(a);for(let k=0;k<full.length;k+=3){if(id!==scanSeq||!el.isConnected)return;el.textContent=full.slice(0,k+3);const log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;await sleep(12)}
-  el.textContent=full;
+async function sendChat(q){
+  if(chatBusy)return;
+  const question=L(q),seq=scanSeq,history=state.chat.filter(m=>!m.typing).slice(-18).map(m=>({role:m.who==='me'?'user':'assistant',content:L(m.text)}));
+  chatBusy=true;state.chat.push({who:'me',text:question});const answer={who:'bot',text:'',typing:true};state.chat.push(answer);renderPanel(false);
+  try{
+    if(offline){answer.text=state.lang==='bm'?'Luar talian. Jawapan contoh tersimpan: ':'Offline. Saved example answer: ';answer.text+=L(cur().tanya.a);answer.typing=false;}
+    else await events('/chat',{scanId,language:state.lang,message:question,history,research:state.research},(event,data)=>{
+      if(seq!==scanSeq)return;
+      if(event==='text'){answer.text+=data.text;answer.typing=false;}
+      if(event==='result'){answer.text=data.text;answer.typing=false;}
+      if(event==='usage')setUsage(data);
+      renderPanel(false);
+    });
+  }catch(error){if(seq===scanSeq){answer.text=error.message;answer.typing=false;handleError(error);}}
+  finally{chatBusy=false;if(seq===scanSeq)renderPanel(false);}
 }
 async function micFlow(){
-  if(state.listening)return;state.listening=true;renderPanel(false);
-  const id=scanSeq;await sleep(2400);if(id!==scanSeq||state.action!=="tanya")return;
-  state.listening=false;renderPanel(false);
-  const inp=$("#chatIn");const s=cur();const q=L(s.tanya.q);
-  for(let k=0;k<=q.length;k++){if(id!==scanSeq||!inp.isConnected)return;inp.value=q.slice(0,k);await sleep(22)}
-  await sleep(450);if(id!==scanSeq||!inp.isConnected)return;
-  sendChat(s.tanya.q,s.tanya.a);
+  if(state.listening){stopVoice();return;}
+  if(chatBusy)return;
+  try{
+    await record(async audio=>{
+      state.listening=false;renderPanel(false);
+      try{const form=new FormData();form.append('audio',audio,'voice.'+(audio.type.includes('mp4')?'mp4':'webm'));const result=await api('/transcribe',form);setUsage(result.usage);const input=$('#chatIn');if(input){input.value=result.text;input.focus();}}
+      catch(error){handleError(error);}
+    },error=>{state.listening=false;renderPanel(false);handleError(error);});
+    state.listening=true;renderPanel(false);
+  }catch(error){state.listening=false;renderPanel(false);handleError(error);}
 }
 
 /* ======================= PART DRAWER ======================= */
-function openPart(i){
+async function openPart(i){
+  if(!offline&&state.sample==='live'){
+    const seq=scanSeq;
+    try{await events('/part',{scanId,language:state.lang,partId:cur().parts[i].id},(event,data)=>{if(event==='result'&&seq===scanSeq)Object.assign(cur().parts[i],data.content);});}
+    catch(error){handleError(error);return;}
+    if(seq!==scanSeq)return;
+  }
   state.part=i;renderDrawer();$("#drawer").classList.add("open");$("#scrim").classList.add("on");
   document.querySelectorAll(".lbl").forEach(b=>b.classList.toggle("active",+b.dataset.part===i));
   $("#ov").classList.add("dim");document.querySelectorAll("#ov g").forEach(g=>g.classList.toggle("active",+g.dataset.i===i));
@@ -344,6 +395,7 @@ document.addEventListener("click",e=>{
   if(act==="go"){openAction(a.dataset.v)}
   if(act==="step"){state.steps.has(v)?state.steps.delete(v):state.steps.add(v);renderPanel(false)}
   if(act==="quiz"){const q=+a.dataset.q;if(state.quiz[q]==null){state.quiz[q]=v;renderPanel(false)}}
+  if(act==="moreQuiz"){moreQuiz();return;}
   if(act==="export")toast(t("toast_export"));
   if(act==="mic")micFlow();
   if(act==="closePart")closePart();
@@ -354,17 +406,30 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
-  if(e.target.id==="loginForm"){enterApp();return}
+  if(e.target.id==="loginForm"){login();return}
   if(e.target.id==="composer"){const inp=$("#chatIn");if(!inp)return;const v=inp.value.trim();if(!v)return;
-    const s=cur();const isPreset=v===L(s.tanya.q);sendChat(isPreset?s.tanya.q:v,isPreset?s.tanya.a:U.mock_reply)}
+    sendChat(v)}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.part!=null)closePart()});
 $("#scrim").addEventListener("click",closePart);
-$("#skipLogin").addEventListener("click",enterApp);
-$("#logoutBtn").addEventListener("click",()=>{$("#app").hidden=true;$("#login").hidden=false;closePart()});
+
+$('#logoutBtn').addEventListener('click',async()=>{
+  try{await api('/logout',{});sessionStorage.removeItem('cc-session');account=null;stopVoice();stopCamera();setSample('pi');$('#app').hidden=true;$('#login').hidden=false;$('#p').value='';}
+  catch(error){handleError(error);}
+});
 $("#scanBtn").addEventListener("click",runScan);
-$("#snapBtn").addEventListener("click",()=>{const f=$("#flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");toast(t("toast_snap"));setTimeout(runScan,450)});
-$("#uploadBtn").addEventListener("click",()=>{toast(t("toast_upload"));setTimeout(runScan,700)});
+$('#snapBtn').addEventListener('click',async()=>{
+  try{const video=$('#img video');
+    if(video){photo=capture(video);stopCamera();$('#img').innerHTML=`<img src="${photo}" alt="Captured photo">`;const flash=$('#flash');flash.classList.remove('go');void flash.offsetWidth;flash.classList.add('go');}
+    else {setSample(state.mode==='car'?'engine':'pi');await camera($('#img'));}
+  }catch(error){handleError(error);}
+});
+$('#switchCamera').addEventListener('click',async()=>{try{await camera($('#img'),true);}catch(error){handleError(error);}});
+$('#uploadBtn').addEventListener('click',()=>$('#photoInput').click());
+$('#photoInput').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{const image=await upload(file);setSample(state.mode==='car'?'engine':'pi');photo=image;$('#img').innerHTML=`<img src="${photo}" alt="Uploaded photo">`;savedBadge(false);}catch(error){handleError(error);}finally{event.target.value='';}
+});
 $("#moreModes").addEventListener("click",()=>toast(t("more_tip")));
 $("#fsBtn").addEventListener("click",()=>{const d=document.documentElement;
   if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();return}
@@ -372,4 +437,31 @@ $("#fsBtn").addEventListener("click",()=>{const d=document.documentElement;
 function enterApp(){$("#login").hidden=true;$("#app").hidden=false;window.scrollTo(0,0)}
 
 /* ======================= BOOT ======================= */
-renderStatic();updateUsage();setSample("pi");
+renderStatic();updateUsage();setSample('pi');
+api('/me').then(data=>{account=data;setUsage(data.usage);enterApp();rememberSession();}).catch(error=>{
+  if(!(error instanceof ApiError)){try{const cached=JSON.parse(sessionStorage.getItem('cc-session'));if(cached&&Date.now()-cached.at<86400000){account=cached.account;setUsage(account.usage);offline=true;enterApp();}}catch{}}
+});
+if('serviceWorker' in navigator&&!import.meta.env.DEV)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+function handleError(error){toast(error.message||'Request failed');if(error instanceof ApiError&&error.status===401){$('#app').hidden=true;$('#login').hidden=false;}}
+function setUsage(value){if(account)account.usage=value;state.used=value.scans;updateUsage();}
+function rememberSession(){try{sessionStorage.setItem('cc-session',JSON.stringify({account,at:Date.now()}));}catch{}}
+async function login(){
+ const button=$('#loginForm button[type="submit"]');button.disabled=true;$('#loginError').hidden=true;
+ try{account=await api('/login',{username:$('#u').value.trim(),password:$('#p').value});setUsage(account.usage);$('#p').value='';rememberSession();enterApp();}
+ catch(error){$('#loginError').textContent=error.message;$('#loginError').hidden=false;}finally{button.disabled=false;}
+}
+function safeURL(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)?url.href:'#';}catch{return '#';}}
+function safeMarkup(value){return esc(value).replace(/&lt;code&gt;(.*?)&lt;\/code&gt;/g,'<code>$1</code>');}
+function savedBadge(saved){$('.hud-r').textContent=saved?(state.lang==='bm'?'Hasil tersimpan':'Saved result'):(state.lang==='bm'?'Foto anda':'Your photo');}
+function addSearch(query){const li=document.createElement('li');li.innerHTML=ico('check','done-tick')+'<span>'+esc(query)+'</span>';$('#q')?.append(li);}
+function addSource(source){const entry=[source.site,source.title,source.url];if(state.sample==='live')cur().sources.push(entry);$('#src')?.insertAdjacentHTML('beforeend',srcHTML(entry));}
+function fromScan(scan){
+ const bi=text=>({bm:text,en:text}),counts={l:0,r:0};
+ const parts=scan.parts.map(p=>{const index=counts[p.label_side]++;return {...p,pt:[p.point.x*800,p.point.y*500],end:[p.label_side==='l'?170:630,70+index*110],side:p.label_side,name:bi(p.name),role:bi(p.short_role),specs:[],faults:{bm:[],en:[]},tip:bi('')};});
+ return {chip:scan.object_name,thing:bi(scan.object_name),summary:bi(scan.summary),parts,queries:scan.search_queries,sources:[],mode:scan.mode,svg:()=>'',tanya:{q:bi(''),a:bi('')},learn:null,diag:null,repair:null,lesson:null};
+}
+async function moreQuiz(){
+ if(offline){toast(state.lang==='bm'?'Soalan baharu memerlukan internet':'New questions require internet');return;}
+ try{await events('/action/lesson',{scanId,language:state.lang,moreQuiz:true},(event,data)=>{if(event==='result'){if(data.saved){toast(state.lang==='bm'?'Gunakan imbasan langsung untuk soalan baharu':'Use a live scan to generate new questions');return;}cur().lesson.quiz.push(...data.content.quiz);renderPanel(false);}});}catch(error){handleError(error);}
+}
